@@ -40,3 +40,14 @@ describe('hero and dive', () => {
     expect(page('index.html')).not.toMatch(/style="[^"]*(opacity:\s*0[;"]|visibility:\s*hidden)/);
   });
 });
+
+describe('kids', () => {
+  it('has the kids tagline, affirmations and both drinks, with no health claims', () => {
+    const html = page('kids/index.html');
+    for (const part of ['Healthy body, happy heart', 'I am kind, brave and smart.', 'I can dream big, achieve more.', 'Zaliva Kids, pink bottle', 'Zaliva Kids, blue bottle']) {
+      expect(html).toContain(part);
+    }
+    expect(html).not.toMatch(/immunity|heart health|digestion|supports growth/i);
+  });
+  it('is reachable from the home page', () => expect(page('index.html')).toContain('See the kids drinks'));
+});

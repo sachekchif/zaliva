@@ -63,3 +63,9 @@ const bottle = (height) => {
 await writeFile(path(new URL('bottle-big.svg', out)), bottle(780));
 await writeFile(path(new URL('bottle-small.svg', out)), bottle(620));
 console.log('art ready');
+
+// Round portraits of the two kids characters, from the bottle labels.
+for (const [name, left, top, size] of [['face-girl', 258, 298, 188], ['face-boy', 668, 292, 188]]) {
+  const circle = Buffer.from(`<svg width="${size}" height="${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${size / 2}"/></svg>`);
+  await sharp(kids).extract({ left, top, width: size, height: size }).composite([{ input: circle, blend: 'dest-in' }]).png().toFile(path(new URL(`${name}.png`, out)));
+}

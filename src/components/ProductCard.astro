@@ -33,7 +33,7 @@ const [first] = product.sizes;
   .stage { position: relative; width: 100%; height: 380px; margin-bottom: 24px; }
   .stage::after { content: ''; position: absolute; left: 22%; right: 22%; bottom: -6px; height: 18px; border-radius: 50%; background: rgb(11 51 32 / .18); filter: blur(9px); }
   .bottle { position: absolute; bottom: 0; left: 50%; z-index: 1; height: 78%; width: auto; max-width: none; object-fit: contain; opacity: .4; transform: translateX(-4%) scale(.88); transform-origin: bottom center; transition: transform .45s cubic-bezier(.2,.8,.2,1), opacity .35s; }
-  .bottle.big { height: 100%; }
+  .bottle.big, .bottle:only-child { height: 100%; }
   .bottle.front { z-index: 2; opacity: 1; transform: translateX(-62%) scale(1); }
   .bottle.front:only-child { transform: translateX(-50%); }
   .card:hover .bottle.front { transform: translateX(-62%) translateY(-8px) rotate(-1.5deg); }

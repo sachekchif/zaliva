@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+import Shop from '../components/Shop.astro';
+
+const friends = [
+  { id: 'girl', face: '/art/face-girl.png', label: 'the girl in pink', affirmation: 'I am kind, brave and smart.' },
+  { id: 'boy', face: '/art/face-boy.png', label: 'the boy in blue', affirmation: 'I can dream big, achieve more.' },
+];
+---
+<Base title="Zaliva Kids tiger nut drink" mood="kids">
+  <section class="play">
+    <h1>Zaliva Kids</h1>
+    <p class="script tag">Healthy body, happy heart</p>
+    <p class="how">Tap a friend to hear today’s kind words.</p>
+    <div class="friends">
+      {friends.map((f) => (
+        <div class={`friend ${f.id}`}>
+          <button type="button" aria-expanded="false" aria-controls={`say-${f.id}`} aria-label={`Kind words from ${f.label}`}>
+            <img src={f.face} alt="" width="215" height="215" />
+          </button>
+          <p class="say" id={`say-${f.id}`} aria-live="polite">{f.affirmation}</p>
+        </div>
+      ))}
+    </div>
+    <a class="btn" href="#shop">Get a bottle</a>
+  </section>
+  <Shop range="kids" title="Pick a bottle" />
+  <section class="section parents wrap">
+    <h2>For grown-ups</h2>
+    <p>Made with tiger nuts, dates, coconut, ginger and cinnamon. Add bottles to your basket and send the order on WhatsApp.</p>
+    <a class="btn btn-line" href="/editions">Order for a party or school day</a>
+  </section>
+</Base>
+
+<style>
+  .play { background: #ffd9e6; text-align: center; padding: 40px var(--edge) 72px; border-radius: 0 0 48px 48px; }
+  h1 { font-size: clamp(4rem, 15vw, 10rem); font-weight: 600; color: var(--green); }
+  .tag { font-size: clamp(2rem, 6vw, 3.2rem); color: #c0306b; margin: 0 auto; line-height: 1.3; }
+  .how { margin: 20px auto 28px; font-size: 1.15rem; }
+  .friends { display: flex; justify-content: center; align-items: flex-start; gap: clamp(16px, 8vw, 96px); margin-bottom: 40px; }
+  .friend { flex: 0 1 260px; display: flex; flex-direction: column; align-items: center; }
+  .friend button { padding: 0; border: 8px solid #fff; border-radius: 50%; background: #fff; cursor: pointer; width: min(100%, 230px); transition: transform .25s cubic-bezier(.3,1.8,.5,1); }
+  .friend button:hover { transform: rotate(-5deg) scale(1.05); }
+  .friend button[aria-expanded='true'] { transform: scale(1.08); }
+  .girl button { box-shadow: 0 0 0 6px #ec4b8f; }
+  .boy button { box-shadow: 0 0 0 6px #3b8fe0; }
+  .friend button img { width: 100%; height: auto; border-radius: 50%; }
+  .say { margin: 22px 0 0; padding: 14px 18px; border-radius: 24px; background: #fff; font: 600 1.35rem/1.25 var(--font-title); }
+  :global(.js) .say { visibility: hidden; }
+  :global(.js) .say.show { visibility: visible; animation: pop .4s cubic-bezier(.3,1.8,.5,1); }
+  @keyframes pop { from { transform: scale(.5); } }
+  .parents { text-align: center; }
+  .parents p { margin: 20px auto 28px; }
+  :global([data-mood='kids'] .shop) { background: #fff7cf; }
+</style>
+
+<script>
+  // Words start visible; hide them only once the tap behaviour is ready.
+  document.documentElement.classList.add('js');
+  document.querySelectorAll<HTMLButtonElement>('.friend button').forEach((button) => {
+    button.addEventListener('click', () => {
+      const open = button.getAttribute('aria-expanded') !== 'true';
+      button.setAttribute('aria-expanded', String(open));
+      document.getElementById(button.getAttribute('aria-controls')!)!.classList.toggle('show', open);
+    });
+  });
+</script>

@@ -1,0 +1,26 @@
+---
+---
+<section class="door">
+  <div class="wrap inner">
+    <div>
+      <h2>Little ones have their own bottle</h2>
+      <p>A tiger nut drink with kind words on every label.</p>
+      <a class="btn" href="/kids">See the kids drinks</a>
+    </div>
+    <div class="faces" aria-hidden="true">
+      <img src="/art/face-girl.png" alt="" loading="lazy" />
+      <img src="/art/face-boy.png" alt="" loading="lazy" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .door { background: #ffd9e6; border-radius: 48px 48px 0 0; padding-block: clamp(64px, 9vw, 110px); }
+  .inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 48px; }
+  h2 { max-width: 12ch; margin-bottom: 16px; }
+  .faces { display: flex; margin-inline: auto; }
+  .faces img { width: clamp(140px, 22vw, 250px); height: auto; border: 8px solid #fff; border-radius: 50%; rotate: -6deg; transition: rotate .3s; }
+  .faces img + img { margin-left: -24px; rotate: 7deg; translate: 0 28px; }
+  .door:hover .faces img { rotate: 3deg; }
+  .door:hover .faces img + img { rotate: -3deg; }
+</style>
