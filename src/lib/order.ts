@@ -26,10 +26,11 @@ export function buildEditionMessage(f: { name: string; event: string; date: stri
   ].join('\n');
 }
 
-// Local numbers (0801...) and "+234 (0)801..." both become 234801...
+// Local numbers (0801... or 801...) and "+234 (0)801..." all become 234801...
 export function normaliseNumber(raw: string): string {
   const digits = raw.replace(/\D/g, '').replace(/^2340/, '234');
-  return digits.startsWith('0') ? `234${digits.slice(1)}` : digits;
+  if (digits.startsWith('0')) return `234${digits.slice(1)}`;
+  return /^[789]\d{9}$/.test(digits) ? `234${digits}` : digits;
 }
 
 export const whatsappUrl = (number: string, text: string) =>

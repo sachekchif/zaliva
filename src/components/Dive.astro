@@ -46,7 +46,7 @@ const drops = [[-150, -46, 14], [-112, -92, 10], [-74, -58, 18], [-48, -118, 12]
   .dive { position: relative; background: var(--green-deep); color: var(--milk); }
   .dive:global(.is-live) { height: 240vh; }
   .pin { position: relative; height: calc(100svh - 68px); min-height: 640px; overflow: hidden; background: var(--cream); }
-  .dive:global(.is-live) .pin { position: sticky; top: 68px; }
+  .dive:global(.is-live) .pin { position: sticky; top: 68px; min-height: 0; }
   .water { position: absolute; inset: 30% 0 0; background: linear-gradient(#3d8f72, #17603f 35%, var(--green-deep)); }
   .water svg { position: absolute; bottom: calc(100% - 1px); width: 100%; height: 56px; fill: #3d8f72; }
   .clip { position: absolute; inset: 30% 0 0; width: 100%; height: 70%; object-fit: cover; z-index: 1; opacity: .75; mix-blend-mode: screen; }
@@ -68,6 +68,12 @@ const drops = [[-150, -46, 14], [-112, -92, 10], [-74, -58, 18], [-48, -118, 12]
     .tigernut { left: 2%; } .dates { right: 2%; } .coconut { left: 3%; top: 60%; } .ginger { right: 3%; } .cinnamon { right: 4%; top: 75%; }
     .three { top: 76%; }
   }
+  @media (max-height: 720px) {
+    h2 { z-index: 5; padding-top: 16px; font-size: clamp(2.2rem, 8vw, 3.2rem); }
+    li { width: 84px; font-size: 1.05rem; }
+    .coconut { top: 56%; } .ginger { top: 54%; } .cinnamon { top: 69%; }
+    .shop-link { bottom: 12px; }
+  }
 </style>
 
 <script>
@@ -79,7 +85,8 @@ const drops = [[-150, -46, 14], [-112, -92, 10], [-74, -58, 18], [-48, -118, 12]
 
   if (dive) {
     // The markup already shows the finished underwater scene; this rewinds it and plays it with the scroll.
-    gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    // Very short screens (a phone held sideways) get the still scene, which scrolls normally.
+    gsap.matchMedia().add('(prefers-reduced-motion: no-preference) and (min-height: 560px)', () => {
       dive.classList.add('is-live');
       gsap.timeline({ scrollTrigger: { trigger: dive, start: 'top 80%', end: 'bottom bottom', scrub: 0.6 } })
         .from('[data-plunge]', { y: () => -window.innerHeight * 0.75, rotation: -34, duration: 1.2, ease: 'power2.in' })

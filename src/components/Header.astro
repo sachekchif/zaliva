@@ -15,7 +15,7 @@
 <style>
   .top { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--cream) 88%, transparent); backdrop-filter: blur(10px); }
   .bar { display: flex; align-items: center; gap: 12px; min-height: 68px; }
-  .brand { margin-right: auto; }
+  .brand { margin-right: auto; flex-shrink: 0; }
   .brand img { width: clamp(84px, 22vw, 108px); height: auto; }
   nav { display: flex; }
   nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 clamp(8px, 2vw, 16px); text-decoration: none; }
@@ -23,4 +23,11 @@
   .basket { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 6px 0 16px; border: 1px solid var(--green); border-radius: 999px; background: none; color: var(--green); font: 500 .95rem var(--font-body); cursor: pointer; }
   .basket span { display: grid; place-items: center; min-width: 30px; height: 30px; border-radius: 999px; background: var(--pink); color: var(--green-deep); }
   @media (max-width: 420px) { .bar { gap: 4px; } nav a { padding: 0 6px; font-size: .95rem; } .basket { padding-left: 10px; } }
+  @media (max-width: 360px) {
+    .bar { width: calc(100% - 20px); gap: 2px; }
+    .brand img { width: 60px; }
+    nav a { padding: 0 4px; font-size: .85rem; }
+    .basket { gap: 4px; padding: 0 4px 0 8px; font-size: .85rem; }
+    .basket span { min-width: 26px; height: 26px; }
+  }
 </style>

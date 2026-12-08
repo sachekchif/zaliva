@@ -39,6 +39,7 @@
   import { products, site } from '../data/catalog';
   import { formatNaira, priceBasket, setQty } from '../lib/basket';
   import { basketStore } from '../lib/client';
+  import { isOutside } from '../lib/dialog';
   import { buildOrderMessage, whatsappUrl } from '../lib/order';
 
   const drawer = document.querySelector<HTMLDialogElement>('[data-drawer]')!;
@@ -47,7 +48,9 @@
 
   document.querySelectorAll('[data-basket-open]').forEach((b) => b.addEventListener('click', () => drawer.showModal()));
   drawer.querySelectorAll('[data-basket-close]').forEach((b) => b.addEventListener('click', () => drawer.close()));
-  drawer.addEventListener('click', (e) => { if (e.target === drawer) drawer.close(); });
+  drawer.addEventListener('click', (e) => {
+    if (e.target === drawer && isOutside(drawer.getBoundingClientRect(), e.clientX, e.clientY)) drawer.close();
+  });
 
   const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', className = '') => {
     const node = document.createElement(tag);
