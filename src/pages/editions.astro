@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Zaliva editions and bulk orders">
+  <section class="wrap section request">
+    <h1>Your event on the label</h1>
+    <p>Tell us about your event or business. This opens WhatsApp with your request written out; attach your logo in the chat.</p>
+    <form data-edition>
+      <label>Your name<input name="name" required maxlength="80" autocomplete="name" /></label>
+      <label>Event or business<input name="event" required maxlength="120" /></label>
+      <label>Date needed<input name="date" type="date" required /></label>
+      <label>Number of bottles<input name="bottles" type="number" min="1" step="1" inputmode="numeric" required /></label>
+      <label>Notes (optional)<textarea name="notes" rows="4" maxlength="600"></textarea></label>
+      <button type="submit" class="btn">Send request on WhatsApp</button>
+    </form>
+  </section>
+</Base>
+
+<style>
+  .request { max-width: 640px; }
+  h1 { font-size: clamp(3rem, 9vw, 5.5rem); color: var(--green); margin-bottom: 20px; }
+  form { display: grid; gap: 18px; margin-top: 32px; }
+  label { display: grid; gap: 6px; }
+  input, textarea { width: 100%; min-height: 52px; padding: 12px 14px; border: 1px solid var(--green); border-radius: 10px; background: var(--milk); font: inherit; color: inherit; }
+</style>
+
+<script>
+  import { site } from '../data/catalog';
+  import { buildEditionMessage, whatsappUrl } from '../lib/order';
+
+  const form = document.querySelector<HTMLFormElement>('[data-edition]')!;
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+    const field = (name: string) => String(data.get(name) ?? '');
+    const text = buildEditionMessage({ name: field('name'), event: field('event'), date: field('date'), bottles: field('bottles'), notes: field('notes') });
+    window.location.href = whatsappUrl(site.whatsapp, text);
+  });
+</script>

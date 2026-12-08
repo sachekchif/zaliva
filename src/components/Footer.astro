@@ -1,12 +1,20 @@
 ---
+import { site } from '../data/catalog';
+import { whatsappUrl } from '../lib/order';
+const chat = whatsappUrl(site.whatsapp, 'Hello Zaliva, I have a question.');
 ---
 <footer class="foot">
   <div class="wrap">
     <img src="/art/logo-light.png" alt="Zaliva" width="630" height="246" class="mark" loading="lazy" />
+    <div class="actions">
+      <a class="btn" href="/#shop">Order a bottle</a>
+      <a class="btn ghost" href={chat}>Chat on WhatsApp</a>
+    </div>
     <nav aria-label="Footer">
       <a href="/#shop">Shop</a>
       <a href="/kids">Kids</a>
       <a href="/editions">Editions</a>
+      {site.instagram && <a href={`https://www.instagram.com/${site.instagram}/`}>Instagram</a>}
     </nav>
     <p>Fresh. Natural. Delicious.</p>
   </div>
@@ -14,7 +22,11 @@
 
 <style>
   .foot { background: var(--green-deep); color: var(--cream); padding-block: 80px 40px; text-align: center; }
-  .mark { width: min(100%, 720px); height: auto; margin: 0 auto 32px; }
+  .mark { width: min(100%, 720px); height: auto; margin: 0 auto 40px; }
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 32px; }
+  .actions .btn { background: var(--cream); border-color: var(--cream); color: var(--green-deep); }
+  .actions .ghost { background: transparent; color: var(--cream); }
+  .actions .btn:hover { background: var(--pink); border-color: var(--pink); color: var(--green-deep); }
   nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
   nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; }
   p { margin: 24px auto 0; }

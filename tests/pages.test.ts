@@ -51,3 +51,24 @@ describe('kids', () => {
   });
   it('is reachable from the home page', () => expect(page('index.html')).toContain('See the kids drinks'));
 });
+
+describe('editions, maker and questions', () => {
+  it('editions form asks the right things', () => {
+    const html = page('editions/index.html');
+    for (const name of ['name', 'event', 'date', 'bottles']) expect(html).toMatch(new RegExp(`<input[^>]*name="${name}"[^>]*required`));
+    expect(html).toMatch(/<textarea[^>]*name="notes"/);
+    expect(html).not.toMatch(/<textarea[^>]*required/);
+    expect(html).toContain('attach your logo in the chat');
+  });
+  it('home has the editions teaser and questions, and no maker until she is added', () => {
+    const html = page('index.html');
+    expect(html).toContain('id="editions-teaser"');
+    expect(html).toContain('id="questions"');
+    expect(html).not.toContain('id="maker"');
+  });
+  it('footer offers order, WhatsApp and no empty Instagram link', () => {
+    const html = page('index.html');
+    expect(html).toContain('Chat on WhatsApp');
+    expect(html).not.toContain('instagram.com/"');
+  });
+});

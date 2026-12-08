@@ -1,0 +1,21 @@
+---
+import { site } from '../data/catalog';
+const { maker } = site;
+---
+{maker && (
+  <section id="maker" class="section">
+    <div class="wrap maker">
+      <img src={maker.photo} alt={maker.name} loading="lazy" />
+      <div>
+        <h2>Made by {maker.name}</h2>
+        <p>{maker.story}</p>
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .maker { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); align-items: center; gap: 48px; }
+  img { width: 100%; max-height: 560px; object-fit: cover; border-radius: 999px 999px 16px 16px; }
+  h2 { margin-bottom: 20px; }
+</style>

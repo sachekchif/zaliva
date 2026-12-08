@@ -1,0 +1,31 @@
+---
+const questions = [
+  ['How do I order?', 'Add drinks to your basket, enter your name and area, then tap “Order on WhatsApp”. The message is written for you; send it and we reply to confirm.'],
+  ['How do I pay?', 'We agree payment with you in the WhatsApp chat. Nothing is paid on this website.'],
+  ['What does delivery cost?', 'Delivery is charged separately and depends on your area. We tell you in the chat before you pay.'],
+  ['Can I order in bulk or for my shop?', 'Yes. Send a request from the Editions page with the number of bottles and the date.'],
+  ['What is an edition?', 'The same drink with a label made for your event or community. Attach your logo in the chat after sending the request.'],
+];
+---
+<section id="questions" class="section">
+  <div class="wrap faq">
+    <h2>Questions</h2>
+    {questions.map(([q, a]) => (
+      <details>
+        <summary>{q}</summary>
+        <p>{a}</p>
+      </details>
+    ))}
+  </div>
+</section>
+
+<style>
+  .faq { max-width: 760px; }
+  h2 { margin-bottom: 32px; text-align: center; }
+  details { border-bottom: 1px solid rgb(20 79 49 / .25); }
+  summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 68px; cursor: pointer; font: 600 1.45rem/1.2 var(--font-title); list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; font: 400 1.8rem var(--font-body); color: #b4545c; transition: rotate .25s; }
+  details[open] summary::after { rotate: 45deg; }
+  details p { padding-bottom: 12px; }
+</style>
