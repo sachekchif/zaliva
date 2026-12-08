@@ -15,7 +15,7 @@ async function cut(name, box, paint) {
   const { data, info } = await sharp(sheet).extract(box).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   for (let i = 0; i < data.length; i += 4) {
     const distance = Math.hypot(data[i] - 242, data[i + 1] - 238, data[i + 2] - 227);
-    data[i + 3] = Math.max(0, Math.min(255, Math.round((distance - 10) * 9)));
+    data[i + 3] = Math.max(0, Math.min(255, Math.round((distance - (name.startsWith('ing-') ? 24 : 10)) * (name.startsWith('ing-') ? 6 : 9))));
     if (paint) paint(data, i);
   }
   const png = await sharp(data, { raw: info }).png().toBuffer();

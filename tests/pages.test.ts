@@ -24,3 +24,19 @@ describe('shop', () => {
     expect(html).toMatch(/<button[^>]*data-order[^>]*disabled/);
   });
 });
+
+describe('hero and dive', () => {
+  const part = (html: string, from: string, to: string) => html.slice(html.indexOf(`id="${from}"`), html.indexOf(`id="${to}"`));
+  it('runs hero, dive, shop, and both openers lead to the shop', () => {
+    const html = page('index.html');
+    const at = ['hero', 'dive', 'shop'].map((id) => html.indexOf(`id="${id}"`));
+    expect(at[0]).toBeGreaterThan(-1);
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+    expect(part(html, 'hero', 'dive')).toContain('href="#shop"');
+    expect(part(html, 'dive', 'shop')).toContain('href="#shop"');
+    for (const name of ['Tiger nuts', 'Dates', 'Coconut', 'Ginger', 'Cinnamon']) expect(part(html, 'dive', 'shop')).toContain(name);
+  });
+  it('hides nothing in the markup, so the page reads without scripts', () => {
+    expect(page('index.html')).not.toMatch(/style="[^"]*(opacity:\s*0[;"]|visibility:\s*hidden)/);
+  });
+});
