@@ -1,0 +1,36 @@
+import { formatNaira, type Priced } from './basket';
+
+export function buildOrderMessage(priced: Priced, who: { name: string; area: string }): string {
+  return [
+    'Hello Zaliva, I would like to order:',
+    ...priced.items.map((i) => `${i.qty} x ${i.name} (${i.sizeLabel}): ${formatNaira(i.subtotal)}`),
+    `Total: ${formatNaira(priced.total)}`,
+    '',
+    `Name: ${who.name.trim()}`,
+    `Area: ${who.area.trim()}`,
+    'Delivery is charged separately.',
+  ].join('\n');
+}
+
+export function buildEditionMessage(f: { name: string; event: string; date: string; bottles: string; notes: string }): string {
+  const fields = [
+    ['Name', f.name],
+    ['Event or business', f.event],
+    ['Date', f.date],
+    ['Number of bottles', f.bottles],
+    ['Notes', f.notes],
+  ];
+  return [
+    'Hello Zaliva, I would like a personalised edition.',
+    ...fields.filter(([, value]) => value.trim()).map(([label, value]) => `${label}: ${value.trim()}`),
+  ].join('\n');
+}
+
+// Local numbers (0801...) and "+234 (0)801..." both become 234801...
+export function normaliseNumber(raw: string): string {
+  const digits = raw.replace(/\D/g, '').replace(/^2340/, '234');
+  return digits.startsWith('0') ? `234${digits.slice(1)}` : digits;
+}
+
+export const whatsappUrl = (number: string, text: string) =>
+  `https://wa.me/${normaliseNumber(number)}?text=${encodeURIComponent(text)}`;

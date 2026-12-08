@@ -1,0 +1,31 @@
+import { describe, expect, it } from 'vitest';
+import { products } from '../src/data/catalog';
+import { priceBasket } from '../src/lib/basket';
+import { buildEditionMessage, buildOrderMessage, normaliseNumber, whatsappUrl } from '../src/lib/order';
+
+describe('whatsapp messages', () => {
+  it('lists the order', () => {
+    const priced = priceBasket([{ productId: 'tiger-nut', sizeId: 'big', qty: 2 }], products);
+    const text = buildOrderMessage(priced, { name: ' Ada ', area: 'Lekki' });
+    for (const part of ['2 x Tiger Nut Drink (Big): ₦5,000', 'Total: ₦5,000', 'Name: Ada\n', 'Area: Lekki', 'Delivery is charged separately.']) {
+      expect(text).toContain(part);
+    }
+  });
+  it('writes an edition request and skips empty fields', () => {
+    const text = buildEditionMessage({ name: 'Ada', event: 'Run club', date: '2027-01-10', bottles: '50', notes: '  ' });
+    for (const part of ['Ada', 'Run club', '2027-01-10', '50']) expect(text).toContain(part);
+    expect(text).not.toContain('Notes:');
+  });
+  it('accepts Nigerian numbers typed any usual way', () => {
+    for (const raw of ['0801 234 5678', '+234 801 234 5678', '2348012345678', '+234 (0)801-234-5678']) {
+      expect(normaliseNumber(raw)).toBe('2348012345678');
+    }
+    expect(normaliseNumber('')).toBe('');
+  });
+  it('builds links that carry the whole message', () => {
+    expect(whatsappUrl('', 'a')).toMatch(/^https:\/\/wa\.me\/\?text=/);
+    expect(whatsappUrl('0801 234 5678', 'a')).toMatch(/^https:\/\/wa\.me\/2348012345678\?text=/);
+    const text = 'A & B #1 🥥\nsecond line';
+    expect(new URL(whatsappUrl('', text)).searchParams.get('text')).toBe(text);
+  });
+});
