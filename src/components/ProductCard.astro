@@ -1,6 +1,7 @@
 ---
 import type { Product } from '../data/catalog';
 import { formatNaira } from '../lib/basket';
+import { drinkName } from '../lib/ui';
 
 interface Props { product: Product }
 const { product } = Astro.props;
@@ -10,7 +11,7 @@ const [first] = product.sizes;
   <div class="stage">
     {product.sizes.map((size, i) => (
       <img class:list={['bottle', size.id, { front: i === 0 }]} data-bottle={size.id} src={size.image}
-        alt={i === 0 ? `${product.name}, ${size.label}` : ''} loading="lazy" />
+        alt={i === 0 ? `${product.name}, ${size.label}` : ''} data-alt={`${product.name}, ${size.label}`} loading="lazy" />
     ))}
   </div>
   <h3>{product.name}</h3>
@@ -24,7 +25,8 @@ const [first] = product.sizes;
   )}
   <div class="buy">
     <span class="price" data-price-out>{formatNaira(first.price)}</span>
-    <button type="button" class="btn" data-add={product.id}>Add</button>
+    <button type="button" class="btn" data-add={product.id}
+      data-name={product.name} aria-label={`Add ${drinkName(product.name, first.label, product.sizes.length)}`}>Add</button>
   </div>
 </article>
 

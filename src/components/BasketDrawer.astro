@@ -9,15 +9,16 @@
   <ul class="lines" data-lines></ul>
   <p class="total">Total <strong data-total>₦0</strong></p>
   <form data-order-form>
-    <label>Your name<input name="name" autocomplete="name" required maxlength="80" /></label>
-    <label>Delivery area<input name="area" autocomplete="address-level2" required maxlength="80" /></label>
+    <label>Your name<input name="name" autocomplete="name" required maxlength="80" pattern=".*\S.*" title="Type your name" /></label>
+    <label>Delivery area<input name="area" autocomplete="address-level2" required maxlength="80" pattern=".*\S.*" title="Type your delivery area" /></label>
     <button type="submit" class="btn" data-order disabled>Order on WhatsApp</button>
     <p class="note">We confirm your order and payment in the chat. Delivery is charged separately.</p>
   </form>
 </dialog>
 
 <style is:global>
-  .drawer { margin: 0 0 0 auto; width: min(100%, 440px); height: 100dvh; max-height: 100dvh; padding: 24px; border: 0; background: var(--milk); color: var(--green-deep); overflow-y: auto; }
+  .drawer:not([open]) { display: none; }
+  .drawer { display: block; position: fixed; top: 0; right: 0; bottom: 0; left: auto; z-index: 50; margin: 0 0 0 auto; width: min(100%, 440px); height: 100dvh; max-height: 100dvh; padding: 24px; border: 0; background: var(--milk); color: var(--green-deep); overflow-y: auto; }
   .drawer::backdrop { background: rgb(11 51 32 / .55); }
   .drawer h2 { font-size: 2.4rem; }
   .drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
@@ -39,17 +40,18 @@
   import { products, site } from '../data/catalog';
   import { formatNaira, priceBasket, setQty } from '../lib/basket';
   import { basketStore } from '../lib/client';
-  import { isOutside } from '../lib/dialog';
+  import { closeDialog, isOutside, openDialog } from '../lib/dialog';
   import { buildOrderMessage, whatsappUrl } from '../lib/order';
+  import { rowToFocus } from '../lib/ui';
 
   const drawer = document.querySelector<HTMLDialogElement>('[data-drawer]')!;
   const list = drawer.querySelector<HTMLElement>('[data-lines]')!;
   const form = drawer.querySelector<HTMLFormElement>('[data-order-form]')!;
 
-  document.querySelectorAll('[data-basket-open]').forEach((b) => b.addEventListener('click', () => drawer.showModal()));
-  drawer.querySelectorAll('[data-basket-close]').forEach((b) => b.addEventListener('click', () => drawer.close()));
+  document.querySelectorAll('[data-basket-open]').forEach((b) => b.addEventListener('click', () => openDialog(drawer)));
+  drawer.querySelectorAll('[data-basket-close]').forEach((b) => b.addEventListener('click', () => closeDialog(drawer)));
   drawer.addEventListener('click', (e) => {
-    if (e.target === drawer && isOutside(drawer.getBoundingClientRect(), e.clientX, e.clientY)) drawer.close();
+    if (e.target === drawer && isOutside(drawer.getBoundingClientRect(), e.clientX, e.clientY)) closeDialog(drawer);
   });
 
   const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', className = '') => {
@@ -62,6 +64,7 @@
   basketStore.subscribe((basket) => {
     const { items, total } = priceBasket(basket, products);
     const focused = (document.activeElement as HTMLElement | null)?.dataset.key;
+    const focusedRow = [...list.children].findIndex((row) => row.contains(document.activeElement));
     list.replaceChildren(...items.map((item) => {
       const change = (label: string, name: string, qty: number, className = '') => {
         const button = el('button', label, className);
@@ -82,7 +85,11 @@
       row.append(el('span', `${item.name} (${item.sizeLabel})`), el('strong', formatNaira(item.subtotal)), controls);
       return row;
     }));
-    if (focused) list.querySelector<HTMLElement>(`[data-key="${focused}"]`)?.focus();
+    if (focusedRow >= 0) {
+      const same = list.querySelector<HTMLElement>(`[data-key="${focused}"]`);
+      const next = list.children[rowToFocus(focusedRow, list.children.length)]?.querySelector('button');
+      (same ?? next ?? drawer.querySelector<HTMLElement>('.drawer-close'))?.focus();
+    }
 
     const count = items.reduce((sum, i) => sum + i.qty, 0);
     document.querySelectorAll('[data-basket-count]').forEach((n) => (n.textContent = String(count)));

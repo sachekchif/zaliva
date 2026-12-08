@@ -16,7 +16,7 @@ const drops = [[-150, -46, 14], [-112, -92, 10], [-74, -58, 18], [-48, -118, 12]
 ---
 <section id="dive" class="dive" data-dive>
   <div class="pin">
-    {hasClip && <video class="clip" src="/media/splash.mp4" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>}
+    {hasClip && <video class="clip" src="/media/splash.mp4" muted loop playsinline preload="metadata" aria-hidden="true"></video>}
     <div class="water" aria-hidden="true">
       <svg viewBox="0 0 1440 90" preserveAspectRatio="none"><path d="M0 48C180 8 330 84 540 46s330-44 510-2 270 22 390-6v50H0z" /></svg>
     </div>
@@ -79,9 +79,13 @@ const drops = [[-150, -46, 14], [-112, -92, 10], [-74, -58, 18], [-48, -118, 12]
 <script>
   import { gsap } from 'gsap';
   import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { playWhenMotionAllowed } from '../lib/ui';
 
   gsap.registerPlugin(ScrollTrigger);
   const dive = document.querySelector<HTMLElement>('[data-dive]');
+
+  const clip = dive?.querySelector('video');
+  if (clip) playWhenMotionAllowed(clip, window.matchMedia('(prefers-reduced-motion: reduce)'));
 
   if (dive) {
     // The markup already shows the finished underwater scene; this rewinds it and plays it with the scroll.

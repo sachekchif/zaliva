@@ -18,10 +18,11 @@ const friends = [
           <button type="button" aria-expanded="false" aria-controls={`say-${f.id}`} aria-label={`Kind words from ${f.label}`}>
             <img src={f.face} alt="" width="215" height="215" />
           </button>
-          <p class="say" id={`say-${f.id}`} aria-live="polite">{f.affirmation}</p>
+          <p class="say" id={`say-${f.id}`}>{f.affirmation}</p>
         </div>
       ))}
     </div>
+    <p class="sr-only" aria-live="polite" data-heard></p>
     <a class="btn" href="#shop">Get a bottle</a>
   </section>
   <Shop range="kids" title="Pick a bottle" />
@@ -55,13 +56,14 @@ const friends = [
 </style>
 
 <script>
+  import { showWords } from '../lib/ui';
+
+  const voice = document.querySelector<HTMLElement>('[data-heard]')!;
   // Words start visible; hide them only once the tap behaviour is ready.
   document.documentElement.classList.add('js');
   document.querySelectorAll<HTMLButtonElement>('.friend button').forEach((button) => {
     button.addEventListener('click', () => {
-      const open = button.getAttribute('aria-expanded') !== 'true';
-      button.setAttribute('aria-expanded', String(open));
-      document.getElementById(button.getAttribute('aria-controls')!)!.classList.toggle('show', open);
+      showWords(button, document.getElementById(button.getAttribute('aria-controls')!)!, voice);
     });
   });
 </script>

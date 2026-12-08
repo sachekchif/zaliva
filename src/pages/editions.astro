@@ -6,8 +6,8 @@ import Base from '../layouts/Base.astro';
     <h1>Your event on the label</h1>
     <p>Tell us about your event or business. This opens WhatsApp with your request written out; attach your logo in the chat.</p>
     <form data-edition>
-      <label>Your name<input name="name" required maxlength="80" autocomplete="name" /></label>
-      <label>Event or business<input name="event" required maxlength="120" /></label>
+      <label>Your name<input name="name" required maxlength="80" autocomplete="name" pattern=".*\S.*" title="Type your name" /></label>
+      <label>Event or business<input name="event" required maxlength="120" pattern=".*\S.*" title="Type the event or business" /></label>
       <label>Date needed<input name="date" type="date" required /></label>
       <label>Number of bottles<input name="bottles" type="number" min="1" step="1" inputmode="numeric" required /></label>
       <label>Notes (optional)<textarea name="notes" rows="4" maxlength="600"></textarea></label>
