@@ -1,0 +1,48 @@
+---
+import type { Product } from '../data/catalog';
+import { formatNaira } from '../lib/basket';
+
+interface Props { product: Product }
+const { product } = Astro.props;
+const [first] = product.sizes;
+---
+<article class="card" data-card={product.id} data-size={first.id}>
+  <div class="stage">
+    {product.sizes.map((size, i) => (
+      <img class:list={['bottle', size.id, { front: i === 0 }]} data-bottle={size.id} src={size.image}
+        alt={i === 0 ? `${product.name}, ${size.label}` : ''} loading="lazy" />
+    ))}
+  </div>
+  <h3>{product.name}</h3>
+  <p class="blurb">{product.blurb}</p>
+  {product.sizes.length > 1 && (
+    <div class="sizes" role="group" aria-label="Bottle size">
+      {product.sizes.map((size, i) => (
+        <button type="button" data-pick={size.id} data-price={formatNaira(size.price)} aria-pressed={i === 0 ? 'true' : 'false'}>{size.label}</button>
+      ))}
+    </div>
+  )}
+  <div class="buy">
+    <span class="price" data-price-out>{formatNaira(first.price)}</span>
+    <button type="button" class="btn" data-add={product.id}>Add</button>
+  </div>
+</article>
+
+<style>
+  .card { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .stage { position: relative; width: 100%; height: 380px; margin-bottom: 24px; }
+  .stage::after { content: ''; position: absolute; left: 22%; right: 22%; bottom: -6px; height: 18px; border-radius: 50%; background: rgb(11 51 32 / .18); filter: blur(9px); }
+  .bottle { position: absolute; bottom: 0; left: 50%; z-index: 1; height: 78%; width: auto; max-width: none; object-fit: contain; opacity: .4; transform: translateX(-4%) scale(.88); transform-origin: bottom center; transition: transform .45s cubic-bezier(.2,.8,.2,1), opacity .35s; }
+  .bottle.big { height: 100%; }
+  .bottle.front { z-index: 2; opacity: 1; transform: translateX(-62%) scale(1); }
+  .bottle.front:only-child { transform: translateX(-50%); }
+  .card:hover .bottle.front { transform: translateX(-62%) translateY(-8px) rotate(-1.5deg); }
+  .card:hover .bottle.front:only-child { transform: translateX(-50%) translateY(-8px) rotate(-1.5deg); }
+  .blurb { margin-inline: auto; max-width: 36ch; }
+  .sizes { display: inline-flex; padding: 4px; border: 1px solid var(--green); border-radius: 999px; margin-bottom: 16px; }
+  .sizes button { min-width: 92px; min-height: 40px; border: 0; border-radius: 999px; background: transparent; color: var(--green); font: 500 .95rem var(--font-body); cursor: pointer; }
+  .sizes button[aria-pressed='true'] { background: var(--pink); color: var(--green-deep); }
+  .buy { display: flex; align-items: center; gap: 20px; margin-top: auto; }
+  .price { font: 600 2rem var(--font-title); font-variant-numeric: lining-nums; }
+  .buy .btn { min-width: 120px; }
+</style>

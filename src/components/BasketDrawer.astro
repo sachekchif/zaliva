@@ -1,0 +1,99 @@
+---
+---
+<dialog class="drawer" data-drawer aria-labelledby="basket-title">
+  <div class="drawer-head">
+    <h2 id="basket-title">Your basket</h2>
+    <button type="button" class="drawer-close" data-basket-close>Close</button>
+  </div>
+  <p data-empty>Your basket is empty. <a href="/#shop" data-basket-close>Choose a drink</a>.</p>
+  <ul class="lines" data-lines></ul>
+  <p class="total">Total <strong data-total>₦0</strong></p>
+  <form data-order-form>
+    <label>Your name<input name="name" autocomplete="name" required maxlength="80" /></label>
+    <label>Delivery area<input name="area" autocomplete="address-level2" required maxlength="80" /></label>
+    <button type="submit" class="btn" data-order disabled>Order on WhatsApp</button>
+    <p class="note">We confirm your order and payment in the chat. Delivery is charged separately.</p>
+  </form>
+</dialog>
+
+<style is:global>
+  .drawer { margin: 0 0 0 auto; width: min(100%, 440px); height: 100dvh; max-height: 100dvh; padding: 24px; border: 0; background: var(--milk); color: var(--green-deep); overflow-y: auto; }
+  .drawer::backdrop { background: rgb(11 51 32 / .55); }
+  .drawer h2 { font-size: 2.4rem; }
+  .drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .drawer-close { min-height: 44px; border: 0; background: none; font: inherit; text-decoration: underline; cursor: pointer; color: inherit; }
+  .lines { list-style: none; margin: 0; padding: 0; }
+  .lines li { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; padding: 16px 0; border-bottom: 1px solid rgb(20 79 49 / .18); }
+  .qty { display: flex; align-items: center; gap: 8px; }
+  .qty button { min-width: 44px; height: 44px; border: 1px solid var(--green); border-radius: 999px; background: none; color: var(--green); font: 500 1.2rem var(--font-body); cursor: pointer; }
+  .qty .remove { border: 0; padding: 0 8px; font-size: .95rem; text-decoration: underline; margin-left: 8px; }
+  .total { display: flex; justify-content: space-between; margin: 20px 0; font-size: 1.15rem; }
+  .total strong { font: 600 1.8rem var(--font-title); font-variant-numeric: lining-nums; }
+  .drawer form { display: grid; gap: 14px; }
+  .drawer label { display: grid; gap: 4px; }
+  .drawer input { min-height: 48px; padding: 0 14px; border: 1px solid var(--green); border-radius: 10px; background: #fff; font: inherit; color: inherit; }
+  .drawer .note { font-size: .9rem; margin: 0; }
+</style>
+
+<script>
+  import { products, site } from '../data/catalog';
+  import { formatNaira, priceBasket, setQty } from '../lib/basket';
+  import { basketStore } from '../lib/client';
+  import { buildOrderMessage, whatsappUrl } from '../lib/order';
+
+  const drawer = document.querySelector<HTMLDialogElement>('[data-drawer]')!;
+  const list = drawer.querySelector<HTMLElement>('[data-lines]')!;
+  const form = drawer.querySelector<HTMLFormElement>('[data-order-form]')!;
+
+  document.querySelectorAll('[data-basket-open]').forEach((b) => b.addEventListener('click', () => drawer.showModal()));
+  drawer.querySelectorAll('[data-basket-close]').forEach((b) => b.addEventListener('click', () => drawer.close()));
+  drawer.addEventListener('click', (e) => { if (e.target === drawer) drawer.close(); });
+
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', className = '') => {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    node.className = className;
+    return node;
+  };
+
+  basketStore.subscribe((basket) => {
+    const { items, total } = priceBasket(basket, products);
+    const focused = (document.activeElement as HTMLElement | null)?.dataset.key;
+    list.replaceChildren(...items.map((item) => {
+      const change = (label: string, name: string, qty: number, className = '') => {
+        const button = el('button', label, className);
+        button.type = 'button';
+        button.setAttribute('aria-label', `${name} ${item.name}, ${item.sizeLabel}`);
+        button.dataset.key = `${item.productId}-${item.sizeId}-${name}`;
+        button.addEventListener('click', () => basketStore.set(setQty(basketStore.get(), item.productId, item.sizeId, qty)));
+        return button;
+      };
+      const controls = el('div', '', 'qty');
+      controls.append(
+        change('−', 'One less', item.qty - 1),
+        el('span', String(item.qty)),
+        change('+', 'One more', item.qty + 1),
+        change('Remove', 'Remove', 0, 'remove'),
+      );
+      const row = el('li');
+      row.append(el('span', `${item.name} (${item.sizeLabel})`), el('strong', formatNaira(item.subtotal)), controls);
+      return row;
+    }));
+    if (focused) list.querySelector<HTMLElement>(`[data-key="${focused}"]`)?.focus();
+
+    const count = items.reduce((sum, i) => sum + i.qty, 0);
+    document.querySelectorAll('[data-basket-count]').forEach((n) => (n.textContent = String(count)));
+    drawer.querySelector<HTMLElement>('[data-empty]')!.hidden = count > 0;
+    drawer.querySelector('[data-total]')!.textContent = formatNaira(total);
+    form.querySelector<HTMLButtonElement>('[data-order]')!.disabled = count === 0;
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const priced = priceBasket(basketStore.get(), products);
+    if (!priced.items.length) return;
+    const data = new FormData(form);
+    const text = buildOrderMessage(priced, { name: String(data.get('name')), area: String(data.get('area')) });
+    window.location.href = whatsappUrl(site.whatsapp, text);
+  });
+</script>

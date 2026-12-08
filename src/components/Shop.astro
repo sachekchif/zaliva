@@ -1,0 +1,52 @@
+---
+import { products, site } from '../data/catalog';
+import ProductCard from './ProductCard.astro';
+
+interface Props { range: 'main' | 'kids'; title?: string }
+const { range, title = 'Take a bottle home' } = Astro.props;
+---
+<section id="shop" class="section shop">
+  <div class="wrap">
+    <h2>{title}</h2>
+    {site.samplePrices && <p class="sample">Sample prices, while the real list is being confirmed.</p>}
+    <div class="grid">
+      {products.filter((p) => p.range === range).map((product) => <ProductCard product={product} />)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .shop { background: var(--milk); text-align: center; scroll-margin-top: 68px; }
+  .sample { margin: 12px auto 0; color: var(--nut); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 420px)); justify-content: center; gap: 64px 40px; margin-top: 48px; }
+</style>
+
+<script>
+  import { addLine } from '../lib/basket';
+  import { basketStore } from '../lib/client';
+  import type { SizeId } from '../data/catalog';
+
+  document.querySelectorAll<HTMLElement>('[data-card]').forEach((card) => {
+    const pick = (size: string) => {
+      card.dataset.size = size;
+      card.querySelectorAll<HTMLElement>('[data-pick]').forEach((b) => {
+        const on = b.dataset.pick === size;
+        b.setAttribute('aria-pressed', String(on));
+        if (on) card.querySelector('[data-price-out]')!.textContent = b.dataset.price!;
+      });
+      card.querySelectorAll<HTMLElement>('[data-bottle]').forEach((img) => img.classList.toggle('front', img.dataset.bottle === size));
+    };
+    card.querySelectorAll<HTMLElement>('[data-pick]').forEach((b) => b.addEventListener('click', () => pick(b.dataset.pick!)));
+    // Tapping the bottle behind brings it forward.
+    card.querySelectorAll<HTMLElement>('[data-bottle]').forEach((img) => img.addEventListener('click', () => pick(img.dataset.bottle!)));
+
+    const add = card.querySelector<HTMLButtonElement>('[data-add]')!;
+    let timer = 0;
+    add.addEventListener('click', () => {
+      basketStore.set(addLine(basketStore.get(), card.dataset.card!, card.dataset.size as SizeId));
+      add.textContent = 'Added';
+      clearTimeout(timer);
+      timer = window.setTimeout(() => (add.textContent = 'Add'), 1200);
+    });
+  });
+</script>

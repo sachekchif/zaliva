@@ -8,6 +8,7 @@
       <a href="/kids">Kids</a>
       <a href="/editions">Editions</a>
     </nav>
+    <button type="button" class="basket" data-basket-open>Basket <span data-basket-count>0</span></button>
   </div>
 </header>
 
@@ -19,4 +20,7 @@
   nav { display: flex; }
   nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 clamp(8px, 2vw, 16px); text-decoration: none; }
   nav a:hover { text-decoration: underline; text-underline-offset: 6px; }
+  .basket { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 6px 0 16px; border: 1px solid var(--green); border-radius: 999px; background: none; color: var(--green); font: 500 .95rem var(--font-body); cursor: pointer; }
+  .basket span { display: grid; place-items: center; min-width: 30px; height: 30px; border-radius: 999px; background: var(--pink); color: var(--green-deep); }
+  @media (max-width: 420px) { .bar { gap: 4px; } nav a { padding: 0 6px; font-size: .95rem; } .basket { padding-left: 10px; } }
 </style>
