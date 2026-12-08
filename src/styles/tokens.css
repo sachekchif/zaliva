@@ -1,0 +1,39 @@
+:root {
+  --green: #144f31;
+  --green-deep: #0b3320;
+  --pink: #df8585;
+  --cream: #f2eee3;
+  --milk: #fbf8f1;
+  --nut: #a5672f;
+  --font-title: 'Cormorant Garamond', Georgia, serif;
+  --font-script: 'Pinyon Script', cursive;
+  --font-body: 'Jost', system-ui, sans-serif;
+  --edge: clamp(20px, 5vw, 72px);
+  --wide: 1200px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
+body { margin: 0; background: var(--cream); color: var(--green-deep); font: 400 17px/1.6 var(--font-body); overflow-x: clip; }
+img { display: block; max-width: 100%; }
+h1, h2, h3 { font-family: var(--font-title); font-weight: 500; line-height: 1; margin: 0; text-wrap: balance; }
+h2 { font-size: clamp(2.6rem, 7vw, 5rem); }
+h3 { font-size: 1.75rem; }
+p { margin: 0 0 1em; max-width: 62ch; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
+.script { font-family: var(--font-script); font-weight: 400; }
+.wrap { width: min(var(--wide), 100% - var(--edge) * 2); margin-inline: auto; }
+.section { padding-block: clamp(72px, 10vw, 140px); }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 28px;
+  border: 1px solid var(--green); border-radius: 999px; background: var(--green); color: var(--milk);
+  font: 500 1rem var(--font-body); text-decoration: none; cursor: pointer; transition: transform .15s, background-color .2s;
+}
+.btn:hover { background: var(--green-deep); transform: translateY(-2px); }
+.btn:active { transform: translateY(0); }
+.btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.btn-line { background: transparent; color: var(--green); }
+.btn-line:hover { background: var(--green); color: var(--milk); }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 12px; top: 12px; z-index: 100; background: var(--milk); padding: 10px 16px; }

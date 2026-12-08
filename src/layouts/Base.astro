@@ -1,0 +1,32 @@
+---
+import '@fontsource/cormorant-garamond/500.css';
+import '@fontsource/cormorant-garamond/600.css';
+import '@fontsource/pinyon-script/400.css';
+import '@fontsource/jost/400.css';
+import '@fontsource/jost/500.css';
+import '../styles/tokens.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props { title: string; mood?: 'main' | 'kids' }
+const { title, mood = 'main' } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f2eee3" />
+    <meta name="description" content="Zaliva tiger nut drink with dates, coconut, ginger and cinnamon. Order on WhatsApp." />
+    <meta property="og:title" content={title} />
+    <meta property="og:image" content="/art/logo.png" />
+    <link rel="icon" href="/art/logo.png" />
+    <title>{title}</title>
+  </head>
+  <body data-mood={mood}>
+    <a class="skip" href="#main">Skip to content</a>
+    <Header />
+    <main id="main"><slot /></main>
+    <Footer />
+  </body>
+</html>

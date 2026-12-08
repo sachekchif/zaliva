@@ -1,0 +1,22 @@
+---
+---
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="/"><img src="/art/logo.png" alt="Zaliva" width="108" height="42" /></a>
+    <nav aria-label="Main">
+      <a href="/#shop">Shop</a>
+      <a href="/kids">Kids</a>
+      <a href="/editions">Editions</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .top { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--cream) 88%, transparent); backdrop-filter: blur(10px); }
+  .bar { display: flex; align-items: center; gap: 12px; min-height: 68px; }
+  .brand { margin-right: auto; }
+  .brand img { width: clamp(84px, 22vw, 108px); height: auto; }
+  nav { display: flex; }
+  nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 clamp(8px, 2vw, 16px); text-decoration: none; }
+  nav a:hover { text-decoration: underline; text-underline-offset: 6px; }
+</style>
