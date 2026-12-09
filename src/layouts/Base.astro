@@ -10,6 +10,7 @@ import '../styles/tokens.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import BasketDrawer from '../components/BasketDrawer.astro';
+import WeeklyModal from '../components/WeeklyModal.astro';
 
 interface Props { title: string; mood?: 'main' | 'kids'; overPicture?: boolean }
 const { title, mood = 'main', overPicture = false } = Astro.props;
@@ -32,5 +33,6 @@ const { title, mood = 'main', overPicture = false } = Astro.props;
     <main id="main" class:list={{ clear: !overPicture }}><slot /></main>
     <Footer />
     <BasketDrawer />
+    <WeeklyModal />
   </body>
 </html>

@@ -64,6 +64,7 @@ const also = ['Shops and cafes', 'Church and community', 'Offices', 'Naming days
         <label>Date needed<input name="date" type="date" required /></label>
         <label>Number of bottles<input name="bottles" type="number" min="1" step="1" inputmode="numeric" required /></label>
         <label class="full">Notes (optional)<textarea name="notes" rows="4" maxlength="600"></textarea></label>
+        <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
         <button type="submit" class="btn full">Send request on WhatsApp</button>
       </form>
     </div>
@@ -127,6 +128,7 @@ const also = ['Shops and cafes', 'Church and community', 'Offices', 'Naming days
   form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   label { display: grid; gap: 6px; font-size: .9rem; }
   .full { grid-column: 1 / -1; }
+  .trap { position: absolute; left: -9999px; }
   input, textarea { width: 100%; min-height: 52px; padding: 12px 16px; border: 0; border-radius: 16px; background: #fff; font: 500 1rem var(--font-body); color: var(--leaf-deep); }
   input:focus-visible, textarea:focus-visible { outline: 3px solid var(--blush); outline-offset: 2px; }
   form .btn { min-height: 56px; border: 0; background: var(--blush); color: var(--leaf-deep); font-weight: 600; }
@@ -138,16 +140,18 @@ const also = ['Shops and cafes', 'Church and community', 'Offices', 'Naming days
 <script>
   import { site } from '../data/catalog';
   import { buildEditionMessage, whatsappUrl } from '../lib/order';
+  import { saveRequest } from '../lib/send';
 
   const eventInput = document.querySelector<HTMLInputElement>('[data-event]')!;
   const preview = document.querySelector<HTMLElement>('[data-preview]')!;
   eventInput.addEventListener('input', () => (preview.textContent = eventInput.value.trim() || 'Your event'));
   const form = document.querySelector<HTMLFormElement>('[data-edition]')!;
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const data = new FormData(form);
     const field = (name: string) => String(data.get(name) ?? '');
     const text = buildEditionMessage({ name: field('name'), event: field('event'), date: field('date'), bottles: field('bottles'), notes: field('notes') });
+    await saveRequest({ kind: 'edition', name: field('name'), event: field('event'), date: field('date'), bottles: field('bottles'), notes: field('notes'), website: field('website') });
     window.location.href = whatsappUrl(site.whatsapp, text);
   });
 </script>

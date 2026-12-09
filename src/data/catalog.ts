@@ -26,12 +26,12 @@ export const site: {
 };
 
 // The crew: where we are, how many places and bottles are left, and where we go next.
-// The numbers are placeholders; change them as the crew fills up.
+// The totals are yours to set; the numbers taken come from the real sign-ups.
 export type AreaStatus = 'live' | 'next' | 'soon';
 // center and radiusKm decide whether an address counts as being in the area.
-export const areas: { name: string; status: AreaStatus; center: [number, number]; radiusKm: number; places?: { taken: number; total: number }; bottles?: { left: number; total: number } }[] = [
-  { name: 'Ikeja', center: [6.6018, 3.3515], radiusKm: 7, status: 'live', places: { taken: 62, total: 100 }, bottles: { left: 138, total: 300 } },
-  { name: 'Lekki', center: [6.4698, 3.5852], radiusKm: 12, status: 'next', places: { taken: 14, total: 100 } },
+export const areas: { name: string; status: AreaStatus; center: [number, number]; radiusKm: number; places?: { total: number }; bottles?: { total: number } }[] = [
+  { name: 'Ikeja', center: [6.6018, 3.3515], radiusKm: 7, status: 'live', places: { total: 100 }, bottles: { total: 300 } },
+  { name: 'Lekki', center: [6.4698, 3.5852], radiusKm: 12, status: 'next', places: { total: 100 } },
   { name: 'Victoria Island', center: [6.4281, 3.4219], radiusKm: 5, status: 'soon' },
   { name: 'Ikoyi', center: [6.4549, 3.4246], radiusKm: 5, status: 'soon' },
   { name: 'Yaba', center: [6.5095, 3.3711], radiusKm: 5, status: 'soon' },

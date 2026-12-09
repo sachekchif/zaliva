@@ -24,6 +24,7 @@
     "@types/leaflet": "^1.9.23",
     "@types/three": "^0.180.0",
     "sharp": "^0.35.6",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.172.1"
   }
 }

@@ -19,8 +19,10 @@
     <p class="total">Total <strong data-total>₦0</strong></p>
     <div class="fields">
       <label>Your name<input name="name" autocomplete="name" required maxlength="80" pattern=".*\S.*" title="Type your name" /></label>
+      <label>Phone number<input name="phone" type="tel" required maxlength="30" autocomplete="tel" inputmode="tel" /></label>
       <label>Delivery area<input name="area" autocomplete="address-level2" required maxlength="80" pattern=".*\S.*" title="Type your delivery area" /></label>
     </div>
+    <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
     <button type="submit" class="btn" data-order disabled>Order on WhatsApp</button>
     <p class="note">We confirm your order and payment in the chat. Delivery is charged separately.</p>
   </form>
@@ -63,6 +65,8 @@
   .total { display: flex; justify-content: space-between; align-items: baseline; margin: 0; font-size: 1rem; max-width: none; }
   .total strong { font: 400 2.4rem/1 var(--font-display); letter-spacing: .01em; font-variant-numeric: lining-nums; }
   .fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .drawer .trap { position: absolute; left: -9999px; }
+  .fields label:nth-child(3) { grid-column: 1 / -1; }
   .drawer label { min-width: 0; }
   .drawer label { display: grid; gap: 4px; font-size: .82rem; opacity: .9; }
   .drawer input { width: 100%; min-width: 0; min-height: 46px; padding: 0 14px; border: 0; border-radius: 14px; background: #fff; font: 500 1rem var(--font-body); color: var(--green-deep); }
@@ -79,6 +83,7 @@
   import { basketStore } from '../lib/client';
   import { closeDialog, isOutside, openDialog } from '../lib/dialog';
   import { buildOrderMessage, whatsappUrl } from '../lib/order';
+  import { saveRequest } from '../lib/send';
   import { rowToFocus } from '../lib/ui';
 
   const drawer = document.querySelector<HTMLDialogElement>('[data-drawer]')!;
@@ -147,12 +152,16 @@
     form.querySelector<HTMLButtonElement>('[data-order]')!.disabled = count === 0;
   });
 
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const priced = priceBasket(basketStore.get(), products);
     if (!priced.items.length) return;
     const data = new FormData(form);
     const text = buildOrderMessage(priced, { name: String(data.get('name')), area: String(data.get('area')) });
+    await saveRequest({
+      kind: 'order', name: data.get('name'), phone: data.get('phone'), area: data.get('area'), website: data.get('website'),
+      items: priced.items.map((i) => ({ name: i.name, sizeLabel: i.sizeLabel, qty: i.qty, subtotal: i.subtotal })), total: priced.total,
+    });
     window.location.href = whatsappUrl(site.whatsapp, text);
   });
 </script>

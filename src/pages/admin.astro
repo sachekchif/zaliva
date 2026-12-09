@@ -1,0 +1,153 @@
+---
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-600.css';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Zaliva desk</title>
+  </head>
+  <body>
+    <main>
+      <h1>Zaliva desk</h1>
+      <form class="key" data-key-form>
+        <label>Your key<input type="password" name="key" autocomplete="current-password" required /></label>
+        <button type="submit">Open</button>
+        <p class="msg" data-msg aria-live="polite"></p>
+      </form>
+
+      <section data-desk hidden>
+        <ul class="stats" data-stats></ul>
+        <div class="bar">
+          <div class="tabs" role="tablist" data-tabs></div>
+          <button type="button" data-csv>Download CSV</button>
+          <button type="button" data-refresh>Refresh</button>
+        </div>
+        <ul class="rows" data-rows></ul>
+        <p class="empty" data-empty hidden>Nothing here yet.</p>
+      </section>
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 400 16px/1.5 'Inter', system-ui, sans-serif; background: #f6f3ea; color: #1b1b1b; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 80px; }
+  h1 { margin: 0 0 16px; font-size: 1.8rem; }
+  .key { display: grid; gap: 10px; max-width: 360px; }
+  .key[hidden], [hidden] { display: none !important; }
+  .key label { display: grid; gap: 4px; font-size: .9rem; }
+  input { min-height: 46px; padding: 0 12px; border: 2px solid #ddd6c4; border-radius: 10px; font: inherit; }
+  button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: #1b1b1b; color: #fff; font: 600 .9rem inherit; font-family: inherit; cursor: pointer; }
+  button.soft { background: #e7e1cf; color: #1b1b1b; }
+  .msg { margin: 0; color: #b3261e; min-height: 1.4em; }
+  .stats { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 16px; padding: 0; list-style: none; }
+  .stats li { padding: 12px 18px; border-radius: 14px; background: #fff; }
+  .stats strong { display: block; font-size: 1.6rem; line-height: 1.1; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-right: auto; }
+  .tabs button { background: #e7e1cf; color: #1b1b1b; }
+  .tabs button[aria-selected=true] { background: #1b1b1b; color: #fff; }
+  .rows { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .rows li { display: grid; gap: 6px; padding: 14px 16px; border-radius: 14px; background: #fff; }
+  .rows li.done { opacity: .55; }
+  .rows .top { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+  .rows .kind { padding: 2px 10px; border-radius: 999px; background: #1f8a55; color: #fff; font-size: .75rem; font-weight: 600; text-transform: uppercase; }
+  .rows .when { margin-left: auto; font-size: .8rem; color: #777; }
+  .rows p { margin: 0; overflow-wrap: anywhere; }
+  .rows .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .rows .acts a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; background: #25d366; color: #0b2e18; font-weight: 600; text-decoration: none; }
+</style>
+
+<script>
+  import { normaliseNumber } from '../lib/order';
+
+  type Row = { id: number; kind: string; name: string; phone: string; email: string; area: string; address: string; details: Record<string, unknown>; status: string; created_at: string };
+  const form = document.querySelector<HTMLFormElement>('[data-key-form]')!;
+  const msg = document.querySelector<HTMLElement>('[data-msg]')!;
+  const desk = document.querySelector<HTMLElement>('[data-desk]')!;
+  const list = document.querySelector<HTMLElement>('[data-rows]')!;
+  const tabs = document.querySelector<HTMLElement>('[data-tabs]')!;
+  const stats = document.querySelector<HTMLElement>('[data-stats]')!;
+  const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+  let key = sessionStorage.getItem('zaliva-key') ?? '';
+  let rows: Row[] = [];
+  let tab = 'all';
+  const names: Record<string, string> = { all: 'All', order: 'Orders', crew: 'Crew', weekly: 'Weekly fridge', edition: 'Editions' };
+
+  const call = (init: RequestInit = {}) => fetch('/api/admin', { ...init, headers: { 'x-admin-key': key, 'content-type': 'application/json' } });
+
+  function summary(r: Row): string {
+    const d = r.details as Record<string, any>;
+    if (r.kind === 'order') return (d.items ?? []).map((i: any) => `${i.qty} x ${i.name} (${i.sizeLabel})`).join(', ') + ` | Total N${Number(d.total).toLocaleString('en-NG')}`;
+    if (r.kind === 'weekly') return `${d.bottles} bottles every ${d.day} for ${d.child === 'both' ? 'a girl and a boy' : 'a ' + d.child}`;
+    if (r.kind === 'edition') return [d.event, d.date, d.bottles && d.bottles + ' bottles', d.notes].filter(Boolean).join(' | ');
+    return d.outside ? 'Outside our areas for now, waiting for us' : 'In our area';
+  }
+
+  function draw() {
+    const shown = rows.filter((r) => tab === 'all' || r.kind === tab);
+    stats.replaceChildren(...['order', 'crew', 'weekly', 'edition'].map((k) => {
+      const li = document.createElement('li');
+      const n = document.createElement('strong');
+      n.textContent = String(rows.filter((r) => r.kind === k && r.status === 'new').length);
+      li.append(n, `new ${names[k].toLowerCase()}`);
+      return li;
+    }));
+    tabs.replaceChildren(...Object.keys(names).map((k) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = names[k]; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(k === tab));
+      b.addEventListener('click', () => { tab = k; draw(); });
+      return b;
+    }));
+    empty.hidden = shown.length > 0;
+    list.replaceChildren(...shown.map((r) => {
+      const li = document.createElement('li');
+      if (r.status !== 'new') li.className = 'done';
+      const top = document.createElement('div'); top.className = 'top';
+      const kind = document.createElement('span'); kind.className = 'kind'; kind.textContent = r.kind;
+      const who = document.createElement('strong'); who.textContent = r.name;
+      const when = document.createElement('span'); when.className = 'when'; when.textContent = r.created_at + ' UTC';
+      top.append(kind, who, when);
+      const lines = [summary(r), [r.phone, r.email].filter(Boolean).join(' | '), [r.area, r.address].filter(Boolean).join(', ')].filter(Boolean);
+      const acts = document.createElement('div'); acts.className = 'acts';
+      if (r.phone) { const a = document.createElement('a'); a.href = `https://wa.me/${normaliseNumber(r.phone)}`; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'WhatsApp them'; acts.append(a); }
+      const mark = (status: string, label: string) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'soft'; b.textContent = label;
+        b.addEventListener('click', async () => { await call({ method: 'POST', body: JSON.stringify({ id: r.id, status }) }); load(); });
+        return b;
+      };
+      acts.append(r.status === 'new' ? mark('done', 'Mark done') : mark('new', 'Mark new'), ...(r.status === 'spam' ? [] : [mark('spam', 'Spam')]));
+      li.append(top, ...lines.map((t) => { const p = document.createElement('p'); p.textContent = t; return p; }), acts);
+      return li;
+    }));
+  }
+
+  async function load() {
+    const res = await call();
+    if (res.status === 401) { sessionStorage.removeItem('zaliva-key'); desk.hidden = true; msg.textContent = 'That key is not right.'; return; }
+    if (!res.ok) { msg.textContent = 'Could not load. Try again.'; return; }
+    rows = (await res.json()).rows;
+    msg.textContent = '';
+    form.hidden = true; desk.hidden = false;
+    draw();
+  }
+
+  form.addEventListener('submit', (e) => { e.preventDefault(); key = String(new FormData(form).get('key')); sessionStorage.setItem('zaliva-key', key); load(); });
+  document.querySelector('[data-refresh]')!.addEventListener('click', load);
+  document.querySelector('[data-csv]')!.addEventListener('click', () => {
+    const cell = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const csv = ['id,kind,name,phone,email,area,address,details,status,created']
+      .concat(rows.map((r) => [r.id, r.kind, r.name, r.phone, r.email, r.area, r.address, summary(r), r.status, r.created_at].map(cell).join(',')))
+      .join(String.fromCharCode(10));
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.download = 'zaliva-requests.csv';
+    a.click();
+  });
+  if (key) load();
+</script>

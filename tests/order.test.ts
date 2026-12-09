@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { products } from '../src/data/catalog';
 import { priceBasket } from '../src/lib/basket';
-import { buildCrewMessage, buildEditionMessage, buildOrderMessage, normaliseNumber, whatsappUrl } from '../src/lib/order';
+import { buildCrewMessage, buildEditionMessage, buildOrderMessage, buildWeeklyMessage, normaliseNumber, whatsappUrl } from '../src/lib/order';
 
 describe('whatsapp messages', () => {
   it('lists the order', () => {
@@ -40,5 +40,10 @@ describe('crew request', () => {
     expect(text).toContain('Area: Yaba');
     expect(text).toContain('not in an area you serve yet');
     expect(buildCrewMessage({ name: 'Ada', email: 'a@b.c', area: 'Ikeja' })).not.toContain('not in an area');
+  });
+  it('writes the weekly fridge request with day, bottles and child', () => {
+    const text = buildWeeklyMessage({ name: ' Bisi ', phone: '0801', day: 'Monday', bottles: 5, child: 'girl', address: ' Ikeja GRA ' });
+    for (const part of ['weekly fridge', 'Name: Bisi', 'Phone: 0801', 'Delivery day: Monday', 'Bottles each week: 5', 'For: a girl', 'Address: Ikeja GRA']) expect(text).toContain(part);
+    expect(buildWeeklyMessage({ name: 'A', phone: '1', day: 'Friday', bottles: 2, child: 'both', address: 'x' })).toContain('For: a girl and a boy');
   });
 });

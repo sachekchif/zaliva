@@ -4,7 +4,6 @@ import Base from '../layouts/Base.astro';
 import { claims, products, quotes, site } from '../data/catalog';
 import { formatNaira } from '../lib/basket';
 import { drinkName } from '../lib/ui';
-import { buildWeeklyMessage, whatsappUrl } from '../lib/order';
 
 const kids = [
   { id: 'kids-girl', side: 'left', tint: '#ffd1e3', ink: '#5a1038', face: '/art/face-girl.png', say: 'I am kind, brave and smart.' },
@@ -28,7 +27,6 @@ const inside = [
 ];
 
 const strip = ['Healthy body, happy heart', 'Off to school', 'A kind word on every label', 'Packed with love'];
-const chat = whatsappUrl(site.whatsapp, buildWeeklyMessage(''));
 ---
 <Base title="Zaliva Kids tiger nut drink" mood="kids">
   <section class="hero">
@@ -93,7 +91,7 @@ const chat = whatsappUrl(site.whatsapp, buildWeeklyMessage(''));
     <div class="head">
       <h2>We look after your fridge.</h2>
       <p>Every week we restock it, so your child stays fresh for the rest of the week. Every bottle comes with a note for them, like one from home.</p>
-      <a class="btn pop" href={chat}>Set up my weekly fridge</a>
+      <button type="button" class="btn pop" data-weekly-open>Set up my weekly fridge</button>
     </div>
     <div class="scene">
       <img class="fridge-photo" src="/photos/fridge.webp" alt="An open family fridge with the pink and blue Zaliva Kids bottles on the middle shelf and a handwritten note beside them." width="1600" height="900" loading="lazy" />
@@ -123,7 +121,7 @@ const chat = whatsappUrl(site.whatsapp, buildWeeklyMessage(''));
     <h2>Join the families making every week <span>special</span></h2>
     <p>Parents are starting the school week with a bottle in the bag and a note in the fridge. Say hello and we will add you to the weekly list.</p>
     <div class="cta">
-      <a class="btn pop" href={chat}>Join the weekly list</a>
+      <button type="button" class="btn pop" data-weekly-open>Join the weekly list</button>
       <a class="btn pop alt" href="/editions">Order for a party or school day</a>
     </div>
     {quotes.length > 0 && (

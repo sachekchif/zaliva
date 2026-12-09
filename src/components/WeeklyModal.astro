@@ -1,0 +1,86 @@
+---
+import { DAYS } from '../lib/api';
+---
+<dialog class="weekly" data-weekly aria-labelledby="weekly-title">
+  <form class="weekly-form" data-weekly-form>
+    <h2 id="weekly-title">Set up my weekly fridge</h2>
+    <p class="intro">Tell us the day and how many bottles. We keep the fridge full every week.</p>
+    <label>Your name<input name="name" required maxlength="80" autocomplete="name" pattern=".*\S.*" title="Type your name" /></label>
+    <label>Phone number<input name="phone" type="tel" required maxlength="30" autocomplete="tel" inputmode="tel" /></label>
+    <fieldset class="child">
+      <legend>Who is it for?</legend>
+      <label><input type="radio" name="child" value="girl" required /><span>A girl</span></label>
+      <label><input type="radio" name="child" value="boy" /><span>A boy</span></label>
+      <label><input type="radio" name="child" value="both" /><span>Both</span></label>
+    </fieldset>
+    <div class="pair">
+      <label>Delivery day
+        <select name="day" required>
+          <option value="" disabled selected>Pick a day</option>
+          {DAYS.map((d) => <option>{d}</option>)}
+        </select>
+      </label>
+      <label>Bottles each week<input name="bottles" type="number" min="1" max="30" value="5" required inputmode="numeric" /></label>
+    </div>
+    <label>Delivery address<input name="address" required maxlength="200" autocomplete="street-address" placeholder="House number, street, area" /></label>
+    <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <button type="submit" class="go">Send on WhatsApp</button>
+    <button type="button" class="close" data-weekly-close>Not now</button>
+    <p class="hint" data-weekly-note aria-live="polite"></p>
+  </form>
+</dialog>
+
+<style is:global>
+  .weekly:not([open]) { display: none; }
+  .weekly { width: min(480px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: 28px; background: #fff; color: #1b1b1b; overflow-y: auto; box-shadow: 0 40px 80px rgb(0 0 0 / .35); }
+  .weekly::backdrop { background: rgb(27 27 27 / .6); }
+  .weekly-form { display: grid; gap: 14px; padding: 28px; }
+  .weekly-form h2 { margin: 0; font-size: clamp(2rem, 6vw, 2.6rem); color: #1b1b1b; }
+  .weekly-form .intro { margin: -6px 0 2px; max-width: none; }
+  .weekly-form label { display: grid; gap: 6px; font-size: .9rem; min-width: 0; }
+  .weekly-form input:not([type=radio]), .weekly-form select { width: 100%; min-width: 0; min-height: 50px; padding: 0 14px; border: 2px solid #ece7d9; border-radius: 14px; background: #fff; font: 500 1rem var(--font-body); color: #1b1b1b; }
+  .weekly-form input:focus-visible, .weekly-form select:focus-visible { outline: 3px solid #ffd54a; outline-offset: 1px; }
+  .weekly-form .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+  .weekly-form .child { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; }
+  .weekly-form .child legend { margin-bottom: 8px; padding: 0; font-size: .9rem; }
+  .weekly-form .child label { position: relative; display: block; }
+  .weekly-form .child input { position: absolute; opacity: 0; inset: 0; }
+  .weekly-form .child span { display: block; padding: 12px 20px; border-radius: 999px; background: #f6f1e2; font-weight: 600; cursor: pointer; }
+  .weekly-form .child input:checked + span { background: #ec4b8f; color: #fff; }
+  .weekly-form .child input:focus-visible + span { outline: 3px solid #1b1b1b; outline-offset: 2px; }
+  .weekly-form .trap { position: absolute; left: -9999px; }
+  .weekly-form .go { min-height: 54px; border: 0; border-radius: 999px; background: #1b1b1b; color: #fff; font: 600 1rem var(--font-body); cursor: pointer; }
+  .weekly-form .go:disabled { opacity: .5; }
+  .weekly-form .close { min-height: 44px; border: 0; background: none; color: #555; font: 500 .95rem var(--font-body); cursor: pointer; }
+  .weekly-form .hint { margin: 0; min-height: 1.2em; font-size: .85rem; color: #555; max-width: none; }
+</style>
+
+<script>
+  import { site } from '../data/catalog';
+  import { closeDialog, openDialog } from '../lib/dialog';
+  import { buildWeeklyMessage, whatsappUrl } from '../lib/order';
+  import { saveRequest } from '../lib/send';
+
+  const dialog = document.querySelector<HTMLDialogElement>('[data-weekly]')!;
+  const form = dialog.querySelector<HTMLFormElement>('[data-weekly-form]')!;
+  const note = dialog.querySelector<HTMLElement>('[data-weekly-note]')!;
+  document.querySelectorAll('[data-weekly-open]').forEach((b) => b.addEventListener('click', () => openDialog(dialog)));
+  dialog.querySelector('[data-weekly-close]')!.addEventListener('click', () => closeDialog(dialog));
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+    const f = {
+      name: String(data.get('name') ?? ''), phone: String(data.get('phone') ?? ''), day: String(data.get('day') ?? ''),
+      bottles: Number(data.get('bottles')), child: String(data.get('child') ?? ''), address: String(data.get('address') ?? ''),
+    };
+    const go = form.querySelector<HTMLButtonElement>('.go')!;
+    go.disabled = true;
+    note.textContent = 'Sending…';
+    await saveRequest({ kind: 'weekly', ...f, website: String(data.get('website') ?? '') });
+    closeDialog(dialog);
+    go.disabled = false;
+    note.textContent = '';
+    window.location.href = whatsappUrl(site.whatsapp, buildWeeklyMessage(f));
+  });
+</script>

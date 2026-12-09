@@ -39,7 +39,7 @@ describe('names made only of spaces', () => {
   const fields = (html: string, name: string) => html.match(new RegExp(`<input[^>]*name="${name}"[^>]*>`, 'g')) ?? [];
   it('are refused by every free-text field', () => {
     const inputs = [...fields(page('editions/index.html'), 'name'), ...fields(page('editions/index.html'), 'event'), ...fields(page('editions/index.html'), 'area')];
-    expect(inputs.length).toBe(4); // basket name and area, request name and event
+    expect(inputs.length).toBe(5); // basket name and area, weekly fridge name, request name and event
     for (const input of inputs) {
       const pattern = input.match(/pattern="([^"]*)"/)?.[1];
       expect(pattern, input).toBeDefined();

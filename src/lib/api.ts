@@ -1,0 +1,116 @@
+// The server side of the site: stores requests, counts the crew, lists everything for the owner.
+// It only talks to a D1-shaped database, so it runs the same on Cloudflare and in the tests.
+export interface Db {
+  prepare(sql: string): {
+    bind(...values: unknown[]): {
+      run(): Promise<unknown>;
+      all<T = Record<string, unknown>>(): Promise<{ results: T[] }>;
+      first<T = Record<string, unknown>>(): Promise<T | null>;
+    };
+  };
+}
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+const bad = (error: string) => json({ ok: false, error }, 400);
+
+export const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+export const CHILD = ['girl', 'boy', 'both'];
+export const STATUSES = ['new', 'done', 'spam'];
+const KINDS = ['order', 'crew', 'weekly', 'edition'];
+
+const text = (value: unknown, max: number): string | null => {
+  if (value === undefined || value === null) return '';
+  if (typeof value !== 'string' && typeof value !== 'number') return null;
+  const clean = String(value).trim();
+  return clean.length > max ? null : clean;
+};
+const emailOk = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+
+type Parsed = { kind: string; name: string; phone: string; email: string; area: string; address: string; details: Record<string, unknown> };
+
+function parse(raw: Record<string, unknown>): Parsed | string {
+  const kind = String(raw.kind ?? '');
+  if (!KINDS.includes(kind)) return 'Unknown request';
+  const name = text(raw.name, 80);
+  const phone = text(raw.phone, 30);
+  const email = text(raw.email, 120);
+  const area = text(raw.area, 80);
+  const address = text(raw.address, 200);
+  if (name === null || phone === null || email === null || area === null || address === null) return 'A field is too long';
+  if (!name) return 'Please add your name';
+  if (email && !emailOk(email)) return 'That email does not look right';
+  const base = { kind, name, phone, email, area, address };
+
+  if (kind === 'crew') {
+    if (!email) return 'Please add your email';
+    return { ...base, details: { outside: raw.outside === true } };
+  }
+  if (kind === 'weekly') {
+    const day = String(raw.day ?? '');
+    const bottles = Number(raw.bottles);
+    const child = String(raw.child ?? '');
+    if (!phone) return 'Please add your phone number';
+    if (!DAYS.includes(day)) return 'Please choose a delivery day';
+    if (!Number.isInteger(bottles) || bottles < 1 || bottles > 30) return 'Bottles per week must be between 1 and 30';
+    if (!CHILD.includes(child)) return 'Please say if it is for a girl, a boy or both';
+    return { ...base, details: { day, bottles, child } };
+  }
+  if (kind === 'order') {
+    const items = Array.isArray(raw.items) ? raw.items.slice(0, 40) : [];
+    const clean = items.map((i) => {
+      const row = (i ?? {}) as Record<string, unknown>;
+      return { name: text(row.name, 80), sizeLabel: text(row.sizeLabel, 40), qty: Number(row.qty), subtotal: Number(row.subtotal) };
+    });
+    if (!clean.length || clean.some((i) => !i.name || !Number.isInteger(i.qty) || i.qty < 1 || i.qty > 200)) return 'Your basket is empty';
+    return { ...base, details: { items: clean, total: Number(raw.total) || 0 } };
+  }
+  const event = text(raw.event, 120);
+  const date = text(raw.date, 40);
+  const bottles = text(raw.bottles, 20);
+  const notes = text(raw.notes, 600);
+  if (event === null || date === null || bottles === null || notes === null) return 'A field is too long';
+  return { ...base, details: { event, date, bottles, notes } };
+}
+
+export async function handleSubmit(req: Request, db: Db): Promise<Response> {
+  let raw: Record<string, unknown>;
+  try { raw = await req.json(); } catch { return bad('That did not arrive properly'); }
+  if (!raw || typeof raw !== 'object') return bad('That did not arrive properly');
+  if (typeof raw.website === 'string' && raw.website.trim()) return json({ ok: true }); // hidden field: only bots fill it
+  const parsed = parse(raw);
+  if (typeof parsed === 'string') return bad(parsed);
+  await db.prepare('INSERT INTO submissions (kind, name, phone, email, area, address, details) VALUES (?, ?, ?, ?, ?, ?, ?)')
+    .bind(parsed.kind, parsed.name, parsed.phone, parsed.email, parsed.area, parsed.address, JSON.stringify(parsed.details)).run();
+  return json({ ok: true });
+}
+
+// Public numbers only: how many have joined each area, how many bottles are spoken for.
+export async function handleCount(db: Db): Promise<Response> {
+  const crew = await db.prepare("SELECT area, COUNT(*) AS n FROM submissions WHERE kind = 'crew' AND status != 'spam' GROUP BY area").bind().all<{ area: string; n: number }>();
+  const sold = await db.prepare("SELECT COALESCE(SUM(json_extract(i.value, '$.qty')), 0) AS n FROM submissions s, json_each(s.details, '$.items') i WHERE s.kind = 'order' AND s.status != 'spam'").bind().first<{ n: number }>();
+  const response = json({ crew: Object.fromEntries(crew.results.map((r) => [r.area, r.n])), bottles: sold?.n ?? 0 });
+  response.headers.set('cache-control', 'public, max-age=30');
+  return response;
+}
+
+function sameKey(a: string, b: string) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+export async function handleAdmin(req: Request, db: Db, key: string | undefined): Promise<Response> {
+  const given = req.headers.get('x-admin-key') ?? '';
+  if (!key || !given || !sameKey(given, key)) return json({ ok: false, error: 'Wrong key' }, 401);
+  if (req.method === 'POST') {
+    let body: { id?: unknown; status?: unknown };
+    try { body = await req.json(); } catch { return bad('That did not arrive properly'); }
+    if (!STATUSES.includes(String(body.status)) || !Number.isInteger(Number(body.id))) return bad('Unknown status');
+    await db.prepare('UPDATE submissions SET status = ? WHERE id = ?').bind(String(body.status), Number(body.id)).run();
+    return json({ ok: true });
+  }
+  const rows = await db.prepare('SELECT id, kind, name, phone, email, area, address, details, status, created_at FROM submissions ORDER BY id DESC LIMIT 500').bind().all();
+  return json({ ok: true, rows: rows.results.map((r) => ({ ...r, details: JSON.parse(String(r.details || '{}')) })) });
+}

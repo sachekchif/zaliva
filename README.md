@@ -25,3 +25,16 @@ background video (made in Google Flow) to `public/video`.
 ## Stand-in artwork
 `npm run assets` re-cuts the logo, ingredients and kids pictures from the reference images
 in `../zeliva-references`. It overwrites files in `public/art`.
+
+## Orders, crew and the desk (Cloudflare, free)
+
+Requests are saved in a Cloudflare D1 database and also sent to WhatsApp. Saving never blocks WhatsApp.
+
+1. `npx wrangler login` (you do this in your browser)
+2. `npx wrangler d1 create zaliva`, then paste the printed `database_id` into `wrangler.toml`
+3. `npx wrangler d1 execute zaliva --remote --file=schema.sql`
+4. Set `whatsapp` in `src/data/catalog.ts` to your number
+5. `npm run build`, then `npx wrangler pages deploy dist --project-name zaliva`
+6. In the Cloudflare dashboard, Pages, zaliva, Settings, Variables: add a secret `ADMIN_KEY` (a long phrase). It is the key for `/admin`.
+
+Local test: `npm run build`, then `npx wrangler pages dev dist --port 8788 --persist-to C:/zd --d1 DB=00000000-0000-0000-0000-000000000000` (put `ADMIN_KEY=something` in `.dev.vars`).

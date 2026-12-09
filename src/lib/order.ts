@@ -36,8 +36,16 @@ export function normaliseNumber(raw: string): string {
 export const whatsappUrl = (number: string, text: string) =>
   `https://wa.me/${normaliseNumber(number)}?text=${encodeURIComponent(text)}`;
 
-export const buildWeeklyMessage = (name: string) =>
-  ['Hello Zaliva, I would like the weekly fridge refill for my child.', name.trim() && `Name: ${name.trim()}`].filter(Boolean).join(String.fromCharCode(10));
+export const buildWeeklyMessage = (f: { name: string; phone: string; day: string; bottles: number; child: string; address: string }) =>
+  [
+    'Hello Zaliva, I would like the weekly fridge refill for my child.',
+    `Name: ${f.name.trim()}`,
+    `Phone: ${f.phone.trim()}`,
+    `Delivery day: ${f.day}`,
+    `Bottles each week: ${f.bottles}`,
+    `For: ${f.child === 'both' ? 'a girl and a boy' : 'a ' + f.child}`,
+    `Address: ${f.address.trim()}`,
+  ].join(String.fromCharCode(10));
 
 export const buildCrewMessage = (f: { name: string; email: string; area: string; address?: string; outside?: boolean }) =>
   [
