@@ -1,54 +1,129 @@
 ---
+import { areas } from '../data/catalog';
+import { DAYS } from '../lib/api';
+
+const stateLabel = { live: 'Taking orders now', next: 'Early places open', soon: 'Coming soon' } as const;
 ---
 <dialog class="drawer" data-drawer aria-labelledby="basket-title">
   <div class="drawer-head">
-    <h2 id="basket-title">Your basket</h2>
-    <button type="button" class="drawer-close" data-basket-close aria-label="Close basket">
+    <h2 id="basket-title" data-title>Your order</h2>
+    <button type="button" class="drawer-close" data-basket-close aria-label="Close">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
     </button>
   </div>
-  <div class="drawer-body">
-    <div class="empty" data-empty>
-      <img src="/art/doodle-10.webp" alt="" width="120" height="120" loading="lazy" />
-      <p>Nothing here yet.</p>
-      <a class="btn" href="/shop" data-basket-close>Choose a drink</a>
-    </div>
-    <ul class="lines" data-lines></ul>
+
+  <div class="tabs" role="tablist" aria-label="What are you ordering?">
+    <button type="button" role="tab" data-tab="sunday" aria-selected="true">This Sunday <span class="n" data-basket-count>0</span></button>
+    <button type="button" role="tab" data-tab="kids" aria-selected="false">For my kids</button>
+    <button type="button" role="tab" data-tab="crew" aria-selected="false">Join the crew</button>
   </div>
+  <p class="whatnow" data-whatnow aria-live="polite"></p>
+
+  <section class="panel" data-panel="sunday">
+    <div class="drawer-body">
+      <div class="empty" data-empty>
+        <img src="/art/doodle-10.webp" alt="" width="120" height="120" loading="lazy" />
+        <p>Nothing in your Sunday order yet.</p>
+        <a class="btn" href="/shop" data-basket-close>Choose a drink</a>
+      </div>
+      <ul class="lines" data-lines></ul>
+    </div>
+    <form class="drawer-foot" data-order-form>
+      <p class="total">Total <strong data-total>₦0</strong></p>
+      <div class="fields">
+        <label>Your name<input name="name" autocomplete="name" required maxlength="80" pattern=".*\S.*" title="Type your name" /></label>
+        <label>Phone number<input name="phone" type="tel" required maxlength="30" autocomplete="tel" inputmode="tel" /></label>
+      </div>
+      <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <p class="err" data-err role="alert"></p>
+      <button type="submit" class="btn" data-order disabled>Place my order</button>
+      <p class="note"><span data-sunday-note>We meet you on Sunday.</span> No delivery address needed. We message you on WhatsApp to confirm payment.</p>
+    </form>
+  </section>
+
+  <section class="panel" data-panel="kids" hidden>
+    <form class="panel-form" data-weekly-form>
+      <label>Your name<input name="name" required maxlength="80" autocomplete="name" pattern=".*\S.*" title="Type your name" /></label>
+      <label>Phone number<input name="phone" type="tel" required maxlength="30" autocomplete="tel" inputmode="tel" /></label>
+      <fieldset class="child">
+        <legend>Who is it for?</legend>
+        <label><input type="radio" name="child" value="girl" required /><span>A girl</span></label>
+        <label><input type="radio" name="child" value="boy" /><span>A boy</span></label>
+        <label><input type="radio" name="child" value="both" /><span>Both</span></label>
+      </fieldset>
+      <div class="pair">
+        <label>Delivery day
+          <select name="day" required>
+            <option value="" disabled selected>Pick a day</option>
+            {DAYS.map((d) => <option>{d}</option>)}
+          </select>
+        </label>
+        <label>Bottles each week<input name="bottles" type="number" min="1" max="30" value="5" required inputmode="numeric" /></label>
+      </div>
+      <label>Delivery address<input name="address" required maxlength="200" autocomplete="street-address" placeholder="House number, street, area" /></label>
+      <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <p class="err dark" data-weekly-err role="alert"></p>
+      <button type="submit" class="go">Send my request</button>
+    </form>
+  </section>
+
+  <section class="panel" data-panel="crew" hidden>
+    <form class="panel-form" data-crew-form>
+      <fieldset class="places">
+        <legend>Pick your area</legend>
+        {areas.map((a, i) => (
+          <label class={`place ${a.status}`}>
+            <input type="radio" name="area" value={a.name} required checked={i === 0} data-lat={a.center[0]} data-lng={a.center[1]} data-radius={a.radiusKm} />
+            <span><strong>{a.name}</strong><small>{stateLabel[a.status]}</small></span>
+          </label>
+        ))}
+      </fieldset>
+      <label>Your address
+        <input name="address" required maxlength="200" autocomplete="street-address" placeholder="House number, street" data-address />
+      </label>
+      <button type="button" class="check" data-check>Check my address</button>
+      <p class="verdict" data-verdict aria-live="polite"></p>
+      <div class="map" data-map hidden></div>
+      <label>Your name<input name="name" required maxlength="80" autocomplete="name" pattern=".*\S.*" title="Type your name" /></label>
+      <label>Your email<input name="email" type="email" required maxlength="120" autocomplete="email" /></label>
+      <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <p class="err dark" data-crew-err role="alert"></p>
+      <button type="submit" class="go" data-send disabled>Send my request</button>
+    </form>
+  </section>
+
   <div class="thanks" data-thanks hidden role="status">
-    <h3>Order received</h3>
+    <h3 data-thanks-title>Order received</h3>
     <p data-thanks-text></p>
     <a class="btn" href="/shop" data-basket-close>Keep shopping</a>
-    <button type="button" class="more" data-weekly-open data-basket-close>Set up a weekly fridge for the kids</button>
+    <button type="button" class="more" data-order-tab="kids">Set up a weekly fridge for the kids</button>
   </div>
-  <form class="drawer-foot" data-order-form>
-    <p class="total">Total <strong data-total>₦0</strong></p>
-    <div class="fields">
-      <label>Your name<input name="name" autocomplete="name" required maxlength="80" pattern=".*\S.*" title="Type your name" /></label>
-      <label>Phone number<input name="phone" type="tel" required maxlength="30" autocomplete="tel" inputmode="tel" /></label>
-      <label>Delivery area<input name="area" autocomplete="address-level2" required maxlength="80" pattern=".*\S.*" title="Type your delivery area" /></label>
-    </div>
-    <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
-    <p class="err" data-err role="alert"></p>
-    <button type="submit" class="btn" data-order disabled>Place my order</button>
-    <p class="note"><span data-sunday-note>Delivered on Sunday.</span> We message you on WhatsApp to confirm payment. Delivery is charged separately.</p>
-  </form>
 </dialog>
 
 <style is:global>
   .drawer:not([open]) { display: none; }
-  .drawer { display: flex; flex-direction: column; position: fixed; top: 0; right: 0; bottom: 0; left: auto; z-index: 50; margin: 0 0 0 auto; width: min(100%, 460px); height: 100dvh; max-height: 100dvh; padding: 0; border: 0; border-radius: 32px 0 0 32px; background: #fff; color: var(--green-deep); overflow: hidden; box-shadow: -20px 0 60px rgb(0 20 10 / .25); }
+  .drawer { display: flex; flex-direction: column; position: fixed; top: 0; right: 0; bottom: 0; left: auto; z-index: 50; margin: 0 0 0 auto; width: min(100%, 480px); height: 100dvh; max-height: 100dvh; padding: 0; border: 0; border-radius: 32px 0 0 32px; background: #fff; color: var(--green-deep); overflow: hidden; box-shadow: -20px 0 60px rgb(0 20 10 / .25); }
   .drawer[open] { animation: drawer-in .35s cubic-bezier(.2,.9,.3,1); }
   .drawer[open]::backdrop { animation: veil .3s; }
   @keyframes drawer-in { from { translate: 100% 0; } }
   @keyframes veil { from { opacity: 0; } }
   .drawer::backdrop { background: rgb(11 51 32 / .5); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
-  .drawer-head { display: flex; justify-content: space-between; align-items: center; padding: 24px 24px 16px 28px; }
-  .drawer h2 { font-size: 2.6rem; color: var(--pink); }
+  .drawer-head { display: flex; justify-content: space-between; align-items: center; padding: 20px 24px 8px 28px; }
+  .drawer h2 { font-size: 2.3rem; color: var(--pink); }
   .drawer-close { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: #f4f6f4; color: inherit; cursor: pointer; transition: background-color .2s, rotate .25s; }
   .drawer-close:hover { background: var(--blush); rotate: 90deg; }
   .drawer-close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
-  .drawer-body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 20px; }
+
+  .tabs { display: flex; gap: 6px; padding: 4px 20px 0; }
+  .tabs [role=tab] { flex: 1; min-height: 46px; padding: 0 8px; border: 0; border-radius: 14px 14px 0 0; background: #eef1ee; color: var(--green-deep); font: 600 .88rem var(--font-body); cursor: pointer; }
+  .tabs [role=tab][aria-selected=true] { background: var(--leaf-deep); color: #fff; }
+  .tabs [role=tab]:focus-visible { outline: 3px solid var(--blush); outline-offset: -3px; }
+  .tabs .n { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: 4px; padding: 0 5px; border-radius: 999px; background: var(--blush); color: var(--green-deep); font-size: .72rem; }
+  .whatnow { margin: 0; padding: 10px 24px; background: var(--leaf-deep); color: #fff; font-size: .88rem; max-width: none; }
+
+  .panel { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  .panel[hidden] { display: none; }
+  .drawer-body { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 20px 0; }
   .empty { display: grid; justify-items: center; gap: 4px; padding: 40px 0; text-align: center; }
   .empty[hidden] { display: none; }
   .empty img { width: 110px; height: auto; }
@@ -72,60 +147,136 @@
   .total { display: flex; justify-content: space-between; align-items: baseline; margin: 0; font-size: 1rem; max-width: none; }
   .total strong { font: 400 2.4rem/1 var(--font-display); letter-spacing: .01em; font-variant-numeric: lining-nums; }
   .fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
-  .drawer-foot[hidden] { display: none; }
+  .drawer label { display: grid; gap: 4px; min-width: 0; font-size: .82rem; }
+  .drawer-foot label { opacity: .9; }
+  .drawer input:not([type=radio]), .drawer select { width: 100%; min-width: 0; min-height: 46px; padding: 0 14px; border: 2px solid #e1e8e3; border-radius: 14px; background: #fff; font: 500 1rem var(--font-body); color: var(--green-deep); }
+  .drawer input:focus-visible, .drawer select:focus-visible { outline: 3px solid var(--blush); outline-offset: 2px; }
+  .drawer-foot .btn { min-height: 54px; border: 0; background: var(--blush); color: var(--green-deep); font-weight: 600; }
+  .drawer-foot .btn:hover:not(:disabled) { background: #fff; }
+  .drawer .note { margin: 0; max-width: none; font-size: .8rem; opacity: .8; }
+  .drawer .err { margin: 0; font-size: .85rem; color: #ffd0cc; max-width: none; }
+  .drawer .err a { color: #fff; }
+  .drawer .err.dark { color: #b3261e; }
+  .drawer .err.dark a { color: var(--green-deep); }
+  .drawer .trap { position: absolute; left: -9999px; }
+
+  .panel-form { display: grid; align-content: start; gap: 14px; flex: 1; min-height: 0; overflow-y: auto; padding: 18px 24px 28px; }
+  .panel-form .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+  .panel-form .go { min-height: 54px; border: 0; border-radius: 999px; background: var(--leaf-deep); color: #fff; font: 600 1rem var(--font-body); cursor: pointer; }
+  .panel-form .go:disabled { opacity: .45; cursor: not-allowed; }
+  .child, .places { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; }
+  .child { display: flex; flex-wrap: wrap; }
+  .child legend, .places legend { margin-bottom: 8px; padding: 0; font-size: .85rem; }
+  .child label { position: relative; display: block; }
+  .child input { position: absolute; opacity: 0; inset: 0; }
+  .child span { display: block; padding: 12px 20px; border-radius: 999px; background: #eef1ee; font-weight: 600; cursor: pointer; }
+  .child input:checked + span { background: #ec4b8f; color: #fff; }
+  .child input:focus-visible + span { outline: 3px solid #111; outline-offset: 2px; }
+  .places { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .places legend { grid-column: 1 / -1; }
+  .place { position: relative; }
+  .place input { position: absolute; opacity: 0; inset: 0; }
+  .place span { display: grid; gap: 1px; padding: 12px 14px; border: 2px solid #e1e8e3; border-radius: 16px; background: #f4f6f4; cursor: pointer; }
+  .place small { font-size: .75rem; opacity: .7; }
+  .place.live span { background: #d6efdf; }
+  .place.next span { background: #fff4d6; }
+  .place input:checked + span { border-color: var(--leaf-deep); box-shadow: 0 0 0 2px var(--leaf-deep); }
+  .place input:focus-visible + span { outline: 3px solid var(--blush); outline-offset: 2px; }
+  .check { min-height: 46px; border: 2px solid var(--leaf-deep); border-radius: 999px; background: #fff; color: var(--leaf-deep); font: 600 .95rem var(--font-body); cursor: pointer; }
+  .verdict { margin: 0; min-height: 1.2em; font-weight: 600; max-width: none; }
+  .verdict.ok { color: #1a7a45; }
+  .verdict.no { color: #b3261e; }
+  .map { height: 180px; border-radius: 16px; overflow: hidden; }
+  .map[hidden] { display: none; }
+
   .thanks { display: grid; align-content: center; justify-items: start; gap: 14px; flex: 1; padding: 32px 28px; }
   .thanks[hidden] { display: none; }
   .thanks h3 { margin: 0; font: 400 clamp(2.6rem, 8vw, 3.4rem)/1 var(--font-display); text-transform: uppercase; color: var(--leaf); }
-  .thanks p { margin: 0; max-width: 32ch; }
+  .thanks p { margin: 0; max-width: 34ch; }
   .thanks .btn { border: 0; }
+  .thanks .more[hidden] { display: none; }
   .thanks .more { min-height: 48px; padding: 0 20px; border: 2px solid var(--leaf-deep); border-radius: 999px; background: none; color: var(--leaf-deep); font: 600 .95rem var(--font-body); cursor: pointer; }
-  .drawer .err { margin: 0; min-height: 0; font-size: .85rem; color: #ffd0cc; }
-  .drawer .err a { color: #fff; }
-  .drawer .trap { position: absolute; left: -9999px; }
-  .fields label:nth-child(3) { grid-column: 1 / -1; }
-  .drawer label { min-width: 0; }
-  .drawer label { display: grid; gap: 4px; font-size: .82rem; opacity: .9; }
-  .drawer input { width: 100%; min-width: 0; min-height: 46px; padding: 0 14px; border: 0; border-radius: 14px; background: #fff; font: 500 1rem var(--font-body); color: var(--green-deep); }
-  .drawer input:focus-visible { outline: 3px solid var(--blush); outline-offset: 2px; }
-  .drawer-foot .btn { min-height: 54px; border: 0; background: var(--blush); color: var(--green-deep); font-weight: 600; }
-  .drawer-foot .btn:hover:not(:disabled) { background: #fff; }
-  .drawer .note { margin: 0; max-width: none; font-size: .8rem; opacity: .75; }
-  @media (max-width: 480px) { .drawer { border-radius: 0; } .fields { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 480px) { .drawer { border-radius: 0; } .fields, .panel-form .pair { grid-template-columns: minmax(0, 1fr); } .tabs { padding-inline: 12px; } .tabs [role=tab] { font-size: .8rem; } }
 </style>
 
 <script>
   import { products, site } from '../data/catalog';
   import { formatNaira, priceBasket, setQty } from '../lib/basket';
   import { basketStore } from '../lib/client';
-  import { closeDialog, isOutside, openDialog } from '../lib/dialog';
-  import { buildOrderMessage, whatsappUrl } from '../lib/order';
+  import { closeDialog, closeOnBackdrop, openDialog } from '../lib/dialog';
+  import { insideArea, type Point } from '../lib/area';
+  import { buildCrewMessage, buildOrderMessage, buildWeeklyMessage, whatsappUrl } from '../lib/order';
   import { saveRequest, showFailure } from '../lib/send';
   import { sundayLabel } from '../lib/sunday';
   import { rowToFocus } from '../lib/ui';
 
   const drawer = document.querySelector<HTMLDialogElement>('[data-drawer]')!;
-  const list = drawer.querySelector<HTMLElement>('[data-lines]')!;
-  const form = drawer.querySelector<HTMLFormElement>('[data-order-form]')!;
-
+  const q = <T extends Element>(sel: string) => drawer.querySelector<T>(sel)!;
+  const list = q<HTMLElement>('[data-lines]');
+  const form = q<HTMLFormElement>('[data-order-form]');
+  const weeklyForm = q<HTMLFormElement>('[data-weekly-form]');
+  const crewForm = q<HTMLFormElement>('[data-crew-form]');
+  const thanks = q<HTMLElement>('[data-thanks]');
+  const whatnow = q<HTMLElement>('[data-whatnow]');
+  const title = q<HTMLElement>('[data-title]');
+  const tabs = [...drawer.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+  const panels = [...drawer.querySelectorAll<HTMLElement>('[data-panel]')];
   const delivery = sundayLabel(new Date());
-  drawer.querySelector('[data-sunday-note]')!.textContent = `Delivered on ${delivery}.`;
-  const thanks = drawer.querySelector<HTMLElement>('[data-thanks]')!;
-  const err = drawer.querySelector<HTMLElement>('[data-err]')!;
-  const body = drawer.querySelector<HTMLElement>('.drawer-body')!;
-  const showBasket = () => { thanks.hidden = true; body.hidden = false; form.hidden = false; err.textContent = ''; };
-  document.querySelectorAll('[data-basket-open]').forEach((b) => b.addEventListener('click', () => { showBasket(); openDialog(drawer); }));
-  drawer.querySelectorAll('[data-basket-close]').forEach((b) => b.addEventListener('click', () => closeDialog(drawer)));
-  drawer.addEventListener('click', (e) => {
-    if (e.target === drawer && isOutside(drawer.getBoundingClientRect(), e.clientX, e.clientY)) closeDialog(drawer);
-  });
+  q('[data-sunday-note]').textContent = `We meet you on ${delivery}.`;
 
+  const hints: Record<string, string> = {
+    sunday: `You are ordering for ${delivery}. Add your bottles, then your name and phone.`,
+    kids: 'You are setting up a weekly fridge refill for your child. We deliver, so we need your address.',
+    crew: 'You are joining the crew. Pick your area and check your address.',
+  };
+  const titles: Record<string, string> = { sunday: 'This Sunday', kids: 'For my kids', crew: 'Join the crew' };
+
+  // Shows one kind of order at a time, so the customer always knows which one they are making.
+  function show(tab: string) {
+    tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === tab)));
+    panels.forEach((p) => (p.hidden = p.dataset.panel !== tab));
+    thanks.hidden = true;
+    title.textContent = titles[tab];
+    whatnow.textContent = hints[tab];
+    whatnow.hidden = false;
+    drawer.querySelector('.tabs')!.removeAttribute('hidden');
+  }
+  const done = (heading: string, text: string) => {
+    panels.forEach((p) => (p.hidden = true));
+    whatnow.hidden = true;
+    q<HTMLElement>('.tabs').hidden = true;
+    q('[data-thanks-title]').textContent = heading;
+    q<HTMLElement>('.thanks .more').hidden = heading === 'Got it';
+    q('[data-thanks-text]').textContent = text;
+    thanks.hidden = false;
+  };
+  tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.tab!)));
+
+  function openOrder(tab: string, areaName?: string) {
+    show(tab);
+    if (areaName) {
+      const radio = crewForm.querySelector<HTMLInputElement>(`input[name=area][value="${areaName}"]`);
+      if (radio) { radio.checked = true; resetCheck(); }
+    }
+    openDialog(drawer);
+  }
+  document.querySelectorAll('[data-basket-open]').forEach((b) => b.addEventListener('click', () => openOrder('sunday')));
+  document.addEventListener('click', (e) => {
+    const trigger = (e.target as Element).closest<HTMLElement>('[data-order-tab]');
+    if (!trigger) return;
+    e.preventDefault();
+    openOrder(trigger.dataset.orderTab!, trigger.dataset.area);
+  });
+  drawer.querySelectorAll('[data-basket-close]').forEach((b) => b.addEventListener('click', () => closeDialog(drawer)));
+  closeOnBackdrop(drawer);
+
+  // ---- This Sunday: the basket
   const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', className = '') => {
     const node = document.createElement(tag);
     node.textContent = text;
     node.className = className;
     return node;
   };
-
   basketStore.subscribe((basket) => {
     const { items, total } = priceBasket(basket, products);
     const focused = (document.activeElement as HTMLElement | null)?.dataset.key;
@@ -140,12 +291,7 @@
         return button;
       };
       const controls = el('div', '', 'qty');
-      controls.append(
-        change('−', 'One less', item.qty - 1),
-        el('span', String(item.qty)),
-        change('+', 'One more', item.qty + 1),
-        change('Remove', 'Remove', 0, 'remove'),
-      );
+      controls.append(change('−', 'One less', item.qty - 1), el('span', String(item.qty)), change('+', 'One more', item.qty + 1), change('Remove', 'Remove', 0, 'remove'));
       const product = products.find((p) => p.id === item.productId);
       const size = product?.sizes.find((z) => z.id === item.sizeId);
       const kids = product?.range === 'kids';
@@ -166,32 +312,125 @@
       const next = list.children[rowToFocus(focusedRow, list.children.length)]?.querySelector('button');
       (same ?? next ?? drawer.querySelector<HTMLElement>('.drawer-close'))?.focus();
     }
-
     const count = items.reduce((sum, i) => sum + i.qty, 0);
     document.querySelectorAll('[data-basket-count]').forEach((n) => (n.textContent = String(count)));
-    drawer.querySelector<HTMLElement>('[data-empty]')!.hidden = count > 0;
+    q<HTMLElement>('[data-empty]').hidden = count > 0;
     list.hidden = count === 0;
-    drawer.querySelector('[data-total]')!.textContent = formatNaira(total);
+    q('[data-total]').textContent = formatNaira(total);
     form.querySelector<HTMLButtonElement>('[data-order]')!.disabled = count === 0;
   });
 
+  const err = q<HTMLElement>('[data-err]');
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const priced = priceBasket(basketStore.get(), products);
     if (!priced.items.length) return;
     const data = new FormData(form);
-    const text = buildOrderMessage(priced, { name: String(data.get('name')), area: String(data.get('area')) });
+    const name = String(data.get('name')).trim();
+    const phone = String(data.get('phone')).trim();
     const button = form.querySelector<HTMLButtonElement>('[data-order]')!;
     button.disabled = true;
     err.textContent = '';
     const saved = await saveRequest({
-      kind: 'order', name: data.get('name'), phone: data.get('phone'), area: data.get('area'), website: data.get('website'), delivery,
+      kind: 'order', name, phone, website: data.get('website'), delivery,
       items: priced.items.map((i) => ({ name: i.name, sizeLabel: i.sizeLabel, qty: i.qty, subtotal: i.subtotal })), total: priced.total,
     });
-    if (!saved) { showFailure(err, whatsappUrl(site.whatsapp, text)); button.disabled = false; return; }
-    thanks.querySelector('[data-thanks-text]')!.textContent = `Thank you, ${String(data.get('name')).trim()}. We will message you on ${String(data.get('phone')).trim()} on WhatsApp to confirm payment. Delivery is ${delivery}.`;
+    if (!saved) { showFailure(err, whatsappUrl(site.whatsapp, buildOrderMessage(priced, { name }))); button.disabled = false; return; }
     basketStore.set([]);
     form.reset();
-    body.hidden = true; form.hidden = true; thanks.hidden = false;
+    done('Order received', `Thank you, ${name}. We will message you on ${phone} on WhatsApp to confirm payment. We meet you on ${delivery}.`);
   });
+
+  // ---- For my kids: the weekly fridge
+  const weeklyErr = q<HTMLElement>('[data-weekly-err]');
+  weeklyForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = new FormData(weeklyForm);
+    const f = {
+      name: String(data.get('name') ?? '').trim(), phone: String(data.get('phone') ?? '').trim(), day: String(data.get('day') ?? ''),
+      bottles: Number(data.get('bottles')), child: String(data.get('child') ?? ''), address: String(data.get('address') ?? '').trim(),
+    };
+    const go = weeklyForm.querySelector<HTMLButtonElement>('.go')!;
+    go.disabled = true;
+    weeklyErr.textContent = '';
+    const saved = await saveRequest({ kind: 'weekly', ...f, website: String(data.get('website') ?? '') });
+    go.disabled = false;
+    if (!saved) { showFailure(weeklyErr, whatsappUrl(site.whatsapp, buildWeeklyMessage(f))); return; }
+    weeklyForm.reset();
+    done('Got it', `Thank you, ${f.name}. We will message you on ${f.phone} to confirm your ${f.day} delivery of ${f.bottles} bottles.`);
+  });
+
+  // ---- Join the crew: pick an area, check the address, join
+  const address = q<HTMLInputElement>('[data-address]');
+  const verdict = q<HTMLElement>('[data-verdict]');
+  const send = q<HTMLButtonElement>('[data-send]');
+  const mapBox = q<HTMLElement>('[data-map]');
+  const crewErr = q<HTMLElement>('[data-crew-err]');
+  let map: import('leaflet').Map | null = null;
+  let layer: import('leaflet').LayerGroup | null = null;
+  let outside = false;
+  let foundArea = '';
+  const radios = () => [...crewForm.querySelectorAll<HTMLInputElement>('input[name=area]')];
+  const zoneOf = (r: HTMLInputElement) => ({ center: [Number(r.dataset.lat), Number(r.dataset.lng)] as Point, radiusKm: Number(r.dataset.radius) });
+  const chosen = () => radios().find((r) => r.checked)!;
+  const say = (text: string, state: 'ok' | 'no' | '') => { verdict.textContent = text; verdict.className = 'verdict ' + state; };
+  function resetCheck() { send.disabled = true; outside = false; send.textContent = 'Send my request'; say('', ''); mapBox.hidden = true; }
+  radios().forEach((r) => r.addEventListener('change', resetCheck));
+  address.addEventListener('input', resetCheck);
+  resetCheck();
+
+  // Look the address up on OpenStreetMap (free), then see whether it falls inside the area we serve.
+  q('[data-check]').addEventListener('click', async () => {
+    const text = address.value.trim();
+    if (!text) { say('Type your address first.', 'no'); return; }
+    say('Checking…', '');
+    try {
+      const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ng&addressdetails=1&q=' + encodeURIComponent(text + ', Lagos, Nigeria');
+      const found: { lat: string; lon: string; address?: Record<string, string> }[] = await (await fetch(url)).json();
+      if (!found.length) { say('We could not find that address. Try adding the street and area.', 'no'); return; }
+      const point: Point = [Number(found[0].lat), Number(found[0].lon)];
+      const zone = zoneOf(chosen());
+      const inside = insideArea(point, zone);
+      const here = radios().find((r) => insideArea(point, zoneOf(r)));
+      const a = found[0].address ?? {};
+      foundArea = here?.value ?? a.suburb ?? a.neighbourhood ?? a.city_district ?? a.town ?? a.city ?? 'your area';
+      outside = !inside;
+      const L = (await import('leaflet')).default;
+      await import('leaflet/dist/leaflet.css');
+      mapBox.hidden = false;
+      map ??= L.map(mapBox, { scrollWheelZoom: false }).addLayer(L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }));
+      layer?.remove();
+      layer = L.layerGroup([
+        L.circle(zone.center, { radius: zone.radiusKm * 1000, color: '#1f8a55', weight: 2, fillOpacity: 0.08 }),
+        L.circleMarker(point, { radius: 9, color: '#fff', weight: 3, fillColor: inside ? '#1f8a55' : '#f0a21a', fillOpacity: 1 }),
+      ]).addTo(map);
+      map.fitBounds(L.latLngBounds([point, zone.center]).pad(0.4));
+      map.invalidateSize();
+      send.disabled = false;
+      send.textContent = inside ? 'Send my request' : 'Add me to the crew';
+      say(inside ? `That is in ${chosen().value}. You can join.` : `We found you in ${foundArea}. We are not serving there yet, but we will be. Add yourself to the crew and we will email you when we are on our way.`, 'ok');
+    } catch {
+      say('We could not check right now. Please try again.', 'no');
+    }
+  });
+
+  crewForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = new FormData(crewForm);
+    const name = String(data.get('name') ?? '').trim();
+    const email = String(data.get('email') ?? '').trim();
+    const areaName = outside ? foundArea : chosen().value;
+    const body = { name, email, area: areaName, address: String(data.get('address') ?? ''), outside };
+    send.disabled = true;
+    crewErr.textContent = '';
+    const saved = await saveRequest({ kind: 'crew', ...body, website: data.get('website') });
+    if (!saved) { showFailure(crewErr, whatsappUrl(site.whatsapp, buildCrewMessage(body))); send.disabled = false; return; }
+    crewForm.reset();
+    resetCheck();
+    done('You are in the crew', outside
+      ? `Thank you, ${name}. We are not in ${foundArea} yet. We will email ${email} the moment we are on our way.`
+      : `Thank you, ${name}. You are in the ${areaName} crew. We will email ${email} with your first order details.`);
+  });
+
+  show('sunday');
 </script>

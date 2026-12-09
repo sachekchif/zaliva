@@ -6,3 +6,10 @@ export const isOutside = (box: { left: number; right: number; top: number; botto
 interface Panel { showModal?(): void; close?(): void; setAttribute(name: string, value: string): unknown; removeAttribute(name: string): unknown }
 export const openDialog = (dialog: Panel) => (dialog.showModal ? dialog.showModal() : void dialog.setAttribute('open', ''));
 export const closeDialog = (dialog: Panel) => (dialog.close ? dialog.close() : void dialog.removeAttribute('open'));
+
+// A tap on the dim area behind a panel closes it, for every panel on the site.
+export function closeOnBackdrop(dialog: HTMLDialogElement) {
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog && isOutside(dialog.getBoundingClientRect(), e.clientX, e.clientY)) closeDialog(dialog);
+  });
+}

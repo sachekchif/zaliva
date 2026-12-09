@@ -32,6 +32,7 @@ const sections = [
 ] as const;
 ---
 <Base title="Shop Zaliva">
+  <p class="steps" data-steps>Ordering for this Sunday. Add your bottles, then open your basket. We meet you, no address needed.</p>
   <nav class="tabs" aria-label="Drinks">
     {sections.map((s) => <a href={`#${s.id}`}>{s.tab}</a>)}
   </nav>
@@ -59,6 +60,7 @@ const sections = [
 </Base>
 
 <style>
+  .steps { margin: 0; padding: 10px var(--edge); background: #0a3a22; color: #fff; text-align: center; font-weight: 600; font-size: .95rem; max-width: none; }
   .tabs { display: flex; justify-content: center; gap: 8px; padding: 14px var(--edge); background: #fff; }
   .tabs a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 20px; border-radius: 999px; background: #f4f6f4; color: var(--leaf-deep); font: 600 .95rem var(--font-title); }
   .tabs a:hover { background: var(--leaf-deep); color: #fff; }

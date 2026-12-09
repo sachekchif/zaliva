@@ -1,13 +1,13 @@
 import { formatNaira, type Priced } from './basket';
 
-export function buildOrderMessage(priced: Priced, who: { name: string; area: string }): string {
+export function buildOrderMessage(priced: Priced, who: { name: string; area?: string }): string {
   return [
     'Hello Zaliva, I would like to order:',
     ...priced.items.map((i) => `${i.qty} x ${i.name} (${i.sizeLabel}): ${formatNaira(i.subtotal)}`),
     `Total: ${formatNaira(priced.total)}`,
     '',
     `Name: ${who.name.trim()}`,
-    `Area: ${who.area.trim()}`,
+    ...(who.area?.trim() ? [`Area: ${who.area.trim()}`] : []),
     'Delivery is charged separately.',
   ].join('\n');
 }

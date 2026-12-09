@@ -22,6 +22,7 @@ const admin = (key: string | null, init: RequestInit = {}) => new Request('https
 
 const crew = { kind: 'crew', name: ' Ada ', email: 'ada@example.com', area: 'Ikeja', address: '12 Allen Avenue' };
 const order = { kind: 'order', name: 'Tolu', area: 'Ikeja', phone: '0801 234 5678', items: [{ name: 'Tiger nut', sizeLabel: '600ml', qty: 3, subtotal: 7500 }], total: 7500 };
+const edition = { kind: 'edition', name: 'Ife', phone: '0803 111 2222', event: 'Wedding', date: '2027-02-14', bottles: '200', notes: 'Pink labels' };
 const weekly = { kind: 'weekly', name: 'Bisi', phone: '08012345678', day: 'Monday', bottles: 5, child: 'girl', address: 'Ikeja GRA' };
 
 let db: Db;
@@ -34,8 +35,9 @@ describe('submit', () => {
     const list = await (await handleAdmin(admin('k'), db, 'k')).json() as { rows: { name: string; kind: string }[] };
     expect(list.rows[0]).toMatchObject({ kind: 'crew', name: 'Ada' });
   });
-  it('stores orders and weekly fridge requests', async () => {
+  it('stores orders, events and weekly fridge requests', async () => {
     expect((await handleSubmit(post(order), db)).status).toBe(200);
+    expect((await handleSubmit(post(edition), db)).status).toBe(200);
     expect((await handleSubmit(post(weekly), db)).status).toBe(200);
   });
   it.each([
@@ -48,6 +50,7 @@ describe('submit', () => {
     ['order without items', { ...order, items: [] }],
     ['order without a phone', { ...order, phone: '' }],
     ['order with a phone that cannot be real', { ...order, phone: '12345' }],
+    ['event request without a phone', { ...edition, phone: '' }],
   ])('refuses %s', async (_label, body) => {
     expect((await handleSubmit(post(body), db)).status).toBe(400);
   });
@@ -69,6 +72,15 @@ describe('owner notification', () => {
     await handleSubmit(post(order), db, async (text) => { sent.push(text); });
     expect(sent).toHaveLength(1);
     for (const part of ['New order', 'Tolu', '0801 234 5678', 'Ikeja', '3 x Tiger nut', '7,500']) expect(sent[0]).toContain(part);
+  });
+  it('tells the owner an order is for this Sunday and needs no address, and an event needs a call back', async () => {
+    const sent: string[] = [];
+    await handleSubmit(post(order), db, async (text) => { sent.push(text); });
+    await handleSubmit(post(edition), db, async (text) => { sent.push(text); });
+    expect(sent[0]).toContain('New order for this Sunday');
+    expect(sent[1]).toContain('New event request');
+    expect(sent[1]).toContain('Wedding');
+    expect(sent[1]).toContain('0803 111 2222');
   });
   it('says what a crew request and a weekly fridge need', async () => {
     const sent: string[] = [];

@@ -5,9 +5,9 @@
     <h2 id="chooser-title">What are you ordering?</h2>
     <ul role="list">
       <li><a class="opt sunday" href="/shop"><strong>This Sunday</strong><span>Pick your bottles. We deliver <b data-sunday>on Sunday</b>.</span></a></li>
-      <li><button type="button" class="opt kids" data-weekly-open data-chooser-close><strong>For my kids</strong><span>A weekly fridge refill, same day every week.</span></button></li>
-      <li><a class="opt crew" href="/#menu" data-chooser-close><strong>Join the crew</strong><span>Be first when we reach your area.</span></a></li>
-      <li><a class="opt event" href="/editions"><strong>For my event</strong><span>A personalised edition with your name on the label.</span></a></li>
+      <li><button type="button" class="opt kids" data-order-tab="kids" data-chooser-close><strong>For my kids</strong><span>A weekly fridge refill, same day every week.</span></button></li>
+      <li><button type="button" class="opt crew" data-order-tab="crew" data-chooser-close><strong>Join the crew</strong><span>Pick your area and be first when we reach it.</span></button></li>
+      <li><button type="button" class="opt event" data-event-open data-chooser-close><strong>For my event</strong><span>A personalised edition. Tell us about it and we will call you.</span></button></li>
     </ul>
     <button type="button" class="x" data-chooser-close aria-label="Close">Close</button>
   </div>
@@ -32,10 +32,11 @@
 </style>
 
 <script>
-  import { closeDialog, openDialog } from '../lib/dialog';
+  import { closeDialog, closeOnBackdrop, openDialog } from '../lib/dialog';
   import { sundayLabel } from '../lib/sunday';
 
   const dialog = document.querySelector<HTMLDialogElement>('[data-chooser]')!;
+  closeOnBackdrop(dialog);
   dialog.querySelector('[data-sunday]')!.textContent = sundayLabel(new Date());
   document.querySelectorAll('[data-order-open]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); openDialog(dialog); }));
   dialog.querySelectorAll('[data-chooser-close]').forEach((b) => b.addEventListener('click', () => closeDialog(dialog)));

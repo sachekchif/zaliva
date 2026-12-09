@@ -1,6 +1,6 @@
 ---
 // Start-up scene: the name sits in the middle, a bottle slides out from behind it to the right,
-// then the bottle swells to the middle and the screen lifts away. Plays once per visit.
+// then the whole screen slides away to the left. Plays once per visit, about a second and a half.
 ---
 <script is:inline>
   try {
@@ -34,15 +34,12 @@
     const fill = { fill: 'forwards' as const };
     const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
     const run = async () => {
-      letters.forEach((l, i) => l.animate([{ opacity: 0, translate: '0 60%' }, { opacity: 1, translate: '0 0' }], { duration: 600, delay: i * 70, easing: 'cubic-bezier(.2,.9,.3,1)', ...fill }));
-      await wait(1100);
+      letters.forEach((l, i) => l.animate([{ opacity: 0, translate: '0 60%' }, { opacity: 1, translate: '0 0' }], { duration: 420, delay: i * 40, easing: 'cubic-bezier(.2,.9,.3,1)', ...fill }));
+      await wait(560);
       const shift = Math.min(innerWidth * 0.3, 420);
-      bottle.animate([{ opacity: 0, translate: '-50% -50%' }, { opacity: 1, translate: `calc(-50% + ${shift}px) -50%` }], { duration: 800, easing: 'cubic-bezier(.3,.9,.3,1)', ...fill });
-      await wait(1000);
-      letters.forEach((l, i) => l.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, delay: i * 30, ...fill }));
-      bottle.animate([{ translate: `calc(-50% + ${shift}px) -50%`, scale: 1 }, { translate: '-50% -50%', scale: 2.4 }], { duration: 900, easing: 'cubic-bezier(.7,0,.2,1)', ...fill });
-      await wait(750);
-      await loader.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, ...fill }).finished;
+      bottle.animate([{ opacity: 0, translate: '-50% -50%' }, { opacity: 1, translate: `calc(-50% + ${shift}px) -50%` }], { duration: 480, easing: 'cubic-bezier(.3,.9,.3,1)', ...fill });
+      await wait(620);
+      await loader.animate([{ translate: '0 0' }, { translate: '-100% 0' }], { duration: 520, easing: 'cubic-bezier(.7,0,.2,1)', ...fill }).finished;
       root.classList.remove('intro');
       try { sessionStorage.setItem('zaliva-intro', '1'); } catch {}
     };

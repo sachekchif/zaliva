@@ -40,36 +40,13 @@ const label = { live: 'Taking orders now', next: 'Next stop', soon: 'Coming soon
             </>
           )}
           {area.status === 'soon' && <p class="say">Tell us you are here and we will let you know.</p>}
-          <button type="button" class="join" data-join={area.name} data-lat={area.center[0]} data-lng={area.center[1]} data-radius={area.radiusKm} data-status={area.status}>{area.status === 'next' ? 'Book an early place' : area.status === 'live' ? 'Join the crew' : 'Tell me when you arrive'}</button>
+          <button type="button" class="join" data-order-tab="crew" data-area={area.name}>{area.status === 'next' ? 'Book an early place' : area.status === 'live' ? 'Join the crew' : 'Tell me when you arrive'}</button>
         </li>
       ))}
     </ul>
     <p class="more"><a href="/shop">Ready to order now? Open the shop</a></p>
   </div>
 
-  <dialog class="crew" data-crew aria-labelledby="crew-title">
-    <div class="crew-form" data-crew-thanks hidden role="status">
-      <h3>You are in the crew</h3>
-      <p data-crew-thanks-text></p>
-      <button type="button" class="go" data-crew-close>Done</button>
-    </div>
-    <form method="dialog" class="crew-form" data-crew-form>
-      <h3 id="crew-title">Join the crew</h3>
-      <p data-crew-area class="where">Ikeja</p>
-      <label>Your address
-        <input name="address" required maxlength="200" autocomplete="street-address" placeholder="House number, street" data-address />
-      </label>
-      <button type="button" class="check" data-check>Check my address</button>
-      <p class="verdict" data-verdict aria-live="polite"></p>
-      <div class="map" data-map hidden></div>
-      <label>Your name<input name="name" required maxlength="80" autocomplete="name" pattern=".*\S.*" title="Type your name" /></label>
-      <label>Your email<input name="email" type="email" required maxlength="120" autocomplete="email" /></label>
-      <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
-      <button type="submit" class="go" data-send disabled>Send my request</button>
-      <button type="button" class="close" data-crew-close>Not now</button>
-      <p class="verdict no" data-crew-err aria-live="polite"></p>
-    </form>
-  </dialog>
 </section>
 
 <style>
@@ -144,79 +121,10 @@ const label = { live: 'Taking orders now', next: 'Next stop', soon: 'Coming soon
 <script>
   import { gsap } from 'gsap';
   import { ScrollTrigger } from 'gsap/ScrollTrigger';
-  import L from 'leaflet';
-  import 'leaflet/dist/leaflet.css';
-  import { site } from '../data/catalog';
-  import { insideArea, type Point } from '../lib/area';
-  import { buildCrewMessage, whatsappUrl } from '../lib/order';
   import { bottlesText, placesText } from '../lib/crew';
-  import { saveRequest, showFailure } from '../lib/send';
 
   gsap.registerPlugin(ScrollTrigger);
   const menu = document.querySelector<HTMLElement>('[data-menu]')!;
-  const dialog = menu.querySelector<HTMLDialogElement>('[data-crew]')!;
-  const form = menu.querySelector<HTMLFormElement>('[data-crew-form]')!;
-  const area = menu.querySelector<HTMLElement>('[data-crew-area]')!;
-  const address = menu.querySelector<HTMLInputElement>('[data-address]')!;
-  const verdict = menu.querySelector<HTMLElement>('[data-verdict]')!;
-  const send = menu.querySelector<HTMLButtonElement>('[data-send]')!;
-  const mapBox = menu.querySelector<HTMLElement>('[data-map]')!;
-  let zone = { center: [0, 0] as Point, radiusKm: 0 };
-  let map: L.Map | null = null;
-  let layer: L.LayerGroup | null = null;
-  const thanks = menu.querySelector<HTMLElement>('[data-crew-thanks]')!;
-  const crewErr = menu.querySelector<HTMLElement>('[data-crew-err]')!;
-  let outside = false;
-  let foundArea = '';
-
-  const say = (text: string, state: 'ok' | 'no' | '') => { verdict.textContent = text; verdict.className = 'verdict ' + state; };
-  const reset = () => { send.disabled = true; outside = false; send.textContent = 'Send my request'; say('', ''); mapBox.hidden = true; };
-
-  menu.querySelectorAll<HTMLButtonElement>('[data-join]').forEach((button) => {
-    button.addEventListener('click', () => {
-      area.textContent = button.dataset.join!;
-      zone = { center: [Number(button.dataset.lat), Number(button.dataset.lng)], radiusKm: Number(button.dataset.radius) };
-      address.value = '';
-      reset();
-      form.hidden = false; thanks.hidden = true; crewErr.textContent = '';
-      dialog.showModal();
-    });
-  });
-  address.addEventListener('input', reset);
-  menu.querySelectorAll('[data-crew-close]').forEach((b) => b.addEventListener('click', () => dialog.close()));
-
-  // Look the address up on OpenStreetMap (free), then check it falls inside the area we are serving.
-  menu.querySelector('[data-check]')!.addEventListener('click', async () => {
-    const text = address.value.trim();
-    if (!text) { say('Type your address first.', 'no'); return; }
-    say('Checking…', '');
-    try {
-      const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ng&addressdetails=1&q=' + encodeURIComponent(text + ', Lagos, Nigeria');
-      const found: { lat: string; lon: string; address?: Record<string, string> }[] = await (await fetch(url)).json();
-      if (!found.length) { say('We could not find that address. Try adding the street and area.', 'no'); return; }
-      const point: Point = [Number(found[0].lat), Number(found[0].lon)];
-      mapBox.hidden = false;
-      map ??= L.map(mapBox, { scrollWheelZoom: false, attributionControl: true }).addLayer(L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }));
-      layer?.remove();
-      const inside = insideArea(point, zone);
-      const here = [...menu.querySelectorAll<HTMLElement>('[data-join]')].find((b) => insideArea(point, { center: [Number(b.dataset.lat), Number(b.dataset.lng)], radiusKm: Number(b.dataset.radius) }));
-      const a = found[0].address ?? {};
-      foundArea = here?.dataset.join ?? a.suburb ?? a.neighbourhood ?? a.city_district ?? a.town ?? a.city ?? 'your area';
-      outside = !inside;
-      layer = L.layerGroup([
-        L.circle(zone.center, { radius: zone.radiusKm * 1000, color: '#1f8a55', weight: 2, fillOpacity: 0.08 }),
-        L.circleMarker(point, { radius: 9, color: '#fff', weight: 3, fillColor: inside ? '#1f8a55' : '#f0a21a', fillOpacity: 1 }),
-      ]).addTo(map);
-      map.fitBounds(L.latLngBounds([point, zone.center]).pad(0.4));
-      map.invalidateSize();
-      send.disabled = false;
-      send.textContent = inside ? 'Send my request' : 'Add me to the crew';
-      say(inside ? 'That is in ' + area.textContent + '. You can join.' : 'We found you in ' + foundArea + '. We are not serving there yet, but we will be. Add yourself to the crew and we will email you when we are on our way.', 'ok');
-    } catch {
-      say('We could not check right now. Please try again.', 'no');
-    }
-  });
-
   // Real numbers: how many have joined each area, how many bottles are spoken for.
   fetch('/api/count').then((r) => (r.ok ? r.json() : null)).then((c: { crew: Record<string, number>; bottles: number } | null) => {
     if (!c) return;
@@ -229,20 +137,6 @@ const label = { live: 'Taking orders now', next: 'Next stop', soon: 'Coming soon
     });
     menu.querySelectorAll<HTMLElement>('[data-bottles]').forEach((p) => (p.textContent = bottlesText(c.bottles, Number(p.dataset.total))));
   }).catch(() => {});
-
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const data = new FormData(form);
-    const text = buildCrewMessage({ name: String(data.get('name') ?? ''), email: String(data.get('email') ?? ''), area: outside ? foundArea : (area.textContent ?? ''), outside, address: String(data.get('address') ?? '') });
-    send.disabled = true;
-    const saved = await saveRequest({ kind: 'crew', name: data.get('name'), email: data.get('email'), area: outside ? foundArea : area.textContent, address: data.get('address'), outside, website: data.get('website') });
-    if (!saved) { showFailure(crewErr, whatsappUrl(site.whatsapp, text)); send.disabled = false; return; }
-    thanks.querySelector('[data-crew-thanks-text]')!.textContent = outside
-      ? `Thank you, ${String(data.get('name')).trim()}. We are not in ${foundArea} yet. We will email ${String(data.get('email')).trim()} the moment we are on our way.`
-      : `Thank you, ${String(data.get('name')).trim()}. You are in the ${area.textContent} crew. We will email ${String(data.get('email')).trim()} with your first order details.`;
-    form.reset();
-    form.hidden = true; thanks.hidden = false;
-  });
 
   // The route draws itself from the bottom of the section to the top, with the pin riding its head.
   const line = menu.querySelector<SVGPathElement>('[data-line]')!;

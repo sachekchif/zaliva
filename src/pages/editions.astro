@@ -65,6 +65,7 @@ const also = ['Shops and cafes', 'Church and community', 'Offices', 'Naming days
       </div>
       <form data-edition>
         <label>Your name<input name="name" required maxlength="80" autocomplete="name" pattern=".*\S.*" title="Type your name" /></label>
+        <label>Phone number<input name="phone" type="tel" required maxlength="30" autocomplete="tel" inputmode="tel" /></label>
         <label>Event or business<input name="event" required maxlength="120" pattern=".*\S.*" title="Type the event or business" data-event /></label>
         <label>Date needed<input name="date" type="date" required /></label>
         <label>Number of bottles<input name="bottles" type="number" min="1" step="1" inputmode="numeric" required /></label>
@@ -161,9 +162,9 @@ const also = ['Shops and cafes', 'Church and community', 'Offices', 'Naming days
     const field = (name: string) => String(data.get(name) ?? '');
     const text = buildEditionMessage({ name: field('name'), event: field('event'), date: field('date'), bottles: field('bottles'), notes: field('notes') });
     const err = document.querySelector<HTMLElement>('[data-edition-err]')!;
-    const saved = await saveRequest({ kind: 'edition', name: field('name'), event: field('event'), date: field('date'), bottles: field('bottles'), notes: field('notes'), website: field('website') });
+    const saved = await saveRequest({ kind: 'edition', name: field('name'), phone: field('phone'), event: field('event'), date: field('date'), bottles: field('bottles'), notes: field('notes'), website: field('website') });
     if (!saved) { showFailure(err, whatsappUrl(site.whatsapp, text)); return; }
-    document.querySelector('[data-edition-thanks-text]')!.textContent = `Thank you, ${field('name').trim()}. We will message you on WhatsApp about ${field('event').trim() || 'your event'}.`;
+    document.querySelector('[data-edition-thanks-text]')!.textContent = `Thank you, ${field('name').trim()}. We will call you on ${field('phone')} about ${field('event').trim() || 'your event'}.`;
     form.hidden = true;
     document.querySelector<HTMLElement>('[data-edition-thanks]')!.hidden = false;
   });

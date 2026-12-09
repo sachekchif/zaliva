@@ -71,6 +71,7 @@ function parse(raw: Record<string, unknown>): Parsed | string {
     const delivery = text(raw.delivery, 40) ?? '';
     return { ...base, details: { items: clean, total: Number(raw.total) || 0, delivery } };
   }
+  if (!phoneOk(phone)) return 'Please add a phone number we can reach';
   const event = text(raw.event, 120);
   const date = text(raw.date, 40);
   const bottles = text(raw.bottles, 20);
@@ -86,10 +87,10 @@ function ownerText(p: Parsed): string {
   const d = p.details as Record<string, any>;
   const who = [`Name: ${p.name}`, p.phone && `Phone: ${p.phone}`, p.email && `Email: ${p.email}`, p.area && `Area: ${p.area}`, p.address && `Address: ${p.address}`].filter(Boolean);
   const lines: string[] = [];
-  if (p.kind === 'order') lines.push('New order', ...d.items.map((i: any) => `${i.qty} x ${i.name} (${i.sizeLabel})`), `Total: ${naira(d.total)}`, ...(d.delivery ? [`Delivery: ${d.delivery}`] : []));
+  if (p.kind === 'order') lines.push('New order for this Sunday', ...d.items.map((i: any) => `${i.qty} x ${i.name} (${i.sizeLabel})`), `Total: ${naira(d.total)}`, ...(d.delivery ? [`Delivery: ${d.delivery}`] : []));
   else if (p.kind === 'weekly') lines.push('New weekly fridge request', `${d.bottles} bottles every ${d.day}`, `For: ${d.child === 'both' ? 'a girl and a boy' : 'a ' + d.child}`);
   else if (p.kind === 'crew') lines.push('New crew request', d.outside ? 'Outside our areas for now' : 'In our area');
-  else lines.push('New edition request', [d.event, d.date, d.bottles && d.bottles + ' bottles', d.notes].filter(Boolean).join(' | '));
+  else lines.push('New event request', [d.event, d.date, d.bottles && d.bottles + ' bottles', d.notes].filter(Boolean).join(' | '));
   return [...lines, ...who].join(String.fromCharCode(10));
 }
 
