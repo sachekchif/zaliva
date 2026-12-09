@@ -1,33 +1,47 @@
 ---
+interface Props { overPicture?: boolean }
+const { overPicture = false } = Astro.props;
 ---
-<header class="top">
-  <div class="wrap bar">
-    <a class="brand" href="/"><img src="/art/logo.png" alt="Zaliva" width="108" height="42" /></a>
-    <nav aria-label="Main">
-      <a href="/#shop">Shop</a>
-      <a href="/kids">Kids</a>
-      <a href="/editions">Editions</a>
-    </nav>
+<header class:list={['top', { 'over-picture': overPicture }]} data-top>
+  <a class="seal" href="/" aria-label="Zaliva home">
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <defs><path id="seal-ring" d="M12 50a38 38 0 1 1 76 0a38 38 0 1 1-76 0" /></defs>
+      <text><textPath href="#seal-ring" textLength="236">ZALIVA · TIGER NUT DRINK · FRESH ·</textPath></text>
+    </svg>
+    <span aria-hidden="true">Z</span>
+  </a>
+  <nav class="corner" aria-label="Main">
+    <a class="order" href="/#shop">Order a bottle</a>
+    <a class="minor" href="/kids">Kids</a>
+    <a class="minor" href="/editions">Editions</a>
     <button type="button" class="basket" data-basket-open>Basket <span data-basket-count>0</span></button>
-  </div>
+  </nav>
 </header>
 
 <style>
-  .top { position: sticky; top: 0; z-index: 30; background: rgb(242 238 227 / .88); backdrop-filter: blur(10px); }
-  .bar { display: flex; align-items: center; gap: 12px; min-height: 68px; }
-  .brand { margin-right: auto; flex-shrink: 0; }
-  .brand img { width: clamp(84px, 22vw, 108px); height: auto; }
-  nav { display: flex; }
-  nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 clamp(8px, 2vw, 16px); text-decoration: none; }
-  nav a:hover { text-decoration: underline; text-underline-offset: 6px; }
-  .basket { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 6px 0 16px; border: 1px solid var(--green); border-radius: 999px; background: none; color: var(--green); font: 500 .95rem var(--font-body); cursor: pointer; }
-  .basket span { display: grid; place-items: center; min-width: 30px; height: 30px; border-radius: 999px; background: var(--pink); color: var(--green-deep); }
-  @media (max-width: 420px) { .bar { gap: 4px; } nav a { padding: 0 6px; font-size: .95rem; } .basket { padding-left: 10px; } }
-  @media (max-width: 360px) {
-    .bar { width: calc(100% - 20px); gap: 2px; }
-    .brand img { width: 60px; }
-    nav a { padding: 0 4px; font-size: .85rem; }
-    .basket { gap: 4px; padding: 0 4px 0 8px; font-size: .85rem; }
-    .basket span { min-width: 26px; height: 26px; }
-  }
+  /* No bar: a seal in one corner and a short stack of words in the other. */
+  .top { position: fixed; inset: 0 0 auto; z-index: 30; display: flex; justify-content: space-between; align-items: flex-start; padding: clamp(12px, 2.4vw, 32px); pointer-events: none; color: var(--green-deep); }
+  .top > * { pointer-events: auto; }
+  .seal { position: relative; display: grid; place-items: center; width: clamp(68px, 8vw, 104px); aspect-ratio: 1; border-radius: 50%; text-decoration: none; transition: background-color .3s; }
+  .seal svg { position: absolute; inset: 4%; width: 92%; height: 92%; fill: currentColor; font: 600 10px var(--font-body); letter-spacing: .08em; animation: turn 28s linear infinite; }
+  .seal span { font: 600 clamp(1.8rem, 3vw, 2.6rem)/1 var(--font-title); }
+  @keyframes turn { to { rotate: 360deg; } }
+  .corner { display: flex; flex-direction: column; align-items: flex-end; padding: 4px 14px; border-radius: 14px; transition: background-color .3s; }
+  .corner a, .basket { display: inline-flex; align-items: center; gap: 8px; min-height: 30px; padding: 0; border: 0; background: none; color: inherit; font: 500 .74rem var(--font-body); letter-spacing: .16em; text-transform: uppercase; text-decoration: none; cursor: pointer; }
+  .corner .order { min-height: 40px; font: 600 clamp(1.15rem, 1.8vw, 1.55rem) var(--font-title); letter-spacing: .02em; border-bottom: 1px solid currentColor; border-radius: 0; margin-bottom: 6px; }
+  .corner a:hover, .basket:hover { text-decoration: underline; text-underline-offset: 5px; }
+  .basket span { display: grid; place-items: center; min-width: 24px; height: 24px; border-radius: 999px; background: var(--pink); color: var(--green-deep); letter-spacing: 0; }
+  .over-picture { color: #fff; text-shadow: 0 1px 12px rgb(0 30 60 / .45); }
+  /* Once the page moves, the corners get their own ground so they stay readable anywhere. */
+  .top:global(.moved) { color: var(--green-deep); text-shadow: none; }
+  .top:global(.moved) .seal, .top:global(.moved) .corner { background: rgb(250 247 240 / .94); box-shadow: 0 6px 24px rgb(11 51 32 / .12); }
+  .top:global(.moved) .minor { display: none; }
+  .top:global(.moved) .order { margin-bottom: 0; }
 </style>
+
+<script>
+  const top = document.querySelector<HTMLElement>('[data-top]')!;
+  const check = () => top.classList.toggle('moved', window.scrollY > 40);
+  window.addEventListener('scroll', check, { passive: true });
+  check();
+</script>

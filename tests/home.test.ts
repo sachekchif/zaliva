@@ -13,9 +13,28 @@ describe('home, second version', () => {
   });
   it('opens on the sea with the name large and a way to buy', () => {
     const hero = between('hero', 'dive');
-    expect(hero).toContain('/photos/sea');
     expect(hero).toMatch(/<h1[^>]*>\s*<span[^>]*>Zaliva<\/span>/);
     expect(hero).toContain('href="#shop"');
+  });
+  it('runs one long picture behind the opening and the ingredients', () => {
+    const start = html().indexOf('class="long');
+    expect(start).toBeGreaterThan(-1);
+    expect(start).toBeLessThan(html().indexOf('id="hero"'));
+    expect(html().slice(start, html().indexOf('id="hero"'))).toContain('/photos/sea.webp');
+  });
+  it('gathers several newly drawn pieces of every ingredient, none cut from the flyer', () => {
+    const dive = between('dive', 'shop');
+    for (const name of ['tigernut', 'dates', 'coconut', 'ginger', 'cinnamon']) {
+      expect(dive.match(new RegExp(`data-piece="${name}"`, 'g'))!.length, name).toBeGreaterThanOrEqual(3);
+      expect(dive).toContain(`/art/item-${name}.webp`);
+    }
+    expect(dive).not.toContain('/art/ing-');
+  });
+  it('has a corner menu in place of a menu bar', () => {
+    const top = html().slice(html().indexOf('<header'), html().indexOf('</header>'));
+    expect(top).toContain('class="seal"');
+    expect(top).toContain('Order a bottle');
+    expect(top).toContain('data-basket-open');
   });
   it('introduces each ingredient with a few words and arrows to move', () => {
     const dive = between('dive', 'shop');

@@ -9,9 +9,12 @@ import Goodbye from '../components/Goodbye.astro';
 import EditionsTeaser from '../components/EditionsTeaser.astro';
 import Faq from '../components/Faq.astro';
 ---
-<Base title="Zaliva tiger nut drink">
-  <Hero />
-  <Ingredients />
+<Base title="Zaliva tiger nut drink" overPicture>
+  <div class="long">
+    <img src="/photos/sea.webp" alt="" width="2400" height="1800" fetchpriority="high" />
+    <Hero />
+    <Ingredients />
+  </div>
   <BuyCards />
   <KidsBand />
   <Maker />
@@ -19,3 +22,9 @@ import Faq from '../components/Faq.astro';
   <EditionsTeaser />
   <Faq />
 </Base>
+
+<style>
+  /* One picture runs behind the opening and the ingredients: sky first, then sea, pool and leaves. */
+  .long { position: relative; overflow: clip; background: #2f6fb3; }
+  .long > img { position: absolute; left: 0; top: -12%; width: 100%; max-width: none; height: 112%; object-fit: cover; object-position: 24% 50%; }
+</style>
