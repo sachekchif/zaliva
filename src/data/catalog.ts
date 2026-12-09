@@ -25,8 +25,18 @@ export const site: {
   maker: null,       // { name, story, photo: '/art/maker.jpg' }
 };
 
-// Where we bring it. Replace with the real delivery areas.
-export const deliveryAreas = ['Lekki', 'Victoria Island', 'Ikoyi', 'Ajah', 'Yaba', 'Surulere', 'Ikeja', 'Maryland'];
+// The crew: where we are, how many places and bottles are left, and where we go next.
+// The numbers are placeholders; change them as the crew fills up.
+export type AreaStatus = 'live' | 'next' | 'soon';
+export const areas: { name: string; status: AreaStatus; places?: { taken: number; total: number }; bottles?: { left: number; total: number } }[] = [
+  { name: 'Ikeja', status: 'live', places: { taken: 62, total: 100 }, bottles: { left: 138, total: 300 } },
+  { name: 'Lekki', status: 'next', places: { taken: 14, total: 100 } },
+  { name: 'Victoria Island', status: 'soon' },
+  { name: 'Ikoyi', status: 'soon' },
+  { name: 'Yaba', status: 'soon' },
+  { name: 'Surulere', status: 'soon' },
+  { name: 'Maryland', status: 'soon' },
+];
 
 // Words about what the ingredients do for a child. Leave empty until each line has been checked with NAFDAC.
 export const claims: Record<string, string> = {};

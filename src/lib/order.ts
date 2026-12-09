@@ -38,3 +38,6 @@ export const whatsappUrl = (number: string, text: string) =>
 
 export const buildWeeklyMessage = (name: string) =>
   ['Hello Zaliva, I would like the weekly fridge refill for my child.', name.trim() && `Name: ${name.trim()}`].filter(Boolean).join(String.fromCharCode(10));
+
+export const buildCrewMessage = (f: { name: string; email: string; area: string }) =>
+  ['Hello Zaliva, I would like to join the crew.', `Area: ${f.area.trim()}`, `Name: ${f.name.trim()}`, `Email: ${f.email.trim()}`].join(String.fromCharCode(10));
