@@ -48,6 +48,11 @@ const label = { live: 'Taking orders now', next: 'Next stop', soon: 'Coming soon
   </div>
 
   <dialog class="crew" data-crew aria-labelledby="crew-title">
+    <div class="crew-form" data-crew-thanks hidden role="status">
+      <h3>You are in the crew</h3>
+      <p data-crew-thanks-text></p>
+      <button type="button" class="go" data-crew-close>Done</button>
+    </div>
     <form method="dialog" class="crew-form" data-crew-form>
       <h3 id="crew-title">Join the crew</h3>
       <p data-crew-area class="where">Ikeja</p>
@@ -62,6 +67,7 @@ const label = { live: 'Taking orders now', next: 'Next stop', soon: 'Coming soon
       <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
       <button type="submit" class="go" data-send disabled>Send my request</button>
       <button type="button" class="close" data-crew-close>Not now</button>
+      <p class="verdict no" data-crew-err aria-live="polite"></p>
     </form>
   </dialog>
 </section>
@@ -118,6 +124,7 @@ const label = { live: 'Taking orders now', next: 'Next stop', soon: 'Coming soon
   .verdict.ok { color: #1a7a45; }
   .verdict.no { color: #b3261e; }
   .map { height: 180px; border-radius: 16px; overflow: hidden; }
+  .crew-form[hidden] { display: none; }
   .trap { position: absolute; left: -9999px; }
   .go:disabled { opacity: .45; cursor: not-allowed; }
   .crew { width: min(440px, calc(100% - 32px)); padding: 0; border: 0; border-radius: 28px; box-shadow: 0 40px 80px rgb(0 0 0 / .35); }
@@ -143,7 +150,7 @@ const label = { live: 'Taking orders now', next: 'Next stop', soon: 'Coming soon
   import { insideArea, type Point } from '../lib/area';
   import { buildCrewMessage, whatsappUrl } from '../lib/order';
   import { bottlesText, placesText } from '../lib/crew';
-  import { saveRequest } from '../lib/send';
+  import { saveRequest, showFailure } from '../lib/send';
 
   gsap.registerPlugin(ScrollTrigger);
   const menu = document.querySelector<HTMLElement>('[data-menu]')!;
@@ -157,6 +164,8 @@ const label = { live: 'Taking orders now', next: 'Next stop', soon: 'Coming soon
   let zone = { center: [0, 0] as Point, radiusKm: 0 };
   let map: L.Map | null = null;
   let layer: L.LayerGroup | null = null;
+  const thanks = menu.querySelector<HTMLElement>('[data-crew-thanks]')!;
+  const crewErr = menu.querySelector<HTMLElement>('[data-crew-err]')!;
   let outside = false;
   let foundArea = '';
 
@@ -169,11 +178,12 @@ const label = { live: 'Taking orders now', next: 'Next stop', soon: 'Coming soon
       zone = { center: [Number(button.dataset.lat), Number(button.dataset.lng)], radiusKm: Number(button.dataset.radius) };
       address.value = '';
       reset();
+      form.hidden = false; thanks.hidden = true; crewErr.textContent = '';
       dialog.showModal();
     });
   });
   address.addEventListener('input', reset);
-  menu.querySelector('[data-crew-close]')!.addEventListener('click', () => dialog.close());
+  menu.querySelectorAll('[data-crew-close]').forEach((b) => b.addEventListener('click', () => dialog.close()));
 
   // Look the address up on OpenStreetMap (free), then check it falls inside the area we are serving.
   menu.querySelector('[data-check]')!.addEventListener('click', async () => {
@@ -224,9 +234,14 @@ const label = { live: 'Taking orders now', next: 'Next stop', soon: 'Coming soon
     e.preventDefault();
     const data = new FormData(form);
     const text = buildCrewMessage({ name: String(data.get('name') ?? ''), email: String(data.get('email') ?? ''), area: outside ? foundArea : (area.textContent ?? ''), outside, address: String(data.get('address') ?? '') });
-    await saveRequest({ kind: 'crew', name: data.get('name'), email: data.get('email'), area: outside ? foundArea : area.textContent, address: data.get('address'), outside, website: data.get('website') });
-    dialog.close();
-    window.location.href = whatsappUrl(site.whatsapp, text);
+    send.disabled = true;
+    const saved = await saveRequest({ kind: 'crew', name: data.get('name'), email: data.get('email'), area: outside ? foundArea : area.textContent, address: data.get('address'), outside, website: data.get('website') });
+    if (!saved) { showFailure(crewErr, whatsappUrl(site.whatsapp, text)); send.disabled = false; return; }
+    thanks.querySelector('[data-crew-thanks-text]')!.textContent = outside
+      ? `Thank you, ${String(data.get('name')).trim()}. We are not in ${foundArea} yet. We will email ${String(data.get('email')).trim()} the moment we are on our way.`
+      : `Thank you, ${String(data.get('name')).trim()}. You are in the ${area.textContent} crew. We will email ${String(data.get('email')).trim()} with your first order details.`;
+    form.reset();
+    form.hidden = true; thanks.hidden = false;
   });
 
   // The route draws itself from the bottom of the section to the top, with the pin riding its head.

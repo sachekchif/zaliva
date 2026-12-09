@@ -58,6 +58,11 @@ const also = ['Shops and cafes', 'Church and community', 'Offices', 'Naming days
     <div class="formwrap">
       <h2>Ask for your edition</h2>
       <p>This opens WhatsApp with your request written out; attach your logo in the chat.</p>
+      <div class="thanks" data-edition-thanks hidden role="status">
+        <h2>Request received</h2>
+        <p data-edition-thanks-text></p>
+        <a class="btn" href="/shop">Back to the shop</a>
+      </div>
       <form data-edition>
         <label>Your name<input name="name" required maxlength="80" autocomplete="name" pattern=".*\S.*" title="Type your name" /></label>
         <label>Event or business<input name="event" required maxlength="120" pattern=".*\S.*" title="Type the event or business" data-event /></label>
@@ -65,7 +70,8 @@ const also = ['Shops and cafes', 'Church and community', 'Offices', 'Naming days
         <label>Number of bottles<input name="bottles" type="number" min="1" step="1" inputmode="numeric" required /></label>
         <label class="full">Notes (optional)<textarea name="notes" rows="4" maxlength="600"></textarea></label>
         <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
-        <button type="submit" class="btn full">Send request on WhatsApp</button>
+        <p class="err full" data-edition-err role="alert"></p>
+        <button type="submit" class="btn full">Send my request</button>
       </form>
     </div>
   </section>
@@ -126,9 +132,12 @@ const also = ['Shops and cafes', 'Church and community', 'Offices', 'Naming days
   .formwrap h2 { margin-bottom: 12px; color: var(--blush); }
   .formwrap > p { margin-bottom: 24px; }
   form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  form[hidden] { display: none; }
   label { display: grid; gap: 6px; font-size: .9rem; }
   .full { grid-column: 1 / -1; }
   .trap { position: absolute; left: -9999px; }
+  .err { margin: 0; color: #ffd0cc; } .err a { color: #fff; }
+  .thanks[hidden] { display: none; }
   input, textarea { width: 100%; min-height: 52px; padding: 12px 16px; border: 0; border-radius: 16px; background: #fff; font: 500 1rem var(--font-body); color: var(--leaf-deep); }
   input:focus-visible, textarea:focus-visible { outline: 3px solid var(--blush); outline-offset: 2px; }
   form .btn { min-height: 56px; border: 0; background: var(--blush); color: var(--leaf-deep); font-weight: 600; }
@@ -140,7 +149,7 @@ const also = ['Shops and cafes', 'Church and community', 'Offices', 'Naming days
 <script>
   import { site } from '../data/catalog';
   import { buildEditionMessage, whatsappUrl } from '../lib/order';
-  import { saveRequest } from '../lib/send';
+  import { saveRequest, showFailure } from '../lib/send';
 
   const eventInput = document.querySelector<HTMLInputElement>('[data-event]')!;
   const preview = document.querySelector<HTMLElement>('[data-preview]')!;
@@ -151,7 +160,11 @@ const also = ['Shops and cafes', 'Church and community', 'Offices', 'Naming days
     const data = new FormData(form);
     const field = (name: string) => String(data.get(name) ?? '');
     const text = buildEditionMessage({ name: field('name'), event: field('event'), date: field('date'), bottles: field('bottles'), notes: field('notes') });
-    await saveRequest({ kind: 'edition', name: field('name'), event: field('event'), date: field('date'), bottles: field('bottles'), notes: field('notes'), website: field('website') });
-    window.location.href = whatsappUrl(site.whatsapp, text);
+    const err = document.querySelector<HTMLElement>('[data-edition-err]')!;
+    const saved = await saveRequest({ kind: 'edition', name: field('name'), event: field('event'), date: field('date'), bottles: field('bottles'), notes: field('notes'), website: field('website') });
+    if (!saved) { showFailure(err, whatsappUrl(site.whatsapp, text)); return; }
+    document.querySelector('[data-edition-thanks-text]')!.textContent = `Thank you, ${field('name').trim()}. We will message you on WhatsApp about ${field('event').trim() || 'your event'}.`;
+    form.hidden = true;
+    document.querySelector<HTMLElement>('[data-edition-thanks]')!.hidden = false;
   });
 </script>

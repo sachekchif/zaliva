@@ -46,6 +46,8 @@ describe('submit', () => {
     ['weekly with a bad day', { ...weekly, day: 'Sunday' }],
     ['weekly with too many bottles', { ...weekly, bottles: 500 }],
     ['order without items', { ...order, items: [] }],
+    ['order without a phone', { ...order, phone: '' }],
+    ['order with a phone that cannot be real', { ...order, phone: '12345' }],
   ])('refuses %s', async (_label, body) => {
     expect((await handleSubmit(post(body), db)).status).toBe(400);
   });
@@ -58,6 +60,35 @@ describe('submit', () => {
     expect(res.status).toBe(200);
     const list = await (await handleAdmin(admin('k'), db, 'k')).json() as { rows: unknown[] };
     expect(list.rows).toHaveLength(0);
+  });
+});
+
+describe('owner notification', () => {
+  it('sends the owner one message with who, phone, area and what they ordered', async () => {
+    const sent: string[] = [];
+    await handleSubmit(post(order), db, async (text) => { sent.push(text); });
+    expect(sent).toHaveLength(1);
+    for (const part of ['New order', 'Tolu', '0801 234 5678', 'Ikeja', '3 x Tiger nut', '7,500']) expect(sent[0]).toContain(part);
+  });
+  it('says what a crew request and a weekly fridge need', async () => {
+    const sent: string[] = [];
+    await handleSubmit(post(crew), db, async (text) => { sent.push(text); });
+    await handleSubmit(post(weekly), db, async (text) => { sent.push(text); });
+    expect(sent[0]).toContain('New crew request');
+    expect(sent[0]).toContain('ada@example.com');
+    expect(sent[1]).toContain('New weekly fridge');
+    expect(sent[1]).toContain('Monday');
+  });
+  it('still saves and says ok when the message cannot be sent', async () => {
+    const res = await handleSubmit(post(order), db, async () => { throw new Error('down'); });
+    expect(res.status).toBe(200);
+    const list = await (await handleAdmin(admin('k'), db, 'k')).json() as { rows: unknown[] };
+    expect(list.rows).toHaveLength(1);
+  });
+  it('sends nothing for a bot', async () => {
+    const sent: string[] = [];
+    await handleSubmit(post({ ...crew, website: 'x' }), db, async (text) => { sent.push(text); });
+    expect(sent).toHaveLength(0);
   });
 });
 

@@ -11,9 +11,15 @@
     <div class="empty" data-empty>
       <img src="/art/doodle-10.webp" alt="" width="120" height="120" loading="lazy" />
       <p>Nothing here yet.</p>
-      <a class="btn" href="/#menu" data-basket-close>Choose a drink</a>
+      <a class="btn" href="/shop" data-basket-close>Choose a drink</a>
     </div>
     <ul class="lines" data-lines></ul>
+  </div>
+  <div class="thanks" data-thanks hidden role="status">
+    <h3>Order received</h3>
+    <p data-thanks-text></p>
+    <a class="btn" href="/shop" data-basket-close>Keep shopping</a>
+    <button type="button" class="more" data-weekly-open data-basket-close>Set up a weekly fridge for the kids</button>
   </div>
   <form class="drawer-foot" data-order-form>
     <p class="total">Total <strong data-total>₦0</strong></p>
@@ -23,8 +29,9 @@
       <label>Delivery area<input name="area" autocomplete="address-level2" required maxlength="80" pattern=".*\S.*" title="Type your delivery area" /></label>
     </div>
     <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
-    <button type="submit" class="btn" data-order disabled>Order on WhatsApp</button>
-    <p class="note">We confirm your order and payment in the chat. Delivery is charged separately.</p>
+    <p class="err" data-err role="alert"></p>
+    <button type="submit" class="btn" data-order disabled>Place my order</button>
+    <p class="note">We message you on WhatsApp to confirm payment and delivery. Delivery is charged separately.</p>
   </form>
 </dialog>
 
@@ -65,6 +72,15 @@
   .total { display: flex; justify-content: space-between; align-items: baseline; margin: 0; font-size: 1rem; max-width: none; }
   .total strong { font: 400 2.4rem/1 var(--font-display); letter-spacing: .01em; font-variant-numeric: lining-nums; }
   .fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .drawer-foot[hidden] { display: none; }
+  .thanks { display: grid; align-content: center; justify-items: start; gap: 14px; flex: 1; padding: 32px 28px; }
+  .thanks[hidden] { display: none; }
+  .thanks h3 { margin: 0; font: 400 clamp(2.6rem, 8vw, 3.4rem)/1 var(--font-display); text-transform: uppercase; color: var(--leaf); }
+  .thanks p { margin: 0; max-width: 32ch; }
+  .thanks .btn { border: 0; }
+  .thanks .more { min-height: 48px; padding: 0 20px; border: 2px solid var(--leaf-deep); border-radius: 999px; background: none; color: var(--leaf-deep); font: 600 .95rem var(--font-body); cursor: pointer; }
+  .drawer .err { margin: 0; min-height: 0; font-size: .85rem; color: #ffd0cc; }
+  .drawer .err a { color: #fff; }
   .drawer .trap { position: absolute; left: -9999px; }
   .fields label:nth-child(3) { grid-column: 1 / -1; }
   .drawer label { min-width: 0; }
@@ -83,14 +99,18 @@
   import { basketStore } from '../lib/client';
   import { closeDialog, isOutside, openDialog } from '../lib/dialog';
   import { buildOrderMessage, whatsappUrl } from '../lib/order';
-  import { saveRequest } from '../lib/send';
+  import { saveRequest, showFailure } from '../lib/send';
   import { rowToFocus } from '../lib/ui';
 
   const drawer = document.querySelector<HTMLDialogElement>('[data-drawer]')!;
   const list = drawer.querySelector<HTMLElement>('[data-lines]')!;
   const form = drawer.querySelector<HTMLFormElement>('[data-order-form]')!;
 
-  document.querySelectorAll('[data-basket-open]').forEach((b) => b.addEventListener('click', () => openDialog(drawer)));
+  const thanks = drawer.querySelector<HTMLElement>('[data-thanks]')!;
+  const err = drawer.querySelector<HTMLElement>('[data-err]')!;
+  const body = drawer.querySelector<HTMLElement>('.drawer-body')!;
+  const showBasket = () => { thanks.hidden = true; body.hidden = false; form.hidden = false; err.textContent = ''; };
+  document.querySelectorAll('[data-basket-open]').forEach((b) => b.addEventListener('click', () => { showBasket(); openDialog(drawer); }));
   drawer.querySelectorAll('[data-basket-close]').forEach((b) => b.addEventListener('click', () => closeDialog(drawer)));
   drawer.addEventListener('click', (e) => {
     if (e.target === drawer && isOutside(drawer.getBoundingClientRect(), e.clientX, e.clientY)) closeDialog(drawer);
@@ -158,10 +178,17 @@
     if (!priced.items.length) return;
     const data = new FormData(form);
     const text = buildOrderMessage(priced, { name: String(data.get('name')), area: String(data.get('area')) });
-    await saveRequest({
+    const button = form.querySelector<HTMLButtonElement>('[data-order]')!;
+    button.disabled = true;
+    err.textContent = '';
+    const saved = await saveRequest({
       kind: 'order', name: data.get('name'), phone: data.get('phone'), area: data.get('area'), website: data.get('website'),
       items: priced.items.map((i) => ({ name: i.name, sizeLabel: i.sizeLabel, qty: i.qty, subtotal: i.subtotal })), total: priced.total,
     });
-    window.location.href = whatsappUrl(site.whatsapp, text);
+    if (!saved) { showFailure(err, whatsappUrl(site.whatsapp, text)); button.disabled = false; return; }
+    thanks.querySelector('[data-thanks-text]')!.textContent = `Thank you, ${String(data.get('name')).trim()}. We will message you on ${String(data.get('phone')).trim()} on WhatsApp to confirm payment and delivery.`;
+    basketStore.set([]);
+    form.reset();
+    body.hidden = true; form.hidden = true; thanks.hidden = false;
   });
 </script>

@@ -14,7 +14,7 @@ describe('home, second version', () => {
   it('opens on the sea with the name large and a way to buy', () => {
     const hero = between('hero', 'dive');
     expect(hero).toMatch(/<h1[^>]*>\s*<span[^>]*>Zaliva<\/span>/);
-    expect(hero).toContain('href="#shop"');
+    expect(hero).toContain('href="/shop"');
   });
   it('runs one colour field behind the opening and the ingredients, with a milk splash in the opening', () => {
     const start = html().indexOf('class="long');

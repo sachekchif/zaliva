@@ -2,6 +2,11 @@
 import { DAYS } from '../lib/api';
 ---
 <dialog class="weekly" data-weekly aria-labelledby="weekly-title">
+  <div class="weekly-form" data-weekly-thanks hidden role="status">
+    <h2>Got it</h2>
+    <p data-weekly-thanks-text></p>
+    <button type="button" class="go" data-weekly-close>Done</button>
+  </div>
   <form class="weekly-form" data-weekly-form>
     <h2 id="weekly-title">Set up my weekly fridge</h2>
     <p class="intro">Tell us the day and how many bottles. We keep the fridge full every week.</p>
@@ -24,7 +29,7 @@ import { DAYS } from '../lib/api';
     </div>
     <label>Delivery address<input name="address" required maxlength="200" autocomplete="street-address" placeholder="House number, street, area" /></label>
     <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
-    <button type="submit" class="go">Send on WhatsApp</button>
+    <button type="submit" class="go">Send my request</button>
     <button type="button" class="close" data-weekly-close>Not now</button>
     <p class="hint" data-weekly-note aria-live="polite"></p>
   </form>
@@ -48,6 +53,7 @@ import { DAYS } from '../lib/api';
   .weekly-form .child span { display: block; padding: 12px 20px; border-radius: 999px; background: #f6f1e2; font-weight: 600; cursor: pointer; }
   .weekly-form .child input:checked + span { background: #ec4b8f; color: #fff; }
   .weekly-form .child input:focus-visible + span { outline: 3px solid #1b1b1b; outline-offset: 2px; }
+  .weekly-form[hidden] { display: none; }
   .weekly-form .trap { position: absolute; left: -9999px; }
   .weekly-form .go { min-height: 54px; border: 0; border-radius: 999px; background: #1b1b1b; color: #fff; font: 600 1rem var(--font-body); cursor: pointer; }
   .weekly-form .go:disabled { opacity: .5; }
@@ -59,13 +65,14 @@ import { DAYS } from '../lib/api';
   import { site } from '../data/catalog';
   import { closeDialog, openDialog } from '../lib/dialog';
   import { buildWeeklyMessage, whatsappUrl } from '../lib/order';
-  import { saveRequest } from '../lib/send';
+  import { saveRequest, showFailure } from '../lib/send';
 
   const dialog = document.querySelector<HTMLDialogElement>('[data-weekly]')!;
   const form = dialog.querySelector<HTMLFormElement>('[data-weekly-form]')!;
   const note = dialog.querySelector<HTMLElement>('[data-weekly-note]')!;
-  document.querySelectorAll('[data-weekly-open]').forEach((b) => b.addEventListener('click', () => openDialog(dialog)));
-  dialog.querySelector('[data-weekly-close]')!.addEventListener('click', () => closeDialog(dialog));
+  const thanks = dialog.querySelector<HTMLElement>('[data-weekly-thanks]')!;
+  document.querySelectorAll('[data-weekly-open]').forEach((b) => b.addEventListener('click', () => { form.hidden = false; thanks.hidden = true; note.textContent = ''; openDialog(dialog); }));
+  dialog.querySelectorAll('[data-weekly-close]').forEach((b) => b.addEventListener('click', () => closeDialog(dialog)));
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -77,10 +84,12 @@ import { DAYS } from '../lib/api';
     const go = form.querySelector<HTMLButtonElement>('.go')!;
     go.disabled = true;
     note.textContent = 'Sending…';
-    await saveRequest({ kind: 'weekly', ...f, website: String(data.get('website') ?? '') });
-    closeDialog(dialog);
+    const saved = await saveRequest({ kind: 'weekly', ...f, website: String(data.get('website') ?? '') });
     go.disabled = false;
+    if (!saved) { showFailure(note, whatsappUrl(site.whatsapp, buildWeeklyMessage(f))); return; }
     note.textContent = '';
-    window.location.href = whatsappUrl(site.whatsapp, buildWeeklyMessage(f));
+    thanks.querySelector('[data-weekly-thanks-text]')!.textContent = `Thank you, ${f.name.trim()}. We will message you on ${f.phone.trim()} to confirm your ${f.day} delivery of ${f.bottles} bottles.`;
+    form.reset();
+    form.hidden = true; thanks.hidden = false;
   });
 </script>

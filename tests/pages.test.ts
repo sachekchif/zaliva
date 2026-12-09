@@ -32,7 +32,7 @@ describe('hero and dive', () => {
     const at = ['hero', 'dive', 'shop'].map((id) => html.indexOf(`id="${id}"`));
     expect(at[0]).toBeGreaterThan(-1);
     expect(at).toEqual([...at].sort((a, b) => a - b));
-    expect(part(html, 'hero', 'dive')).toContain('href="#shop"');
+    expect(part(html, 'hero', 'dive')).toContain('href="/shop"');
     expect(part(html, 'dive', 'shop')).toContain('href="#shop"');
     for (const name of ['Tiger nuts', 'Dates', 'Coconut', 'Ginger', 'Cinnamon']) expect(part(html, 'dive', 'shop')).toContain(name);
   });

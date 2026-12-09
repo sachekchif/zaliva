@@ -10,6 +10,8 @@ export interface Db {
   };
 }
 
+import { normaliseNumber } from './order';
+
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const bad = (error: string) => json({ ok: false, error }, 400);
@@ -25,6 +27,8 @@ const text = (value: unknown, max: number): string | null => {
   const clean = String(value).trim();
   return clean.length > max ? null : clean;
 };
+// A Nigerian mobile number once written as 234 followed by ten digits.
+const phoneOk = (value: string) => /^234[789]\d{9}$/.test(normaliseNumber(value));
 const emailOk = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
 type Parsed = { kind: string; name: string; phone: string; email: string; area: string; address: string; details: Record<string, unknown> };
@@ -50,7 +54,7 @@ function parse(raw: Record<string, unknown>): Parsed | string {
     const day = String(raw.day ?? '');
     const bottles = Number(raw.bottles);
     const child = String(raw.child ?? '');
-    if (!phone) return 'Please add your phone number';
+    if (!phoneOk(phone)) return 'Please add a phone number we can reach';
     if (!DAYS.includes(day)) return 'Please choose a delivery day';
     if (!Number.isInteger(bottles) || bottles < 1 || bottles > 30) return 'Bottles per week must be between 1 and 30';
     if (!CHILD.includes(child)) return 'Please say if it is for a girl, a boy or both';
@@ -63,6 +67,7 @@ function parse(raw: Record<string, unknown>): Parsed | string {
       return { name: text(row.name, 80), sizeLabel: text(row.sizeLabel, 40), qty: Number(row.qty), subtotal: Number(row.subtotal) };
     });
     if (!clean.length || clean.some((i) => !i.name || !Number.isInteger(i.qty) || i.qty < 1 || i.qty > 200)) return 'Your basket is empty';
+    if (!phoneOk(phone)) return 'Please add a phone number we can reach';
     return { ...base, details: { items: clean, total: Number(raw.total) || 0 } };
   }
   const event = text(raw.event, 120);
@@ -73,7 +78,21 @@ function parse(raw: Record<string, unknown>): Parsed | string {
   return { ...base, details: { event, date, bottles, notes } };
 }
 
-export async function handleSubmit(req: Request, db: Db): Promise<Response> {
+const naira = (n: number) => 'N' + n.toLocaleString('en-NG');
+
+// The message the owner gets on their phone.
+function ownerText(p: Parsed): string {
+  const d = p.details as Record<string, any>;
+  const who = [`Name: ${p.name}`, p.phone && `Phone: ${p.phone}`, p.email && `Email: ${p.email}`, p.area && `Area: ${p.area}`, p.address && `Address: ${p.address}`].filter(Boolean);
+  const lines: string[] = [];
+  if (p.kind === 'order') lines.push('New order', ...d.items.map((i: any) => `${i.qty} x ${i.name} (${i.sizeLabel})`), `Total: ${naira(d.total)}`);
+  else if (p.kind === 'weekly') lines.push('New weekly fridge request', `${d.bottles} bottles every ${d.day}`, `For: ${d.child === 'both' ? 'a girl and a boy' : 'a ' + d.child}`);
+  else if (p.kind === 'crew') lines.push('New crew request', d.outside ? 'Outside our areas for now' : 'In our area');
+  else lines.push('New edition request', [d.event, d.date, d.bottles && d.bottles + ' bottles', d.notes].filter(Boolean).join(' | '));
+  return [...lines, ...who].join(String.fromCharCode(10));
+}
+
+export async function handleSubmit(req: Request, db: Db, notify?: (text: string) => Promise<void>): Promise<Response> {
   let raw: Record<string, unknown>;
   try { raw = await req.json(); } catch { return bad('That did not arrive properly'); }
   if (!raw || typeof raw !== 'object') return bad('That did not arrive properly');
@@ -82,6 +101,7 @@ export async function handleSubmit(req: Request, db: Db): Promise<Response> {
   if (typeof parsed === 'string') return bad(parsed);
   await db.prepare('INSERT INTO submissions (kind, name, phone, email, area, address, details) VALUES (?, ?, ?, ?, ?, ?, ?)')
     .bind(parsed.kind, parsed.name, parsed.phone, parsed.email, parsed.area, parsed.address, JSON.stringify(parsed.details)).run();
+  try { await notify?.(ownerText(parsed)); } catch { /* the request is saved; the desk still shows it */ }
   return json({ ok: true });
 }
 

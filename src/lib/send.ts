@@ -12,3 +12,14 @@ export async function saveRequest(payload: Record<string, unknown>): Promise<boo
     return false;
   }
 }
+
+// When saving fails the customer is not stuck: they get a plain message and a WhatsApp link to us.
+export function showFailure(box: HTMLElement, whatsappHref: string) {
+  box.replaceChildren('We could not send that just now. Please try again, or ');
+  const link = document.createElement('a');
+  link.href = whatsappHref;
+  link.target = '_blank';
+  link.rel = 'noopener';
+  link.textContent = 'message us on WhatsApp';
+  box.append(link, '.');
+}
