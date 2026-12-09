@@ -41,7 +41,7 @@ describe('home, second version', () => {
     expect(dive.match(/data-callout/g)).toHaveLength(5);
     expect(dive).toContain('aria-label="Previous ingredient"');
     expect(dive).toContain('aria-label="Next ingredient"');
-    expect(dive).toContain('/art/bottle-back.svg');
+    expect(dive).toContain('/art/bottle-back.webp');
     expect(dive).not.toMatch(/immun|digest|blood|heart|healthy|vitamin/i);
   });
   it('sells the big and small bottle on two cards', () => {

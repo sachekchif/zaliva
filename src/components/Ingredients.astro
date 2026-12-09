@@ -21,8 +21,8 @@ const first = (art: string) => heap.findIndex(([name]) => name === art);
   <div class="wall">
     <div class="flyer" data-flyer>
       <div class="turner" data-turner>
-        <img class="face" src="/art/bottle-big.svg" alt="" width="300" height="780" />
-        <img class="face rear" src="/art/bottle-back.svg" alt="" width="300" height="780" />
+        <img class="face" src="/art/bottle-front.webp" alt="" width="484" height="1560" />
+        <img class="face rear" src="/art/bottle-back.webp" alt="" width="484" height="1560" />
       </div>
     </div>
     {heap.map(([art, left, bottom, width, tilt, behind], i) => (
@@ -60,7 +60,7 @@ const first = (art: string) => heap.findIndex(([name]) => name === art);
   .inside { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; height: 100svh; min-height: 640px; color: #fff; }
   /* A plain sheet of grey glass over the picture. */
   .wall { position: relative; background: rgb(150 160 170 / .24); -webkit-backdrop-filter: blur(14px) saturate(.7); backdrop-filter: blur(14px) saturate(.7); border-right: 1px solid rgb(255 255 255 / .3); }
-  .flyer { position: absolute; z-index: 3; left: 0; right: 0; bottom: 9%; height: 76%; aspect-ratio: 300 / 780; margin: 0 auto; perspective: 900px; }
+  .flyer { position: absolute; z-index: 3; left: 0; right: 0; bottom: 9%; height: 76%; aspect-ratio: 614 / 1980; margin: 0 auto; perspective: 900px; }
   .turner { position: relative; height: 100%; transform-style: preserve-3d; }
   .face { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; filter: drop-shadow(0 24px 24px rgb(10 30 40 / .35)); }
   .rear { transform: rotateY(180deg); }

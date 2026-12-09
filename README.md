@@ -10,7 +10,8 @@ Edit `src/data/catalog.ts`. Real photos go in `public/art/`.
     npm run launch-check
 
 ## Pictures
-The sea photo is `public/photos/sea.webp` (Pexels photo 13711848, free for commercial use).
+The background and the bottle were made with Google Gemini. `node scripts/prepare-photos.mjs`
+rebuilds them from `../zeliva-references/gemini`. Check Google's terms before commercial use.
 Bottle sizes in ml can be added as `volume` on each size in the catalog.
 
 ## Publish (free)

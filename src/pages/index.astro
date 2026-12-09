@@ -11,7 +11,7 @@ import Faq from '../components/Faq.astro';
 ---
 <Base title="Zaliva tiger nut drink" overPicture>
   <div class="long">
-    <img src="/photos/sea.webp" alt="" width="2400" height="1800" fetchpriority="high" />
+    <img src="/photos/sea.webp" alt="" width="1530" height="2720" fetchpriority="high" />
     <Hero />
     <Ingredients />
   </div>
@@ -26,5 +26,5 @@ import Faq from '../components/Faq.astro';
 <style>
   /* One picture runs behind the opening and the ingredients: sky first, then sea, pool and leaves. */
   .long { position: relative; overflow: clip; background: #2f6fb3; }
-  .long > img { position: absolute; left: 0; top: -12%; width: 100%; max-width: none; height: 112%; object-fit: cover; object-position: 24% 50%; }
+  .long > img { position: absolute; left: 0; top: 0; width: 100%; max-width: none; height: 100%; object-fit: cover; object-position: 50% 66%; }
 </style>
