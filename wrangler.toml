@@ -5,5 +5,5 @@ compatibility_date = "2026-11-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "zaliva"
-# Replace with the id printed by: npx wrangler d1 create zaliva
-database_id = "00000000-0000-0000-0000-000000000000"
+
+database_id = "fdab3b7a-5cbb-415b-820c-13c276909d63"
