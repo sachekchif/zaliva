@@ -1,12 +1,10 @@
 // Turns the generated pictures in ../zeliva-references/gemini into the site's background and bottle.
 import { fileURLToPath } from 'node:url';
-import { copyFile, mkdir } from 'node:fs/promises';
 import sharp from 'sharp';
 
 const at = (path) => fileURLToPath(new URL(path, import.meta.url));
 const source = (name) => at(`../../zeliva-references/gemini/${name}.jpg`);
 
-await sharp(source('scene')).webp({ quality: 80 }).toFile(at('../public/photos/sea.webp'));
 
 // Cut the bottle from its white ground: in each row, keep everything between its outermost non-white pixels.
 const { data, info } = await sharp(source('bottle')).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
@@ -49,7 +47,6 @@ ${lines.map((line, i) => `<text x="${label.w / 2}" y="${82 + i * 62}" text-ancho
 await save(await sharp(front).composite([{ input: Buffer.from(back), left: label.x, top: label.y }]).png().toBuffer(), 'bottle-back');
 console.log('bottle', crop.width, 'x', crop.height);
 
-await sharp(source('bag')).resize({ width: 1100 }).webp({ quality: 80 }).toFile(at('../public/photos/bag.webp'));
 
 // Ingredients: clear only the white that reaches the edge of the picture, so the coconut keeps its white flesh.
 for (const name of ['tigernut', 'dates', 'coconut', 'ginger', 'cinnamon']) {
@@ -85,6 +82,23 @@ for (const name of ['tigernut', 'dates', 'coconut', 'ginger', 'cinnamon']) {
   await sharp(tight).resize({ width: 700, height: 700, fit: 'inside' }).webp({ quality: 88, alphaQuality: 95 }).toFile(at(`../public/art/item-${name}.webp`));
 }
 
-await mkdir(at('../public/video'), { recursive: true });
-await copyFile(source('scene-720').replace('.jpg', '.mp4'), at('../public/video/sea-720.mp4'));
-await copyFile(source('scene').replace('.jpg', '.mp4'), at('../public/video/sea-1080.mp4'));
+
+// The milk splash was photographed on black: the brighter a pixel, the more of it is milk.
+{
+  const { data: px, info: size } = await sharp(source('splash')).resize({ width: 2000 }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const out = Buffer.alloc(size.width * size.height * 4);
+  for (let p = 0; p < size.width * size.height; p++) {
+    const r = px[p * 3], g = px[p * 3 + 1], b = px[p * 3 + 2];
+    const alpha = Math.min(1, Math.max(0, (Math.max(r, g, b) - 14) / 150));
+    out[p * 4] = alpha ? Math.min(255, r / alpha) : 0;
+    out[p * 4 + 1] = alpha ? Math.min(255, g / alpha) : 0;
+    out[p * 4 + 2] = alpha ? Math.min(255, b / alpha) : 0;
+    out[p * 4 + 3] = alpha * 255;
+  }
+  await sharp(out, { raw: { width: size.width, height: size.height, channels: 4 } }).webp({ quality: 86, alphaQuality: 90 }).toFile(at('../public/art/splash.webp'));
+}
+
+// The two size photographs, tall and light enough to load quickly.
+for (const [name, to] of [['table', 'table'], ['gym', 'gym']]) {
+  await sharp(source(name)).resize({ width: 1100 }).webp({ quality: 80 }).toFile(at(`../public/photos/${to}.webp`));
+}

@@ -4,11 +4,8 @@ const { overPicture = false } = Astro.props;
 ---
 <header class:list={['top', { 'over-picture': overPicture }]} data-top>
   <a class="seal" href="/" aria-label="Zaliva home">
-    <svg viewBox="0 0 100 100" aria-hidden="true">
-      <defs><path id="seal-ring" d="M12 50a38 38 0 1 1 76 0a38 38 0 1 1-76 0" /></defs>
-      <text><textPath href="#seal-ring" textLength="236">ZALIVA · TIGER NUT DRINK · FRESH ·</textPath></text>
-    </svg>
-    <span aria-hidden="true">Z</span>
+    <img class="light" src="/art/logo-light.png" alt="" width="630" height="246" />
+    <img class="dark" src="/art/logo.png" alt="" width="630" height="246" />
   </a>
   <nav class="corner" aria-label="Main">
     <a class="order" href="/#shop">Order a bottle</a>
@@ -22,10 +19,11 @@ const { overPicture = false } = Astro.props;
   /* No bar: a seal in one corner and a short stack of words in the other. */
   .top { position: fixed; inset: 0 0 auto; z-index: 30; display: flex; justify-content: space-between; align-items: flex-start; padding: clamp(12px, 2.4vw, 32px); pointer-events: none; color: var(--green-deep); }
   .top > * { pointer-events: auto; }
-  .seal { position: relative; display: grid; place-items: center; width: clamp(68px, 8vw, 104px); aspect-ratio: 1; border-radius: 50%; text-decoration: none; transition: background-color .3s; }
-  .seal svg { position: absolute; inset: 4%; width: 92%; height: 92%; fill: currentColor; font: 600 10px var(--font-body); letter-spacing: .08em; animation: turn 28s linear infinite; }
-  .seal span { font: 600 clamp(1.8rem, 3vw, 2.6rem)/1 var(--font-brand); }
-  @keyframes turn { to { rotate: 360deg; } }
+  .seal { display: grid; place-items: center; padding: 8px 14px; border-radius: 999px; text-decoration: none; transition: background-color .3s; }
+  .seal img { width: clamp(104px, 11vw, 150px); height: auto; }
+  .seal .dark { display: none; }
+  .top:not(.over-picture) .seal .light, .top:global(.moved) .seal .light { display: none; }
+  .top:not(.over-picture) .seal .dark, .top:global(.moved) .seal .dark { display: block; }
   .corner { display: flex; align-items: center; gap: 6px; padding: 6px; border-radius: 999px; transition: background-color .3s; }
   .corner a, .basket { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; white-space: nowrap; transition: background-color .2s; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: inherit; font: 500 .9rem var(--font-body); text-decoration: none; cursor: pointer; }
   .corner .order { order: 1; padding: 0 22px; background: #fff; color: var(--green-deep); font-weight: 600; text-shadow: none; }

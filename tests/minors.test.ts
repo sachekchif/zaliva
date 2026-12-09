@@ -10,7 +10,7 @@ describe('Add buttons', () => {
   it('say which drink and size they add', () => {
     expect(drinkName('Tiger Nut Drink', 'Big', 2)).toBe('Tiger Nut Drink, Big');
     expect(drinkName('Zaliva Kids, pink bottle', 'One size', 1)).toBe('Zaliva Kids, pink bottle');
-    expect(page('index.html')).toContain('aria-label="Add Tiger Nut Drink, Big"');
+    expect(page('index.html')).toContain('aria-label="Add Tiger Nut Drink, 600ml"');
     expect(page('kids/index.html')).toContain('aria-label="Add Zaliva Kids, pink bottle"');
   });
   it('have somewhere to announce "Added"', () => {

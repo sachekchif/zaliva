@@ -7,7 +7,7 @@ describe('whatsapp messages', () => {
   it('lists the order', () => {
     const priced = priceBasket([{ productId: 'tiger-nut', sizeId: 'big', qty: 2 }], products);
     const text = buildOrderMessage(priced, { name: ' Ada ', area: 'Lekki' });
-    for (const part of ['2 x Tiger Nut Drink (Big): ₦5,000', 'Total: ₦5,000', 'Name: Ada\n', 'Area: Lekki', 'Delivery is charged separately.']) {
+    for (const part of ['2 x Tiger Nut Drink (600ml): ₦5,000', 'Total: ₦5,000', 'Name: Ada\n', 'Area: Lekki', 'Delivery is charged separately.']) {
       expect(text).toContain(part);
     }
   });

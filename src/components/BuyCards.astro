@@ -4,8 +4,8 @@ import { formatNaira } from '../lib/basket';
 import { drinkName } from '../lib/ui';
 
 const story = {
-  big: { line: 'Straight from the cold.', words: 'The one for the table, the fridge and everyone at home.' },
-  small: { line: 'Your drink to go.', words: 'Drop it in your bag and take the cool with you.' },
+  big: { line: 'Straight from the cold.', words: 'The one for the table, the fridge and everyone at home.', photo: '/photos/table.webp' },
+  small: { line: 'Your drink to go.', words: 'Drop it in your gym bag and take the cool with you.', photo: '/photos/gym.webp' },
 };
 const cards = products
   .filter((p) => p.range === 'main')
@@ -16,29 +16,17 @@ const cards = products
   <div class="cards">
     {cards.map(({ product, size }) => (
       <article class={`card ${size.id}`} data-card={product.id} data-size={size.id} data-label={size.label} data-sizes={product.sizes.length}>
-        <div class="scene" aria-hidden="true">
-          {size.id === 'big' ? (
-            <>
-              <img class="close-up" src={product.id === 'tiger-nut' ? '/art/bottle-back.webp' : size.image} alt="" loading="lazy" />
-              <span class="mist one"></span><span class="mist two"></span><span class="mist three"></span>
-            </>
-          ) : product.id === 'tiger-nut' ? (
-            <>
-              <img class="bag-back" src="/photos/bag.webp" alt="" loading="lazy" />
-              <img class="in-bag" src="/photos/bag.webp" alt="" width="1100" height="1375" loading="lazy" />
-            </>
-          ) : (
-            <img class="close-up" src={size.image} alt="" loading="lazy" />
-          )}
-        </div>
+        <img class="photo" src={story[size.id].photo} alt="" width="1100" height="1375" loading="lazy" />
         <div class="text">
-          <p class="volume">{size.volume ?? size.label}</p>
+          <p class="volume" aria-hidden="true">{size.volume ?? size.label}</p>
+          <div class="copy">
           <h3>{story[size.id].line}</h3>
           <p>{product.name}. {story[size.id].words}</p>
           <div class="row">
             <span class="price">{formatNaira(size.price)}</span>
             <button type="button" class="btn" data-add={product.id} data-name={product.name}
-              aria-label={`Add ${drinkName(product.name, size.label, product.sizes.length)}`}>Add</button>
+              aria-label={`Add ${drinkName(product.name, size.label, product.sizes.length)}`}>Add to basket</button>
+          </div>
           </div>
         </div>
       </article>
@@ -49,33 +37,25 @@ const cards = products
 </section>
 
 <style>
-  .buy { background: var(--milk); }
+  .buy { background: var(--leaf-deep); }
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
-  .card { display: flex; flex-direction: column; min-height: calc(100svh - 40px); overflow: hidden; }
-  .big { background: linear-gradient(#0f2233, #24495f 55%, #0b1a27); color: #eef6fb; }
-  .small { background: linear-gradient(#f6c9c0, #f9ddcd 60%, #f2c4b4); color: var(--green-deep); }
-  .scene { position: relative; flex: 1; min-height: clamp(260px, 46vh, 400px); overflow: hidden; }
-  /* Only the shoulder and label: the whole bottle would be too much here. */
-  .close-up { position: absolute; left: 50%; top: 7%; height: 150%; width: auto; max-width: none; translate: -50% 0; rotate: -6deg; -webkit-mask-image: linear-gradient(#000 50%, transparent 66%); mask-image: linear-gradient(#000 50%, transparent 66%); filter: brightness(.92); }
-  .mist { position: absolute; border-radius: 50%; filter: blur(34px); background: radial-gradient(closest-side, rgb(226 242 255 / .75), transparent); animation: drift 9s ease-in-out infinite alternate; }
-  .one { width: 80%; height: 38%; left: -20%; bottom: -8%; }
-  .two { width: 75%; height: 34%; right: -22%; bottom: 6%; animation-delay: -3s; }
-  .three { width: 55%; height: 26%; left: 24%; bottom: -10%; animation-delay: -6s; }
-  @keyframes drift { from { translate: -6% 8px; opacity: .55; } to { translate: 8% -12px; opacity: .95; } }
-  /* The whole bag at any card height: the photo sits over a soft copy of itself. */
-  .small .scene { -webkit-mask-image: linear-gradient(#000 84%, transparent); mask-image: linear-gradient(#000 84%, transparent); }
-  .bag-back { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 8%; filter: blur(10px); scale: 1.12; }
-  .in-bag { position: absolute; left: 50%; bottom: -3%; height: 125%; width: auto; max-width: none; translate: -50% 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 26%, #000 74%, transparent); mask-image: linear-gradient(90deg, transparent, #000 26%, #000 74%, transparent); transition: scale .6s ease; }
-  .small:hover .in-bag { scale: 1.03; }
-  .text { padding: 24px var(--edge) 40px; text-align: center; }
-  .volume { margin: 0 auto; letter-spacing: -.04em; font: 600 clamp(3.2rem, 6.5vw, 5.2rem)/.95 var(--font-title); font-variant-numeric: lining-nums; }
-  h3 { margin: 8px 0; font: 600 clamp(1.8rem, 3vw, 2.4rem)/1.15 var(--font-brand); letter-spacing: 0; }
-  .text > p:not(.volume) { margin: 0 auto 20px; max-width: 34ch; }
-  .row { display: flex; justify-content: center; align-items: center; gap: 20px; }
-  .price { font: 600 1.7rem var(--font-title); font-variant-numeric: lining-nums; }
-  .row .btn { min-width: 130px; }
-  .big .btn { background: #eef6fb; border-color: #eef6fb; color: #0f2233; }
-  .sample { margin: 0 auto; padding: 8px; text-align: center; font-size: .9rem; color: var(--nut); }
+  .card { display: flex; flex-direction: column; height: min(100svh, 860px); min-height: 560px; }
+  .photo { flex: 1; width: 100%; height: 0; min-height: 0; object-fit: cover; object-position: 50% 48%; }
+  /* Each size has its own panel under the photograph, the volume set big beside the words. */
+  .text { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px clamp(20px, 3vw, 40px); height: 270px; padding: 0 var(--edge); }
+  .big .text { background: var(--blush); color: var(--leaf-deep); }
+  .small .text { background: var(--leaf); color: var(--cream); }
+  .volume { margin: 0; font: 400 clamp(4.4rem, 9vw, 8rem)/.85 var(--font-display); text-transform: uppercase; letter-spacing: .01em; }
+  h3 { margin: 0 0 6px; font: 600 clamp(1.6rem, 2.4vw, 2.1rem)/1.1 var(--font-brand); letter-spacing: 0; }
+  .copy > p { margin: 0 0 16px; max-width: 40ch; font-size: .95rem; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+  .price { font: 600 1.6rem var(--font-title); font-variant-numeric: lining-nums; letter-spacing: -.02em; }
+  .row .btn { min-width: 160px; font-weight: 600; }
+  .big .btn { background: var(--leaf-deep); border-color: var(--leaf-deep); color: var(--cream); }
+  .small .btn { background: var(--cream); border-color: var(--cream); color: var(--leaf-deep); }
+  .btn:hover { transform: translateY(-2px); }
+  @media (max-width: 560px) { .text { grid-template-columns: 1fr; height: auto; padding-block: 28px; } .card { height: auto; } .photo { height: 70svh; flex: none; } }
+  .sample { margin: 0; padding: 10px; text-align: center; font-size: .88rem; background: var(--leaf-deep); color: var(--blush); }
 </style>
 
 <script>

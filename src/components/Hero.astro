@@ -1,34 +1,66 @@
 <section id="hero" class="hero">
-  <h1><span class="name" data-enter>Zaliva</span> <span class="sr-only">tiger nut drink</span></h1>
+  <h1 data-fade><span class="name" data-enter>Zaliva</span> <span class="sr-only">tiger nut drink</span></h1>
+  <img class="splash" src="/art/splash.webp" alt="" width="2000" height="1125" fetchpriority="high" />
   <div class="slot" data-slot="hero">
     <img class="still" src="/art/bottle-front.webp" alt="" width="484" height="1560" />
   </div>
-  <a class="order" href="#shop" data-enter>Fresh. Natural. Delicious. <span>Order a bottle</span></a>
+  <div class="foot" data-fade>
+    <div class="intro" data-enter>
+      <p class="script">Fresh. Natural. Delicious.</p>
+      <p class="what">Creamy tiger nut drink, sweetened with dates and finished with coconut, ginger and cinnamon.</p>
+      <a class="order" href="#shop">Order a bottle</a>
+    </div>
+    <a class="kids-card" href="/kids" data-enter>
+      <span class="faces" aria-hidden="true">
+        <img src="/art/face-girl.png" alt="" width="56" height="56" />
+        <img src="/art/face-boy.png" alt="" width="56" height="56" />
+      </span>
+      <span class="copy"><strong>Zaliva Kids</strong><span>Little bottles with a kind word on every label</span></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+    </a>
+  </div>
 </section>
 
 <style>
-  .hero { position: relative; height: 100svh; min-height: 600px; color: #fff; text-align: center; }
-  /* A deeper sky behind the name. */
-  .hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(6 44 82 / .42), rgb(6 44 82 / 0) 62%), linear-gradient(rgb(4 28 44 / 0) 68%, rgb(4 28 44 / .38)); }
-  h1 { position: absolute; z-index: 1; top: 9%; left: -20%; width: 140%; font-size: clamp(7rem, 25vw, 25rem); font-weight: 500; line-height: .82; text-transform: uppercase; white-space: nowrap; font-family: var(--font-brand); letter-spacing: 0; transform: scale(.7, 1.36); transform-origin: top center; }
-  .name { display: inline-block; background: linear-gradient(#fff 45%, rgb(255 255 255 / .55)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  /* The place the 3D bottle stands, across the name. It can be taken and spun. */
-  .slot { position: absolute; z-index: 3; top: 12%; left: 50%; height: 70%; aspect-ratio: 614 / 1980; translate: -50% 0; touch-action: pan-y; cursor: grab; }
-  .still { width: 100%; height: 100%; object-fit: contain; rotate: 17deg; filter: drop-shadow(0 30px 28px rgb(4 30 50 / .38)); }
+  .hero { position: relative; height: 100svh; min-height: 600px; color: var(--cream); }
+  /* The name runs the full width, behind the milk and the bottle. */
+  h1 { position: absolute; z-index: 1; inset: 11% 0 auto; margin: 0; text-align: center; font-size: clamp(8rem, 33vw, 38rem); line-height: .8; letter-spacing: 0; color: var(--blush); white-space: nowrap; }
+  .name { display: inline-block; }
+  .splash { position: absolute; z-index: 2; left: 50%; bottom: -3%; width: min(128%, 190svh); max-width: none; height: auto; translate: -50% 0; pointer-events: none; -webkit-mask-image: linear-gradient(#000 70%, transparent 96%); mask-image: linear-gradient(#000 70%, transparent 96%); }
+  /* Where the 3D bottle stands: taller than the screen, so it carries on into the next section. It can be taken and spun. */
+  .slot { position: absolute; z-index: 3; top: 11%; left: 50%; height: 98%; aspect-ratio: 614 / 1980; translate: -50% 0; touch-action: pan-y; cursor: grab; }
+  .still { width: 100%; height: 100%; object-fit: contain; rotate: 17deg; filter: drop-shadow(0 30px 28px rgb(4 30 20 / .4)); }
   :global(.has-3d) .still { visibility: hidden; }
-  .order { position: absolute; z-index: 1; left: 50%; bottom: 22px; translate: -50% 0; display: grid; justify-items: center; gap: 4px; min-height: 44px; color: #fff; text-decoration: none; white-space: nowrap; font: 400 clamp(1.8rem, 2.8vw, 2.5rem)/1.3 var(--font-script); text-shadow: 0 2px 14px rgb(0 30 60 / .7); }
-  .order span { padding: 13px 30px; border-radius: 999px; background: #fff; color: var(--green-deep); font: 600 .95rem var(--font-body); text-shadow: none; box-shadow: 0 10px 30px rgb(0 30 50 / .25); transition: transform .25s; }
-  .order:hover span { transform: translateY(-2px); }
+  .foot { position: absolute; z-index: 4; inset: auto var(--edge) clamp(20px, 5svh, 48px); display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; pointer-events: none; }
+  .foot > * { pointer-events: auto; }
+  /* A soft pool of the deep green behind the words, so they read over the milk. */
+  .intro { position: relative; max-width: 34ch; }
+  .intro::before { content: ''; position: absolute; z-index: -1; inset: -60px -90px -40px -80px; background: radial-gradient(closest-side, rgb(8 52 30 / .88), rgb(8 52 30 / .6) 60%, transparent); }
+  .script { margin: 0 0 8px; font: 400 clamp(2.1rem, 3.4vw, 3.2rem)/1.1 var(--font-script); }
+  .what { margin: 0 0 18px; font-size: 1rem; line-height: 1.5; opacity: .9; }
+  .order { display: inline-flex; align-items: center; min-height: 52px; padding: 0 30px; border-radius: 999px; background: var(--cream); color: var(--leaf-deep); text-decoration: none; font: 600 1rem var(--font-body); box-shadow: 0 10px 30px rgb(0 20 10 / .25); transition: transform .2s; }
+  .order:hover { transform: translateY(-2px); }
+  .kids-card { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; width: min(330px, 100%); padding: 12px 16px 12px 12px; border: 1px solid rgb(255 255 255 / .28); border-radius: 24px; background: rgb(255 255 255 / .12); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); color: inherit; text-decoration: none; transition: transform .2s, background-color .2s; }
+  .kids-card:hover { transform: translateY(-3px); background: rgb(255 255 255 / .2); }
+  .faces { display: flex; }
+  .faces img { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--leaf-deep); }
+  .faces img + img { margin-left: -16px; }
+  .copy { display: grid; gap: 2px; font-size: .84rem; line-height: 1.35; }
+  .copy strong { font-size: 1rem; }
+  .kids-card svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   @media (max-width: 700px) {
-    h1 { top: 20%; font-size: 31vw; }
-    .slot { top: 24%; height: 56%; }
-    .order { font-size: 1.8rem; }
+    h1 { inset-block-start: 15%; font-size: 36vw; }
+    .slot { top: 17%; height: 74%; }
+    .splash { width: 230%; bottom: 6%; }
+    .foot { inset-inline: 20px; }
+    .kids-card { display: none; }
+    .script { font-size: 2.1rem; }
+    .what { display: none; }
   }
   @media (max-height: 640px) {
-    .hero { min-height: 460px; }
-    h1 { top: 15%; }
-    .slot { top: 12%; height: 64%; }
-    .order { bottom: 10px; font-size: 1.5rem; }
+    .hero { min-height: 480px; }
+    .what { display: none; }
+    .slot { top: 12%; height: 90%; }
   }
 </style>
 

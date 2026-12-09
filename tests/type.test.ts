@@ -10,6 +10,7 @@ describe('type and controls', () => {
     expect(tokens).toMatch(/--font-title:\s*'Inter'/);
     expect(tokens).toMatch(/--font-body:\s*'Inter'/);
     expect(tokens).toMatch(/--font-brand:\s*'Cormorant Garamond'/);
+    expect(tokens).toMatch(/--font-display: ?'Anton'/);
   });
   it('shows where you are among the ingredients and lets you jump', () => {
     for (const name of ['Tiger nuts', 'Dates', 'Coconut', 'Ginger', 'Cinnamon']) {

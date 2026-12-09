@@ -16,7 +16,8 @@ const LABEL = { bottom: 1.98, top: 3.86 };
 const FRONT = Math.PI * 0.36; // ring angle of the picked ingredient: near, and towards the words
 // Where the pieces float on the opening screen: [across, up] as shares of the window, size as a share of its height, soft focus.
 const FLOAT: [number, number, number, boolean?][] = [
-  [-0.31, 0.12, 0.1], [0.32, -0.19, 0.19, true], [-0.43, -0.31, 0.27, true], [0.39, 0.15, 0.1], [-0.2, -0.23, 0.11],
+  [-0.17, 0.08, 0.2], [0.22, -0.1, 0.27], [-0.4, 0.2, 0.3, true], [0.31, 0.2, 0.17], [-0.1, -0.34, 0.13],
+  [0.42, -0.08, 0.24, true], [-0.3, -0.06, 0.15], [0.12, -0.37, 0.19], [-0.27, 0.3, 0.12], [0.19, 0.31, 0.12],
 ];
 
 const radiusAt = (y: number) => {
@@ -193,7 +194,9 @@ export async function startStage(canvas: HTMLCanvasElement) {
   const diveSlot = long.querySelector<HTMLElement>('[data-slot="dive"]')!;
   const dive = long.querySelector<HTMLElement>('#dive')!;
   const names = canvas.dataset.ring!.split(',');
-  const words = [...long.querySelectorAll<HTMLElement>('#hero h1, #hero .order')];
+  const words = [...long.querySelectorAll<HTMLElement>('#hero [data-fade]')];
+  const pointer = dive.querySelector<SVGSVGElement>('[data-pointer]');
+  const growth = names.map(() => 1);
 
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -296,14 +299,16 @@ export async function startStage(canvas: HTMLCanvasElement) {
     // One full turn on the way down, so the back of the label comes past.
     hero.children[0].rotation.y = spin + e * Math.PI * 2 + Math.atan2(-x, camera.position.z) + (still ? 0 : Math.sin(clock * 0.5) * 0.13 + lean * 0.24);
 
-    const rx = Math.min(b.h * 0.47, width * 0.4);
+    // The ring fits the narrow column the bottle stands in.
+    const rx = Math.min(b.h * 0.4, diveSlot.parentElement!.clientWidth * 0.4);
     const narrow = width < 760 ? 0.62 : 1;
     pieces.forEach(({ sprite, art }, i) => {
       const float = FLOAT[i];
       const around = ringPoint(turn + (i * Math.PI * 2) / names.length, rx, b.h * 0.085, b.h * 0.4);
       const near = (around.z / (b.h * 0.4) + 1) / 2; // 0 at the back, 1 at the front
-      const chosen = i === picked ? 1 : 0;
-      const ringSize = tall * (0.115 + 0.025 * near) * (1 + chosen * 0.35);
+      // The one being described comes forward and grows.
+      growth[i] += ((i === picked ? 2.5 : 1) - growth[i]) * (still ? 1 : Math.min(1, step * 4));
+      const ringSize = tall * (0.1 + 0.02 * near) * growth[i];
       const from = float
         ? { x: float[0] * width, y: (narrow < 1 && i === 2 ? -0.17 : float[1]) * height + (still ? 0 : Math.sin(clock * 0.7 + i * 2) * 12), z: float[3] ? 140 : -80, s: float[2] * height * narrow }
         : { x: x + around.x * 1.6, y: y - b.h * 0.2, z: -400, s: ringSize };
@@ -315,8 +320,26 @@ export async function startStage(canvas: HTMLCanvasElement) {
       // The longest side takes the size, so wide and round things weigh the same.
       sprite.scale.set(art.aspect >= 1 ? s * 1.15 : s * art.aspect, art.aspect >= 1 ? (s * 1.15) / art.aspect : s, 1);
       sprite.material.opacity = float ? 1 : e;
-      sprite.material.color.setScalar(mix(1, 0.5 + 0.5 * near, e));
+      sprite.material.color.setScalar(mix(1, i === picked ? 1 : 0.55 + 0.45 * near, e));
     });
+    const front = pieces[picked]?.sprite;
+    if (pointer && front) {
+      // A line from the ingredient on the bottle to its words, redrawn as everything turns.
+      const here = dive.getBoundingClientRect();
+      const text = dive.querySelector<HTMLElement>('li.on .words');
+      if (text) {
+        const spot = front.position.clone().project(camera);
+        const x1 = ((spot.x + 1) / 2) * width - here.left;
+        const y1 = ((1 - spot.y) / 2) * height - here.top;
+        const t = text.getBoundingClientRect();
+        const ex = t.left - here.left - 22;
+        const ey = t.top - here.top - 10;
+        const line = pointer.querySelector('path')!;
+        line.setAttribute('d', `M${x1} ${y1} L${ex} ${ey} H${t.right - here.left}`);
+        pointer.querySelector('circle')!.setAttribute('transform', `translate(${x1} ${y1})`);
+        pointer.style.opacity = String(Math.max(0, (e - 0.85) / 0.15));
+      }
+    }
     renderer.render(scene, camera);
   };
 

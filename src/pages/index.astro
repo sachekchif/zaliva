@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import Ingredients from '../components/Ingredients.astro';
 import Stage from '../components/Stage.astro';
+import Ticker from '../components/Ticker.astro';
 import BuyCards from '../components/BuyCards.astro';
 import KidsBand from '../components/KidsBand.astro';
 import Maker from '../components/Maker.astro';
@@ -12,12 +13,11 @@ import Faq from '../components/Faq.astro';
 ---
 <Base title="Zaliva tiger nut drink" overPicture>
   <div class="long">
-    <img src="/photos/sea.webp" alt="" width="1530" height="2720" fetchpriority="high" />
-    <video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-small="/video/sea-720.mp4" data-large="/video/sea-1080.mp4"></video>
     <Hero />
     <Ingredients />
     <Stage />
   </div>
+  <Ticker />
   <BuyCards />
   <KidsBand />
   <Maker />
@@ -27,29 +27,6 @@ import Faq from '../components/Faq.astro';
 </Base>
 
 <style>
-  .long > video { opacity: 0; transition: opacity 1s; }
-  .long > video.playing { opacity: 1; }
-</style>
-
-<script>
-  import { videoFor } from '../lib/ui';
-  const video = document.querySelector<HTMLVideoElement>('.long > video')!;
-  const line = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-  const size = videoFor(innerWidth, matchMedia('(prefers-reduced-motion: reduce)').matches, !!line?.saveData, line?.effectiveType);
-  if (size) {
-    video.muted = true;
-    video.addEventListener('playing', () => video.classList.add('playing'), { once: true });
-    // Fetched and played only while the picture is on screen.
-    new IntersectionObserver(([seen]) => {
-      if (!seen.isIntersecting) return video.pause();
-      if (!video.src) video.src = video.dataset[size]!;
-      video.play().catch(() => {});
-    }).observe(video.parentElement!);
-  }
-</script>
-
-<style>
-  /* One picture runs behind the opening and the ingredients: sky first, then sea, pool and leaves. */
-  .long { position: relative; overflow: clip; background: #2f6fb3; }
-  .long > img, .long > video { position: absolute; left: 0; top: 0; width: 100%; max-width: none; height: 100%; object-fit: cover; object-position: 50% 66%; }
+  /* One colour runs behind the opening and the ingredients, so the two screens read as one. */
+  .long { position: relative; overflow: clip; background: radial-gradient(75% 38% at 50% 22%, #2a9a62, transparent 70%), radial-gradient(55% 40% at 22% 78%, #1f8a55, transparent 70%), linear-gradient(#17774a, #0f5a35 45%, #0a3a22); }
 </style>

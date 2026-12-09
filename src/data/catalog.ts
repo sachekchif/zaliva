@@ -35,8 +35,8 @@ export const products: Product[] = [
     range: 'main',
     ingredients,
     sizes: [
-      { id: 'big', label: 'Big', price: 2500, image: '/art/bottle-front.webp' },
-      { id: 'small', label: 'Small', price: 1500, image: '/art/bottle-front.webp' },
+      { id: 'big', label: '600ml', volume: '600ml', price: 2500, image: '/art/bottle-front.webp' },
+      { id: 'small', label: '500ml', volume: '500ml', price: 1500, image: '/art/bottle-front.webp' },
     ],
   },
   {

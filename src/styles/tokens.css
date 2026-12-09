@@ -2,11 +2,16 @@
   --green: #144f31;
   --green-deep: #0b3320;
   --pink: #df8585;
+  --blush: #f7b6bf;
+  --leaf: #1a6b3f;
+  --leaf-deep: #0a3a22;
   --cream: #f2eee3;
   --milk: #fbf8f1;
   --nut: #a5672f;
   /* The logo's lettering: only the name, the seal and the odd subtitle. */
   --font-brand: 'Cormorant Garamond', Georgia, serif;
+  /* Big heavy words only: the names of sections. */
+  --font-display: 'Anton', Impact, sans-serif;
   --font-title: 'Inter', system-ui, sans-serif;
   --font-script: 'Pinyon Script', cursive;
   --font-body: 'Inter', system-ui, sans-serif;
@@ -19,7 +24,8 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--cream); color: var(--green-deep); font: 400 16px/1.6 var(--font-body); overflow-x: clip; }
 img { display: block; max-width: 100%; }
 h1, h2, h3 { font-family: var(--font-title); font-weight: 600; line-height: 1.08; letter-spacing: -.025em; margin: 0; text-wrap: balance; }
-h2 { font-size: clamp(2.1rem, 5vw, 3.75rem); }
+h1, h2 { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; letter-spacing: .01em; line-height: .95; }
+h2 { font-size: clamp(2.8rem, 7vw, 5.6rem); }
 h3 { font-size: 1.4rem; }
 p { margin: 0 0 1em; max-width: 62ch; }
 a { color: inherit; }
