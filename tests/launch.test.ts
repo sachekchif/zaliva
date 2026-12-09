@@ -4,7 +4,7 @@ import { site } from '../src/data/catalog';
 
 describe('launch check', () => {
   it('names what still blocks going live', () => {
-    const text = blockers(site).join(' ');
+    const text = blockers({ ...site, whatsapp: '' }).join(' ');
     for (const word of ['WhatsApp', 'prices', 'bottle']) expect(text).toContain(word);
   });
   it('passes finished settings', () => {

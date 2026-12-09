@@ -18,7 +18,7 @@ export const site: {
   sampleArt: boolean;
   maker: null | { name: string; story: string; photo: string };
 } = {
-  whatsapp: '',      // the number that receives orders, e.g. '0801 234 5678'
+  whatsapp: '08136824203',      // the number that receives orders, e.g. '0801 234 5678'
   instagram: '',     // account name without the @
   samplePrices: true, // set to false once the prices below are real
   sampleArt: true,   // set to false once real bottle photos are in public/art
