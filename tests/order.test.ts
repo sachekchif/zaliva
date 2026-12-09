@@ -35,4 +35,10 @@ describe('crew request', () => {
     const text = buildCrewMessage({ name: ' Ada ', email: ' ada@example.com ', area: 'Ikeja', address: ' 12 Allen Avenue ' });
     for (const part of ['join the crew', 'Area: Ikeja', 'Address: 12 Allen Avenue', 'Name: Ada\n', 'Email: ada@example.com']) expect(text).toContain(part);
   });
+  it('says so when the address is outside the areas we serve, naming where they are', () => {
+    const text = buildCrewMessage({ name: 'Ada', email: 'ada@example.com', area: 'Yaba', outside: true });
+    expect(text).toContain('Area: Yaba');
+    expect(text).toContain('not in an area you serve yet');
+    expect(buildCrewMessage({ name: 'Ada', email: 'a@b.c', area: 'Ikeja' })).not.toContain('not in an area');
+  });
 });
