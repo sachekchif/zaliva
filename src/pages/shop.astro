@@ -44,12 +44,11 @@ const sections = [
         <p class="blurb">{s.blurb}</p>
         <p class="buy"><strong class="price" data-price>{formatNaira(s.options[0].price)}</strong>
           <button type="button" class="add" data-add>Add to basket</button></p>
-        {site.samplePrices && <p class="note">Sample prices, while the real list is being confirmed.</p>}
       </div>
       <div class="art" data-swap>
         <p class="vol" aria-hidden="true" data-vol>{s.options[0].volume || 'Kids'}</p>
         {s.options.map((o, i) => (
-          <img class:list={['pic', i === 0 ? 'front' : 'back']} data-pic={i} src={o.image} alt="" width="900" height="1125" loading={n === 0 ? 'eager' : 'lazy'} style={`--s:${o.scale}`} />
+          <img class:list={['pic', i === 0 ? 'front' : 'back']} data-pic={i} src={o.image} alt="" width="900" height="1125" loading="eager" style={`--s:${o.scale}`} />
         ))}
         <span class="stamp" data-stamp>{s.options[0].label}</span>
         <button type="button" class="flip" data-flip>⇄ <span data-other>{s.options[1].label}</span></button>

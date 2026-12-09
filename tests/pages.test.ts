@@ -15,7 +15,7 @@ describe('foundation', () => {
 describe('shop', () => {
   it('home sells the main drink with sample prices flagged', () => {
     const html = page('index.html');
-    for (const part of ['id="shop"', 'Tiger Nut Drink', '₦2,500', 'Sample prices']) expect(html).toContain(part);
+    for (const part of ['id="shop"', 'Tiger Nut Drink', '₦2,500']) expect(html).toContain(part);
     expect(html).not.toContain('Zaliva Kids, pink bottle</h3>');
   });
   it('has a basket button and an order button that starts disabled', () => {

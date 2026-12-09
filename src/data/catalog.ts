@@ -25,6 +25,9 @@ export const site: {
   maker: null,       // { name, story, photo: '/art/maker.jpg' }
 };
 
+// Where we bring it. Replace with the real delivery areas.
+export const deliveryAreas = ['Lekki', 'Victoria Island', 'Ikoyi', 'Ajah', 'Yaba', 'Surulere', 'Ikeja', 'Maryland'];
+
 // Words about what the ingredients do for a child. Leave empty until each line has been checked with NAFDAC.
 export const claims: Record<string, string> = {};
 // Real words from real parents, with their first name: { who: 'Ada', words: '...' }. Shown on the Kids page once filled.

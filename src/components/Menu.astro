@@ -1,14 +1,15 @@
 ---
-import { products } from '../data/catalog';
+import { products, site, deliveryAreas } from '../data/catalog';
 import { formatNaira } from '../lib/basket';
 import { drinkName } from '../lib/ui';
+import { whatsappUrl } from '../lib/order';
 
-// One row for every bottle we sell. The prices and names come from the catalogue, so they never drift.
+// One tall card for every bottle we sell. Names and prices come from the catalogue, so they never drift.
 const look = {
-  'tiger-nut-big': { tint: '#f7b6bf', ink: '#0a3a22', line: 'The one for the table and the fridge.', image: '/art/bottle-front.webp', kind: 'bottle' },
-  'tiger-nut-small': { tint: '#b8e6c8', ink: '#0a3a22', line: 'Small enough for your bag.', image: '/art/bottle-front.webp', kind: 'bottle' },
-  'kids-girl-small': { tint: '#ffe08a', ink: '#5a3a00', line: 'A kind word on every label.', image: '/art/kid-girl.webp', kind: 'bottle' },
-  'kids-boy-small': { tint: '#b9d8ff', ink: '#0d2f5c', line: 'A kind word on every label.', image: '/art/kid-boy.webp', kind: 'bottle' },
+  'tiger-nut-big': { top: '#f48fa3', bottom: '#ffd3da', ink: '#4a0f1f', line: 'The one for the table and the fridge.' },
+  'tiger-nut-small': { top: '#52b788', bottom: '#cdeedb', ink: '#0a3a22', line: 'Small enough for your bag.' },
+  'kids-girl-small': { top: '#ff8fbf', bottom: '#ffe0ee', ink: '#5a1038', line: 'A kind word on every label.' },
+  'kids-boy-small': { top: '#5aa9f0', bottom: '#d4e8ff', ink: '#0d2f5c', line: 'A kind word on every label.' },
 } as const;
 
 const rows = products.filter((p) => p.range !== 'zobo').flatMap((product) => product.sizes.map((size) => {
@@ -16,6 +17,7 @@ const rows = products.filter((p) => p.range !== 'zobo').flatMap((product) => pro
   const name = product.range === 'kids' ? product.name.replace('Zaliva Kids, ', 'Kids, ') : product.name;
   return { key, product, size, name, volume: size.volume ?? '', ...look[key] };
 }));
+const ask = whatsappUrl(site.whatsapp, 'Hello Zaliva, do you deliver to my area?');
 ---
 <section id="menu" class="menu" data-menu>
   <div class="streets" aria-hidden="true"></div>
@@ -27,36 +29,41 @@ const rows = products.filter((p) => p.range !== 'zobo').flatMap((product) => pro
 
   <div class="inner">
     <h2>Pull up a bottle.</h2>
-    <p class="lead">Tap a bottle to see it up close, then add it to your basket.</p>
-    <div class="board">
-      <div class="stage" data-stage style={`--tint: ${rows[0].tint}; --ink: ${rows[0].ink}`}>
-        <p class="giant" data-giant aria-hidden="true">{rows[0].volume || 'Kids'}</p>
-        {rows.map((row, i) => (
-          <img class:list={['shot', row.kind, { on: i === 0 }]} data-shot={i} src={row.image} alt="" loading="lazy" width="900" height="1125" />
-        ))}
-      </div>
-      <ol class="list" role="list">
-        {rows.map((row, i) => (
-          <li class:list={{ on: i === 0 }} data-row={i} data-tint={row.tint} data-ink={row.ink} data-giant-text={row.volume || 'Kids'}>
-            <button type="button" class="pick" aria-pressed={i === 0 ? 'true' : 'false'}>
-              <img class="thumb" src={row.image} alt="" width="56" height="90" loading="lazy" />
-              <span class="n">{String(i + 1).padStart(2, '0')}</span>
-              <span class="what"><strong>{row.name}</strong><span>{row.volume ? `${row.volume}. ` : ''}{row.line}</span></span>
-              <span class="cost">{formatNaira(row.size.price)}</span>
-            </button>
+    <p class="lead">Pick your bottle and add it to your basket. We bring it cold.</p>
+    <ul class="cards" role="list">
+      {rows.map((row) => (
+        <li class={`card ${row.size.id}`} style={`--top:${row.top}; --bottom:${row.bottom}; --ink:${row.ink}`}>
+          <h3>{row.name}</h3>
+          <p class="line">{row.volume ? `${row.volume}. ` : ''}{row.line}</p>
+          <div class="shot"><span class="disc" aria-hidden="true"></span><img src={row.size.image} alt="" loading="lazy" width="610" height="1200" /></div>
+          <div class="foot">
+            <span class="cost">{formatNaira(row.size.price)}</span>
             <button type="button" class="add" data-menu-add={row.product.id} data-size={row.size.id}
               aria-label={`Add ${drinkName(row.product.name, row.size.label, row.product.sizes.length)}`}>Add to basket</button>
-          </li>
-        ))}
-      </ol>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <p class="more"><a href="/shop">See the whole shop, with Zobo</a></p>
+
+    <div class="where">
+      <div>
+        <h3>Where we deliver</h3>
+        <p>Order on WhatsApp and we bring it cold to your door.</p>
+      </div>
+      <ul class="areas" role="list">
+        {deliveryAreas.map((area) => <li>{area}</li>)}
+      </ul>
+      <a class="btn ask" href={ask}>Not on the list? Ask us</a>
     </div>
     <p class="sr-only" aria-live="polite" data-menu-said></p>
   </div>
 </section>
 
 <style>
-  .menu { position: relative; overflow: hidden; background: #fff; color: var(--leaf-deep); padding: clamp(32px, 4vw, 56px) var(--edge) clamp(40px, 5vw, 64px); }
-  /* A faint street map for it to travel over. */
+  .menu { position: relative; overflow: hidden; background: #fff; color: var(--leaf-deep); padding: clamp(88px, 9vw, 130px) var(--edge) clamp(48px, 6vw, 80px); }
+  /* The dark buy section above dips into this one with a curve. */
+  .menu::before { content: ''; position: absolute; z-index: 1; top: 0; left: -10%; right: -10%; height: clamp(50px, 7vw, 100px); background: #06180f; border-radius: 0 0 50% 50% / 0 0 100% 100%; }
   .streets { position: absolute; inset: 0; background:
     linear-gradient(115deg, transparent 49.6%, #eef2ee 49.6% 50.4%, transparent 50.4%) 0 0 / 360px 360px,
     linear-gradient(25deg, transparent 49.6%, #eef2ee 49.6% 50.4%, transparent 50.4%) 0 0 / 420px 420px,
@@ -65,41 +72,37 @@ const rows = products.filter((p) => p.range !== 'zobo').flatMap((product) => pro
   .route path { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
   .route .ghost { stroke: #cfdad2; stroke-width: 4; stroke-dasharray: 2 12; }
   .route .line { stroke: #e0507a; stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 0; }
-  .pin { position: absolute; z-index: 0; left: 12%; top: 100%; width: 26px; height: 26px; margin: -26px 0 0 -13px; border-radius: 50% 50% 50% 0; rotate: -45deg; background: var(--leaf); box-shadow: 0 8px 18px rgb(10 58 34 / .35); pointer-events: none; }
+  .pin { position: absolute; z-index: 0; left: 12%; top: 100%; width: 26px; height: 26px; margin: -26px 0 0 -13px; border-radius: 50% 50% 50% 0; rotate: -45deg; background: var(--leaf); pointer-events: none; }
   .pin::after { content: ''; position: absolute; inset: 8px; border-radius: 50%; background: #fff; }
   .inner { position: relative; z-index: 2; max-width: 1240px; margin: 0 auto; }
-  h2 { margin-bottom: clamp(16px, 2.4vw, 28px); color: #111; font-size: clamp(3.4rem, 8vw, 7rem); }
-  .lead { margin: -8px 0 clamp(16px, 2.4vw, 28px); font: 500 clamp(1.05rem, 1.5vw, 1.3rem) var(--font-title); color: #444; }
-  .board { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(16px, 3vw, 40px); align-items: stretch; }
-  .stage { position: relative; display: grid; place-items: center; min-height: clamp(380px, 56svh, 560px); overflow: hidden; border-radius: 36px; background: var(--tint); color: var(--ink); transition: background-color .5s; }
-  .giant { position: absolute; inset: auto 0 6% 0; margin: 0; max-width: none; text-align: center; font: 400 clamp(7rem, 17vw, 16rem)/.8 var(--font-display); text-transform: uppercase; opacity: .22; pointer-events: none; transition: opacity .3s; }
-  .shot { position: absolute; z-index: 1; height: 92%; width: auto; max-width: none; object-fit: contain; opacity: 0; scale: .9; translate: 0 30px; transition: opacity .45s, scale .6s cubic-bezier(.2,1.2,.4,1), translate .6s cubic-bezier(.2,1.2,.4,1); filter: drop-shadow(0 26px 24px rgb(0 20 10 / .3)); }
-  .shot.on { opacity: 1; scale: 1; translate: 0 0; }
-  .shot.bottle { height: 98%; }
-  /* The kids photograph holds both bottles on a pale ground; multiply lets the colour show through. */
-  .shot.kids-left, .shot.kids-right { height: auto; width: min(150%, 760px); mix-blend-mode: multiply; filter: none; }
-  .shot.kids-left { translate: 22% 30px; }
-  .shot.kids-left.on { translate: 22% 0; }
-  .shot.kids-right { translate: -22% 30px; }
-  .shot.kids-right.on { translate: -22% 0; }
-  .list { display: grid; align-content: center; gap: 10px; list-style: none; margin: 0; padding: 0; }
-  .list li { border-radius: 28px; background: #f4f6f4; transition: background-color .3s, color .3s; }
-  .list li.on { background: var(--leaf-deep); color: #fff; }
-  .pick { position: relative; display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: 14px; width: 100%; padding: 16px 22px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-  .thumb { width: 56px; height: 72px; object-fit: contain; filter: drop-shadow(0 6px 6px rgb(0 20 10 / .25)); }
-  .n { position: absolute; right: 16px; bottom: 8px; font: 400 .75rem var(--font-display); opacity: .45; }
-  .what { display: grid; gap: 2px; }
-  .what strong { font: 400 clamp(1.5rem, 2.6vw, 2.2rem)/1 var(--font-display); text-transform: uppercase; letter-spacing: .01em; }
-  .what span { font-size: .92rem; opacity: .75; }
-  .cost { margin-bottom: 14px; font: 600 1.35rem var(--font-title); letter-spacing: -.02em; font-variant-numeric: lining-nums; }
-  .add { display: none; margin: 0 22px 18px; min-height: 52px; padding: 0 28px; border: 0; border-radius: 999px; background: var(--blush); color: var(--leaf-deep); font: 600 1rem var(--font-body); cursor: pointer; transition: transform .15s, background-color .2s; }
-  .list li.on .add { display: inline-flex; align-items: center; }
-  .add:hover { transform: translateY(-2px); background: #fff; }
-  @media (max-width: 820px) {
-    .board { grid-template-columns: 1fr; }
-    .stage { min-height: 380px; }
-    
-  }
+  h2 { margin-bottom: 8px; color: #111; font-size: clamp(3.4rem, 8vw, 7rem); }
+  .lead { margin: 0 0 clamp(20px, 3vw, 36px); font: 500 clamp(1.05rem, 1.5vw, 1.3rem) var(--font-title); color: #444; }
+  .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+  .card { position: relative; display: grid; grid-template-rows: auto auto 1fr auto; justify-items: center; padding: 26px 18px 20px; border-radius: 32px; background: linear-gradient(180deg, var(--top), var(--bottom)); color: var(--ink); text-align: center; overflow: hidden; transition: translate .35s cubic-bezier(.3,1.4,.5,1), box-shadow .35s; }
+  .card:hover { translate: 0 -8px; box-shadow: 0 30px 40px rgb(10 58 34 / .18); }
+  .card h3 { margin: 0 0 6px; font: 400 clamp(1.6rem, 2.2vw, 2.1rem)/1 var(--font-display); text-transform: uppercase; letter-spacing: .01em; }
+  .line { margin: 0; max-width: 22ch; font-size: .95rem; }
+  .shot { position: relative; display: grid; place-items: end center; width: 100%; min-height: 280px; margin: 12px 0; }
+  .disc { position: absolute; bottom: 0; width: 86%; height: 56px; border-radius: 50%; background: rgb(0 0 0 / .12); box-shadow: 0 -6px 0 rgb(255 255 255 / .35) inset; }
+  .shot img { position: relative; height: 250px; width: auto; margin-bottom: 14px; filter: drop-shadow(0 18px 16px rgb(0 0 0 / .25)); transition: translate .4s cubic-bezier(.3,1.4,.5,1), rotate .4s; }
+  .card.small .shot img { height: 215px; }
+  .card:hover .shot img { translate: 0 -10px; rotate: -3deg; }
+  .foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; }
+  .cost { font: 600 1.4rem var(--font-title); letter-spacing: -.02em; font-variant-numeric: lining-nums; }
+  .add { min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: linear-gradient(135deg, #1f8a55, #0a3a22); color: #fff; font: 600 .9rem var(--font-body); cursor: pointer; transition: transform .15s; }
+  .add:hover { transform: translateY(-2px); }
+  .more { margin: 20px 0 clamp(32px, 4vw, 56px); text-align: center; }
+  .more a { font-weight: 600; text-decoration: underline; text-underline-offset: 5px; }
+  .where { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr) auto; align-items: center; gap: 24px; padding: clamp(24px, 3vw, 40px); border-radius: 36px; background: var(--leaf-deep); color: #fff; }
+  .where h3 { margin: 0 0 6px; color: var(--blush); font-size: clamp(1.8rem, 3vw, 2.6rem); }
+  .where p { margin: 0; }
+  .areas { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .areas li { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px 8px 12px; border-radius: 999px; background: rgb(255 255 255 / .12); font-weight: 600; }
+  .areas li::before { content: ''; width: 10px; height: 10px; border-radius: 50% 50% 50% 0; rotate: -45deg; background: var(--blush); }
+  .ask { background: var(--blush); border-color: var(--blush); color: var(--leaf-deep); font-weight: 600; min-height: 52px; padding-inline: 26px; }
+  .ask:hover { background: #fff; border-color: #fff; }
+  @media (max-width: 1000px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .where { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .cards { grid-template-columns: 1fr; } }
 </style>
 
 <script>
@@ -111,29 +114,7 @@ const rows = products.filter((p) => p.range !== 'zobo').flatMap((product) => pro
 
   gsap.registerPlugin(ScrollTrigger);
   const menu = document.querySelector<HTMLElement>('[data-menu]')!;
-  const stage = menu.querySelector<HTMLElement>('[data-stage]')!;
-  const giant = menu.querySelector<HTMLElement>('[data-giant]')!;
-  const rows = [...menu.querySelectorAll<HTMLElement>('[data-row]')];
-  const shots = [...menu.querySelectorAll<HTMLElement>('[data-shot]')];
   const said = menu.querySelector<HTMLElement>('[data-menu-said]')!;
-
-  const choose = (index: number) => {
-    rows.forEach((row, i) => {
-      row.classList.toggle('on', i === index);
-      row.querySelector('.pick')!.setAttribute('aria-pressed', String(i === index));
-    });
-    shots.forEach((shot, i) => shot.classList.toggle('on', i === index));
-    stage.style.setProperty('--tint', rows[index].dataset.tint!);
-    stage.style.setProperty('--ink', rows[index].dataset.ink!);
-    giant.textContent = rows[index].dataset.giantText!;
-  };
-  rows.forEach((row, i) => {
-    const pick = row.querySelector('.pick')!;
-    pick.addEventListener('click', () => choose(i));
-    pick.addEventListener('pointerenter', (e) => { if ((e as PointerEvent).pointerType === 'mouse') choose(i); });
-    pick.addEventListener('focus', () => choose(i));
-  });
-
   let timer = 0;
   menu.querySelectorAll<HTMLButtonElement>('[data-menu-add]').forEach((button) => {
     button.addEventListener('click', () => {

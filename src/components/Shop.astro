@@ -8,7 +8,6 @@ const { range, title = 'Take a bottle home' } = Astro.props;
 <section id="shop" class="section shop">
   <div class="wrap">
     <h2>{title}</h2>
-    {site.samplePrices && <p class="sample">Sample prices, while the real list is being confirmed.</p>}
     <div class="grid">
       {products.filter((p) => p.range === range).map((product) => <ProductCard product={product} />)}
     </div>

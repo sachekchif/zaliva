@@ -1,7 +1,8 @@
 <section id="kids-band" class="kids" data-kids>
   <div class="band" data-band>
     <div class="road" aria-hidden="true">
-      <img class="traveller" data-traveller src="/photos/kids-bottles.webp" alt="" width="1100" height="1375" loading="lazy" />
+      <img class="bt girl" data-bt src="/art/kid-girl.webp" alt="" width="610" height="1200" loading="lazy" />
+      <img class="bt boy" data-bt src="/art/kid-boy.webp" alt="" width="612" height="1200" loading="lazy" />
     </div>
     <div class="say" data-say>
       <h2>Every week, give your child the love they deserve.</h2>
@@ -13,20 +14,17 @@
 
 <style>
   .kids { overflow: hidden; background: transparent; padding-block: 0; }
-  .band { display: grid; grid-template-columns: 1fr minmax(0, 300px); align-items: center; gap: 32px; padding: 40px var(--edge); background: linear-gradient(100deg, #ffd54a, #ff9fc4 60%, #ec4b8f); color: #3a0b22; }
-  /* The text sits on the left once the bottle has passed and parked on the right. */
-  .say { grid-area: 1 / 1; }
-  .road { grid-area: 1 / 2; display: flex; justify-content: center; }
-  .traveller { width: min(100%, 260px); height: auto; border-radius: 28px; rotate: 4deg; box-shadow: 0 24px 40px rgb(80 0 40 / .3); }
+  .band { position: relative; display: grid; align-items: center; min-height: 300px; padding: 40px var(--edge); background: linear-gradient(100deg, #ffd54a, #ff9fc4 60%, #ec4b8f); color: #3a0b22; overflow: hidden; }
+  .say { position: relative; z-index: 2; max-width: 52%; }
+  .road { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+  /* Two big bottles lean in from the right, running off the top and the bottom of the band. */
+  .bt { position: absolute; width: auto; filter: drop-shadow(0 24px 30px rgb(80 0 40 / .35)); }
+  .girl { right: 21%; top: -10%; height: 124%; rotate: 14deg; }
+  .boy { right: 2%; top: 4%; height: 124%; rotate: 14deg; z-index: 1; }
   h2 { max-width: 16ch; margin-bottom: 16px; font-weight: 600; }
   .btn { background: #fff; border-color: #fff; color: #3a0b22; }
   .btn:hover { background: #3a0b22; border-color: #3a0b22; color: #fff; }
-  @media (max-width: 700px) {
-    .band { grid-template-columns: 1fr; text-align: center; }
-    .road { grid-area: 1 / 1; }
-    .say { grid-area: 2 / 1; justify-self: center; }
-    .traveller { width: 170px; }
-  }
+  @media (max-width: 700px) { .say { max-width: 62%; } .girl { right: 14%; height: 120%; top: -6%; } .boy { right: -14%; height: 120%; top: 6%; } h2 { font-size: 1.9rem; } }
 </style>
 
 <script>
@@ -36,11 +34,11 @@
   gsap.registerPlugin(ScrollTrigger);
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     const band = document.querySelector<HTMLElement>('[data-band]')!;
-    const traveller = band.querySelector<HTMLElement>('[data-traveller]')!;
+    const bottles = band.querySelectorAll<HTMLElement>('[data-bt]');
     // Opens like a news banner, then the bottle crosses from the far left.
     gsap.timeline({ scrollTrigger: { trigger: band, start: 'top 90%', end: 'top 40%', scrub: 0.6, invalidateOnRefresh: true } })
       .fromTo(band, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 0.6, ease: 'power2.out' })
-      .from(traveller, { x: () => -(traveller.getBoundingClientRect().left + traveller.offsetWidth), rotation: -24, duration: 1, ease: 'power1.out' }, 0.15)
+      .from(bottles, { x: 220, y: 80, rotation: 30, stagger: 0.12, duration: 1, ease: 'power2.out' }, 0.15)
       .from(band.querySelector('[data-say]')!.children, { x: -40, opacity: 0, stagger: 0.12, duration: 0.4 }, 0.7);
   });
 </script>
