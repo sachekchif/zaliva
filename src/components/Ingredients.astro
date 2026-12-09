@@ -37,7 +37,7 @@ const first = (art: string) => heap.findIndex(([name]) => name === art);
         {inside.map((item) => (
           <li data-callout>
             <img data-rolled src={`/art/item-${item.art}.webp`} alt="" loading="lazy" />
-            <svg viewBox="0 0 400 190" aria-hidden="true"><circle cx="10" cy="180" r="7" /><path data-line d="M10 180 112 12H398" pathLength="1" /></svg>
+            <svg viewBox="0 0 400 222" aria-hidden="true"><circle cx="10" cy="212" r="7" /><path data-line d="M10 212 112 12H398" pathLength="1" /></svg>
             <div class="words">
               <h3>{item.name}</h3>
               <p>{item.words}</p>
@@ -73,7 +73,7 @@ const first = (art: string) => heap.findIndex(([name]) => name === art);
   h2 { margin-bottom: 18px; font: 500 .8rem var(--font-body); letter-spacing: .2em; text-transform: uppercase; }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 24px; }
   li { position: relative; height: clamp(340px, 52svh, 500px); }
-  li > img { position: absolute; left: 0; top: 30%; width: 86%; height: 70%; object-fit: contain; object-position: left top; filter: drop-shadow(0 24px 22px rgb(0 10 20 / .5)); }
+  li > img { position: absolute; left: 0; top: 39%; width: 86%; height: 61%; object-fit: contain; object-position: left top; filter: drop-shadow(0 24px 22px rgb(0 10 20 / .5)); }
   li svg { position: absolute; z-index: 1; left: 18%; top: 0; width: 82%; height: auto; fill: #fff; filter: drop-shadow(0 1px 3px rgb(0 0 0 / .5)); }
   li path { fill: none; stroke: #fff; stroke-width: 2; stroke-dasharray: 1; }
   .words { position: absolute; z-index: 1; left: 43%; right: 0; top: 9%; text-shadow: 0 1px 8px rgb(0 15 25 / .8); }
@@ -94,7 +94,7 @@ const first = (art: string) => heap.findIndex(([name]) => name === art);
     .wall { height: 76svh; min-height: 420px; border-right: 0; }
     .side { padding: 20px 14px 32px; }
     li { height: 330px; }
-    li > img { height: 68%; }
+    li > img { height: 59%; }
     .words { left: 40%; top: 7%; }
     h3 { font-size: 1.7rem; }
     .words p { font-size: .88rem; }

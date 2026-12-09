@@ -33,3 +33,9 @@ export function showWords(
 }
 // Next position in a loop of n, moving by one either way.
 export const step = (i: number, by: number, n: number) => (i + by + n) % n;
+
+// Which background video to fetch, if any: none for reduced motion, data saving or a slow line.
+export function videoFor(width: number, calm: boolean, saveData: boolean, connection?: string): 'small' | 'large' | null {
+  if (calm || saveData || /2g|3g/.test(connection ?? '')) return null;
+  return width <= 700 ? 'small' : 'large';
+}

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { step } from '../src/lib/ui';
+import { step, videoFor } from '../src/lib/ui';
 
 const html = () => readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
 const between = (from: string, to: string) => html().slice(html().indexOf(`id="${from}"`), html().indexOf(`id="${to}"`));
@@ -58,5 +58,25 @@ describe('home, second version', () => {
     expect(step(0, -1, 5)).toBe(4);
     expect(step(4, 1, 5)).toBe(0);
     expect(step(1, 1, 5)).toBe(2);
+  });
+});
+
+describe('real pictures and movement', () => {
+  it('lays a silent looping video over the long picture, fetching nothing until asked', () => {
+    const top = html().slice(html().indexOf('class="long'), html().indexOf('id="hero"'));
+    const video = top.match(/<video[^>]*>/)?.[0] ?? '';
+    for (const bit of ['muted', 'loop', 'playsinline', 'preload="none"', 'data-small="/video/sea-720.mp4"', 'data-large="/video/sea-1080.mp4"']) expect(video).toContain(bit);
+    expect(video).not.toMatch(/\ssrc=|autoplay/);
+  });
+  it('plays the lighter file on phones, and none where motion or data should be spared', () => {
+    expect(videoFor(390, false, false, '4g')).toBe('small');
+    expect(videoFor(1280, false, false, undefined)).toBe('large');
+    expect(videoFor(1280, true, false, '4g')).toBeNull();
+    expect(videoFor(390, false, true, '4g')).toBeNull();
+    expect(videoFor(390, false, false, '2g')).toBeNull();
+    expect(videoFor(390, false, false, '3g')).toBeNull();
+  });
+  it('shows the small bottle in a photographed bag', () => {
+    expect(between('shop', 'kids-band')).toContain('/photos/bag.webp');
   });
 });

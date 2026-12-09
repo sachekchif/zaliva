@@ -1,5 +1,6 @@
 // Turns the generated pictures in ../zeliva-references/gemini into the site's background and bottle.
 import { fileURLToPath } from 'node:url';
+import { copyFile, mkdir } from 'node:fs/promises';
 import sharp from 'sharp';
 
 const at = (path) => fileURLToPath(new URL(path, import.meta.url));
@@ -47,3 +48,43 @@ ${lines.map((line, i) => `<text x="${label.w / 2}" y="${82 + i * 62}" text-ancho
 <rect y="${label.h - 74}" width="${label.w}" height="22" fill="#eda2a8"/></svg>`;
 await save(await sharp(front).composite([{ input: Buffer.from(back), left: label.x, top: label.y }]).png().toBuffer(), 'bottle-back');
 console.log('bottle', crop.width, 'x', crop.height);
+
+await sharp(source('bag')).resize({ width: 1100 }).webp({ quality: 80 }).toFile(at('../public/photos/bag.webp'));
+
+// Ingredients: clear only the white that reaches the edge of the picture, so the coconut keeps its white flesh.
+for (const name of ['tigernut', 'dates', 'coconut', 'ginger', 'cinnamon']) {
+  const { data, info } = await sharp(source(name)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { width, height } = info;
+  const ground = new Uint8Array(width * height);
+  const queue = [];
+  const visit = (p) => {
+    if (ground[p] || Math.min(data[p * 4], data[p * 4 + 1], data[p * 4 + 2]) < 238) return;
+    ground[p] = 1;
+    queue.push(p);
+  };
+  for (let x = 0; x < width; x++) { visit(x); visit((height - 1) * width + x); }
+  for (let y = 0; y < height; y++) { visit(y * width); visit(y * width + width - 1); }
+  // The gap between the ginger's fingers never reaches the edge.
+  if (name === 'ginger') for (let p = 0; p < width * height; p++) if (Math.min(data[p * 4], data[p * 4 + 1], data[p * 4 + 2]) >= 250) visit(p);
+  while (queue.length) {
+    const p = queue.pop();
+    const x = p % width;
+    if (x > 0) visit(p - 1);
+    if (x < width - 1) visit(p + 1);
+    if (p >= width) visit(p - width);
+    if (p < width * (height - 1)) visit(p + width);
+  }
+  const mask = Buffer.alloc(width * height);
+  for (let p = 0; p < mask.length; p++) mask[p] = ground[p] ? 0 : 255;
+  // Shave the pale rim, then soften the edge.
+  const soft = await sharp(mask, { raw: { width, height, channels: 1 } }).blur(2).linear(2, -255).extractChannel(0).raw().toBuffer();
+  for (let p = 0; p < width * height; p++) data[p * 4 + 3] = soft[p];
+  let cut = await sharp(data, { raw: info }).png().toBuffer();
+  if (name === 'ginger') cut = await sharp(cut).rotate(90).png().toBuffer(); // lies flat in the heap
+  const tight = await sharp(cut).trim({ threshold: 1 }).png().toBuffer();
+  await sharp(tight).resize({ width: 700, height: 700, fit: 'inside' }).webp({ quality: 88, alphaQuality: 95 }).toFile(at(`../public/art/item-${name}.webp`));
+}
+
+await mkdir(at('../public/video'), { recursive: true });
+await copyFile(source('scene-720').replace('.jpg', '.mp4'), at('../public/video/sea-720.mp4'));
+await copyFile(source('scene').replace('.jpg', '.mp4'), at('../public/video/sea-1080.mp4'));

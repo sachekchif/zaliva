@@ -19,7 +19,8 @@ Run `npm run build`, then upload the `dist` folder to Cloudflare Pages
 (Workers & Pages, create, upload assets). Do this only when `npm run launch-check` passes.
 
 ## Ingredient drawings
-`node scripts/draw-ingredients.mjs` redraws `public/art/item-*.webp`. Real pictures can take the same names.
+The same script cuts out the ingredient photos (`public/art/item-*.webp`) and copies the
+background video (made in Google Flow) to `public/video`.
 
 ## Stand-in artwork
 `npm run assets` re-cuts the logo, ingredients and kids pictures from the reference images
