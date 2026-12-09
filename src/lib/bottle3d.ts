@@ -307,8 +307,8 @@ export async function startStage(canvas: HTMLCanvasElement) {
       const around = ringPoint(turn + (i * Math.PI * 2) / names.length, rx, b.h * 0.085, b.h * 0.4);
       const near = (around.z / (b.h * 0.4) + 1) / 2; // 0 at the back, 1 at the front
       // The one being described comes forward and grows.
-      growth[i] += ((i === picked ? 2.5 : 1) - growth[i]) * (still ? 1 : Math.min(1, step * 4));
-      const ringSize = tall * (0.1 + 0.02 * near) * growth[i];
+      growth[i] += ((i === picked ? 1.9 : 1) - growth[i]) * (still ? 1 : Math.min(1, step * 4));
+      const ringSize = tall * (0.08 + 0.016 * near) * growth[i];
       const from = float
         ? { x: float[0] * width, y: (narrow < 1 && i === 2 ? -0.17 : float[1]) * height + (still ? 0 : Math.sin(clock * 0.7 + i * 2) * 12), z: float[3] ? 140 : -80, s: float[2] * height * narrow }
         : { x: x + around.x * 1.6, y: y - b.h * 0.2, z: -400, s: ringSize };
