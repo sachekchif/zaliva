@@ -1,39 +1,35 @@
 <section id="hero" class="hero">
   <h1><span class="name" data-enter>Zaliva</span> <span class="sr-only">tiger nut drink</span></h1>
-  <img class="hero-bottle" data-hero-bottle src="/art/bottle-front.webp" alt="A bottle of Zaliva tiger nut drink" width="484" height="1560" />
-  <p class="side left" data-enter>Pour it cold</p>
-  <p class="side right" data-enter>Drink it slow</p>
+  <div class="slot" data-slot="hero">
+    <img class="still" src="/art/bottle-front.webp" alt="" width="484" height="1560" />
+  </div>
   <a class="order" href="#shop" data-enter>Fresh. Natural. Delicious. <span>Order a bottle</span></a>
 </section>
 
 <style>
   .hero { position: relative; height: 100svh; min-height: 600px; color: #fff; text-align: center; }
-  h1 { position: absolute; top: 5%; left: -20%; width: 140%; font-size: clamp(7rem, 23vw, 21rem); font-weight: 500; line-height: .82; text-transform: uppercase; white-space: nowrap; transform: scale(.7, 1.3); transform-origin: top center; text-shadow: 0 6px 40px rgb(0 40 80 / .25); }
-  .name { display: inline-block; }
-  /* The bottle sits across the name, where a signature would. */
-  .hero-bottle { position: absolute; z-index: 2; left: 0; right: 0; top: 21%; margin: 0 auto; height: 60%; width: auto; rotate: 18deg; filter: drop-shadow(0 30px 28px rgb(4 30 50 / .38)); }
-  .side { position: absolute; top: 56%; margin: 0; font: 500 clamp(1.5rem, 2.8vw, 2.6rem)/1 var(--font-title); text-transform: uppercase; letter-spacing: .02em; text-shadow: 0 2px 16px rgb(0 30 60 / .55); }
-  .left { left: 13%; }
-  .right { right: 13%; }
-  .order { position: absolute; z-index: 3; left: 50%; bottom: 20px; translate: -50% 0; display: grid; justify-items: center; gap: 2px; min-height: 44px; color: #fff; text-decoration: none; white-space: nowrap; font: 400 clamp(1.8rem, 3vw, 2.6rem)/1.3 var(--font-script); text-shadow: 0 2px 14px rgb(0 30 60 / .7); }
-  .order span { padding: 10px 24px; border: 1px solid #fff; border-radius: 999px; background: rgb(10 40 60 / .3); backdrop-filter: blur(6px); font: 500 .78rem var(--font-body); letter-spacing: .18em; text-transform: uppercase; text-shadow: none; }
-  .order:hover span { background: #fff; color: var(--green-deep); }
+  /* A deeper sky behind the name. */
+  .hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(6 44 82 / .42), rgb(6 44 82 / 0) 62%), linear-gradient(rgb(4 28 44 / 0) 68%, rgb(4 28 44 / .38)); }
+  h1 { position: absolute; z-index: 1; top: 9%; left: -20%; width: 140%; font-size: clamp(7rem, 25vw, 25rem); font-weight: 500; line-height: .82; text-transform: uppercase; white-space: nowrap; font-family: var(--font-brand); letter-spacing: 0; transform: scale(.7, 1.36); transform-origin: top center; }
+  .name { display: inline-block; background: linear-gradient(#fff 45%, rgb(255 255 255 / .55)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  /* The place the 3D bottle stands, across the name. It can be taken and spun. */
+  .slot { position: absolute; z-index: 3; top: 12%; left: 50%; height: 70%; aspect-ratio: 614 / 1980; translate: -50% 0; touch-action: pan-y; cursor: grab; }
+  .still { width: 100%; height: 100%; object-fit: contain; rotate: 17deg; filter: drop-shadow(0 30px 28px rgb(4 30 50 / .38)); }
+  :global(.has-3d) .still { visibility: hidden; }
+  .order { position: absolute; z-index: 1; left: 50%; bottom: 22px; translate: -50% 0; display: grid; justify-items: center; gap: 4px; min-height: 44px; color: #fff; text-decoration: none; white-space: nowrap; font: 400 clamp(1.8rem, 2.8vw, 2.5rem)/1.3 var(--font-script); text-shadow: 0 2px 14px rgb(0 30 60 / .7); }
+  .order span { padding: 13px 30px; border-radius: 999px; background: #fff; color: var(--green-deep); font: 600 .95rem var(--font-body); text-shadow: none; box-shadow: 0 10px 30px rgb(0 30 50 / .25); transition: transform .25s; }
+  .order:hover span { transform: translateY(-2px); }
   @media (max-width: 700px) {
-    h1 { top: 17%; font-size: 31vw; }
-    .hero-bottle { top: 27%; height: 52%; }
-    .side { top: auto; bottom: 17%; font-size: 1.25rem; }
-    .left { left: 5%; } .right { right: 5%; }
+    h1 { top: 20%; font-size: 31vw; }
+    .slot { top: 24%; height: 56%; }
     .order { font-size: 1.8rem; }
   }
   @media (max-height: 640px) {
     .hero { min-height: 460px; }
-    h1 { top: 19%; }
-    .hero-bottle { top: 28%; height: 50%; }
-    .side { display: none; }
+    h1 { top: 15%; }
+    .slot { top: 12%; height: 64%; }
     .order { bottom: 10px; font-size: 1.5rem; }
   }
-  /* When the bottle is going to fly down the page, the flying one stands in for this one. */
-  :global(.flying) .hero-bottle { visibility: hidden; }
 </style>
 
 <script>

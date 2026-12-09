@@ -22,13 +22,14 @@ describe('home, second version', () => {
     expect(start).toBeLessThan(html().indexOf('id="hero"'));
     expect(html().slice(start, html().indexOf('id="hero"'))).toContain('/photos/sea.webp');
   });
-  it('gathers several newly drawn pieces of every ingredient, none cut from the flyer', () => {
-    const dive = between('dive', 'shop');
+  it('circles the bottle with every ingredient, evenly, none cut from the flyer', () => {
+    const ring = html().match(/data-ring="([^"]*)"/)?.[1].split(',') ?? [];
+    expect(ring).toHaveLength(10);
     for (const name of ['tigernut', 'dates', 'coconut', 'ginger', 'cinnamon']) {
-      expect(dive.match(new RegExp(`data-piece="${name}"`, 'g'))!.length, name).toBeGreaterThanOrEqual(3);
-      expect(dive).toContain(`/art/item-${name}.webp`);
+      expect(ring.filter((n) => n === name), name).toHaveLength(2);
+      expect(between('dive', 'shop')).toContain(`/art/item-${name}.webp`);
     }
-    expect(dive).not.toContain('/art/ing-');
+    expect(between('dive', 'shop')).not.toContain('/art/ing-');
   });
   it('has a corner menu in place of a menu bar', () => {
     const top = html().slice(html().indexOf('<header'), html().indexOf('</header>'));
@@ -41,7 +42,6 @@ describe('home, second version', () => {
     expect(dive.match(/data-callout/g)).toHaveLength(5);
     expect(dive).toContain('aria-label="Previous ingredient"');
     expect(dive).toContain('aria-label="Next ingredient"');
-    expect(dive).toContain('/art/bottle-back.webp');
     expect(dive).not.toMatch(/immun|digest|blood|heart|healthy|vitamin/i);
   });
   it('sells the big and small bottle on two cards', () => {

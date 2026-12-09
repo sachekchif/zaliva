@@ -24,19 +24,26 @@ const { overPicture = false } = Astro.props;
   .top > * { pointer-events: auto; }
   .seal { position: relative; display: grid; place-items: center; width: clamp(68px, 8vw, 104px); aspect-ratio: 1; border-radius: 50%; text-decoration: none; transition: background-color .3s; }
   .seal svg { position: absolute; inset: 4%; width: 92%; height: 92%; fill: currentColor; font: 600 10px var(--font-body); letter-spacing: .08em; animation: turn 28s linear infinite; }
-  .seal span { font: 600 clamp(1.8rem, 3vw, 2.6rem)/1 var(--font-title); }
+  .seal span { font: 600 clamp(1.8rem, 3vw, 2.6rem)/1 var(--font-brand); }
   @keyframes turn { to { rotate: 360deg; } }
-  .corner { display: flex; flex-direction: column; align-items: flex-end; padding: 4px 14px; border-radius: 14px; transition: background-color .3s; }
-  .corner a, .basket { display: inline-flex; align-items: center; gap: 8px; min-height: 30px; padding: 0; border: 0; background: none; color: inherit; font: 500 .74rem var(--font-body); letter-spacing: .16em; text-transform: uppercase; text-decoration: none; cursor: pointer; }
-  .corner .order { min-height: 40px; font: 600 clamp(1.15rem, 1.8vw, 1.55rem) var(--font-title); letter-spacing: .02em; border-bottom: 1px solid currentColor; border-radius: 0; margin-bottom: 6px; }
-  .corner a:hover, .basket:hover { text-decoration: underline; text-underline-offset: 5px; }
+  .corner { display: flex; align-items: center; gap: 6px; padding: 6px; border-radius: 999px; transition: background-color .3s; }
+  .corner a, .basket { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; white-space: nowrap; transition: background-color .2s; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: inherit; font: 500 .9rem var(--font-body); text-decoration: none; cursor: pointer; }
+  .corner .order { order: 1; padding: 0 22px; background: #fff; color: var(--green-deep); font-weight: 600; text-shadow: none; }
+  .corner .minor:hover, .basket:hover { background: rgb(127 127 127 / .22); }
+  .corner .order:hover { background: var(--cream); }
   .basket span { display: grid; place-items: center; min-width: 24px; height: 24px; border-radius: 999px; background: var(--pink); color: var(--green-deep); letter-spacing: 0; }
+  .top:not(.over-picture) .order { background: var(--green); color: #fff; }
   .over-picture { color: #fff; text-shadow: 0 1px 12px rgb(0 30 60 / .45); }
   /* Once the page moves, the corners get their own ground so they stay readable anywhere. */
   .top:global(.moved) { color: var(--green-deep); text-shadow: none; }
   .top:global(.moved) .seal, .top:global(.moved) .corner { background: rgb(250 247 240 / .94); box-shadow: 0 6px 24px rgb(11 51 32 / .12); }
   .top:global(.moved) .minor { display: none; }
-  .top:global(.moved) .order { margin-bottom: 0; }
+  .top:global(.moved) .order { background: var(--green); color: #fff; }
+  @media (max-width: 700px) {
+    .corner { flex-wrap: wrap; justify-content: flex-end; gap: 4px 0; max-width: 250px; border-radius: 24px; }
+    .corner a, .basket { padding: 0 8px; font-size: .82rem; }
+    .corner .order { padding: 0 14px; }
+  }
 </style>
 
 <script>
