@@ -18,19 +18,6 @@ export function showBottle(images: Iterable<Bottle>, size: string) {
 // Which basket row takes focus after one is removed; -1 when none are left.
 export const rowToFocus = (removed: number, rows: number) => Math.min(removed, rows - 1);
 
-interface Clip { play(): Promise<unknown>; pause(): void }
-interface Query { matches: boolean; addEventListener(type: 'change', listener: () => void): void }
-
-// `reducedMotion` is the "(prefers-reduced-motion: reduce)" query.
-export function playWhenMotionAllowed(video: Clip, reducedMotion: Query) {
-  const apply = () => {
-    if (reducedMotion.matches) video.pause();
-    else video.play().catch(() => {}); // the phone may refuse, e.g. in low power mode
-  };
-  apply();
-  reducedMotion.addEventListener('change', apply);
-}
-
 interface Toggle { getAttribute(name: string): string | null | undefined; setAttribute(name: string, value: string): unknown }
 
 // A screen reader hears text that arrives in a live region, not text that merely becomes visible.
@@ -44,3 +31,5 @@ export function showWords(
   bubble.classList.toggle('show', open);
   voice.textContent = open ? bubble.textContent : '';
 }
+// Next position in a loop of n, moving by one either way.
+export const step = (i: number, by: number, n: number) => (i + by + n) % n;

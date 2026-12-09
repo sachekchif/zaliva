@@ -40,7 +40,10 @@ for (const [name, left] of [['kids-girl', 240], ['kids-boy', 650]]) {
 }
 
 // Drawn stand-in bottles for the main range.
-const bottle = (height) => {
+const backLabel = (top) => ['Inside', 'Tiger nuts', 'Dates', 'Coconut', 'Ginger', 'Cinnamon', 'Shake well. Keep cold.']
+  .map((line, i) => `<text x="150" y="${top + 24 + i * 30}" text-anchor="middle" font-family="Georgia, serif" font-size="${i === 0 ? 26 : i === 6 ? 13 : 18}" fill="#144f31">${line}</text>`)
+  .join('');
+const bottle = (height, back = false) => {
   const body = height - 150;
   const labelY = 150 + body * 0.2;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 ${height}" width="300" height="${height}">
@@ -53,14 +56,15 @@ const bottle = (height) => {
 <rect x="100" y="14" width="100" height="56" rx="9" fill="url(#cap)"/>
 <path d="M112 24v38M126 24v38M140 24v38M154 24v38M168 24v38M182 24v38" stroke="#bdb7a8" stroke-width="2"/>
 <rect x="40" y="${labelY}" width="220" height="${body * 0.55}" fill="#f6f2e8"/>
-<image href="data:image/png;base64,${logo.toString('base64')}" x="56" y="${labelY + body * 0.07}" width="188" height="74"/>
+${back ? backLabel(labelY + body * 0.07) : `<image href="data:image/png;base64,${logo.toString('base64')}" x="56" y="${labelY + body * 0.07}" width="188" height="74"/>
 <text x="150" y="${labelY + body * 0.07 + 108}" text-anchor="middle" font-family="Georgia, serif" font-size="24" fill="#144f31">Tiger Nut Drink</text>
-<text x="150" y="${labelY + body * 0.07 + 136}" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#144f31">dates, coconut, ginger, cinnamon</text>
+<text x="150" y="${labelY + body * 0.07 + 136}" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#144f31">dates, coconut, ginger, cinnamon</text>`}
 <rect x="40" y="${labelY + body * 0.47}" width="220" height="${body * 0.08}" fill="#df8585"/>
 <path d="M102 62h96v26c0 22 62 34 62 90v${height - 220}c0 24-16 36-40 36H80c-24 0-40-12-40-36V178c0-56 62-68 62-90z" fill="url(#shade)"/>
 </svg>`;
 };
 await writeFile(path(new URL('bottle-big.svg', out)), bottle(780));
+await writeFile(path(new URL('bottle-back.svg', out)), bottle(780, true));
 await writeFile(path(new URL('bottle-small.svg', out)), bottle(620));
 console.log('art ready');
 

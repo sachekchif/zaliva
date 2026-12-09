@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { closeDialog, openDialog } from '../src/lib/dialog';
-import { drinkName, playWhenMotionAllowed, rowToFocus, showBottle, showWords } from '../src/lib/ui';
+import { drinkName, rowToFocus, showBottle, showWords } from '../src/lib/ui';
 
 const page = (path: string) => readFileSync(new URL(`../dist/${path}`, import.meta.url), 'utf8');
 const source = (path: string) => readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8');
@@ -24,7 +24,6 @@ describe('bottle picture description', () => {
     const images = [bottle('big', 'Drink, Big', 'Drink, Big'), bottle('small', 'Drink, Small', '')];
     showBottle(images, 'small');
     expect(images.map((i) => i.alt)).toEqual(['', 'Drink, Small']);
-    expect(page('index.html')).toContain('data-alt="Tiger Nut Drink, Small"');
   });
 });
 
@@ -63,27 +62,6 @@ describe('older iPhones', () => {
   });
   it('get a header colour they understand', () => {
     expect(source('components/Header.astro')).not.toContain('color-mix');
-  });
-});
-
-describe('splash video', () => {
-  const run = (reduced: boolean) => {
-    let plays = 0;
-    let pauses = 0;
-    let change = () => {};
-    const query = { matches: reduced, addEventListener: (_: string, fn: () => void) => (change = fn) };
-    playWhenMotionAllowed({ play: async () => void plays++, pause: () => void pauses++ }, query);
-    return { query, change: () => change(), count: () => [plays, pauses] };
-  };
-  it('plays only when motion is allowed, and follows the setting', () => {
-    const off = run(true);
-    expect(off.count()[0]).toBe(0);
-    const on = run(false);
-    expect(on.count()[0]).toBe(1);
-    on.query.matches = true;
-    on.change();
-    expect(on.count()[1]).toBe(1);
-    expect(source('components/Dive.astro')).not.toMatch(/<video[^>]*autoplay/);
   });
 });
 

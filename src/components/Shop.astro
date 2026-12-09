@@ -23,40 +23,5 @@ const { range, title = 'Take a bottle home' } = Astro.props;
 </style>
 
 <script>
-  import { addLine } from '../lib/basket';
-  import { basketStore } from '../lib/client';
-  import { drinkName, showBottle } from '../lib/ui';
-  import type { SizeId } from '../data/catalog';
-
-  document.querySelectorAll<HTMLElement>('[data-card]').forEach((card) => {
-    const add = card.querySelector<HTMLButtonElement>('[data-add]')!;
-    const buttons = card.querySelectorAll<HTMLElement>('[data-pick]');
-    const chosen = () => {
-      const label = [...buttons].find((b) => b.dataset.pick === card.dataset.size)?.textContent ?? '';
-      return drinkName(add.dataset.name!, label.trim(), buttons.length);
-    };
-    const pick = (size: string) => {
-      card.dataset.size = size;
-      card.querySelectorAll<HTMLElement>('[data-pick]').forEach((b) => {
-        const on = b.dataset.pick === size;
-        b.setAttribute('aria-pressed', String(on));
-        if (on) card.querySelector('[data-price-out]')!.textContent = b.dataset.price!;
-      });
-      showBottle(card.querySelectorAll<HTMLImageElement>('[data-bottle]'), size);
-      add.setAttribute('aria-label', `Add ${chosen()}`);
-    };
-    card.querySelectorAll<HTMLElement>('[data-pick]').forEach((b) => b.addEventListener('click', () => pick(b.dataset.pick!)));
-    // Tapping the bottle behind brings it forward.
-    card.querySelectorAll<HTMLElement>('[data-bottle]').forEach((img) => img.addEventListener('click', () => pick(img.dataset.bottle!)));
-
-    const said = card.closest('.shop')!.querySelector<HTMLElement>('[data-added]')!;
-    let timer = 0;
-    add.addEventListener('click', () => {
-      basketStore.set(addLine(basketStore.get(), card.dataset.card!, card.dataset.size as SizeId));
-      add.textContent = 'Added';
-      said.textContent = `Added ${chosen()} to your basket`;
-      clearTimeout(timer);
-      timer = window.setTimeout(() => (add.textContent = 'Add'), 1200);
-    });
-  });
+  import '../lib/shop-client';
 </script>

@@ -1,0 +1,82 @@
+---
+import { products, site } from '../data/catalog';
+import { formatNaira } from '../lib/basket';
+import { drinkName } from '../lib/ui';
+
+const story = {
+  big: { line: 'Straight from the cold.', words: 'The one for the table, the fridge and everyone at home.' },
+  small: { line: 'Your drink to go.', words: 'Drop it in your bag and take the cool with you.' },
+};
+const cards = products
+  .filter((p) => p.range === 'main')
+  .flatMap((product) => product.sizes.map((size) => ({ product, size })));
+---
+<section id="shop" class="shop buy">
+  <h2 class="sr-only">Buy a bottle</h2>
+  <div class="cards">
+    {cards.map(({ product, size }) => (
+      <article class={`card ${size.id}`} data-card={product.id} data-size={size.id} data-label={size.label} data-sizes={product.sizes.length}>
+        <div class="scene" aria-hidden="true">
+          {size.id === 'big' ? (
+            <>
+              <img class="close-up" src={product.id === 'tiger-nut' ? '/art/bottle-back.svg' : size.image} alt="" loading="lazy" />
+              <span class="mist one"></span><span class="mist two"></span><span class="mist three"></span>
+            </>
+          ) : (
+            <>
+              <span class="handle back"></span>
+              <img class="popping" src={size.image} alt="" loading="lazy" />
+              <span class="bag"><img src="/art/logo.png" alt="" loading="lazy" /></span>
+            </>
+          )}
+        </div>
+        <div class="text">
+          <p class="volume">{size.volume ?? size.label}</p>
+          <h3>{story[size.id].line}</h3>
+          <p>{product.name}. {story[size.id].words}</p>
+          <div class="row">
+            <span class="price">{formatNaira(size.price)}</span>
+            <button type="button" class="btn" data-add={product.id} data-name={product.name}
+              aria-label={`Add ${drinkName(product.name, size.label, product.sizes.length)}`}>Add</button>
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+  {site.samplePrices && <p class="sample">Sample prices, while the real list is being confirmed.</p>}
+  <p class="sr-only" aria-live="polite" data-added></p>
+</section>
+
+<style>
+  .buy { scroll-margin-top: 68px; background: var(--milk); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+  .card { display: flex; flex-direction: column; min-height: calc(100svh - 108px); overflow: hidden; }
+  .big { background: linear-gradient(#0f2233, #24495f 55%, #0b1a27); color: #eef6fb; }
+  .small { background: linear-gradient(#f6c9c0, #f9ddcd 60%, #f2c4b4); color: var(--green-deep); }
+  .scene { position: relative; flex: 1; min-height: 400px; overflow: hidden; }
+  /* Only the shoulder and label: the whole bottle would be too much here. */
+  .close-up { position: absolute; left: 50%; top: 7%; height: 150%; width: auto; max-width: none; translate: -50% 0; rotate: -6deg; -webkit-mask-image: linear-gradient(#000 50%, transparent 66%); mask-image: linear-gradient(#000 50%, transparent 66%); filter: brightness(.92) drop-shadow(0 20px 40px rgb(0 0 0 / .5)); }
+  .mist { position: absolute; border-radius: 50%; filter: blur(34px); background: radial-gradient(closest-side, rgb(226 242 255 / .75), transparent); animation: drift 9s ease-in-out infinite alternate; }
+  .one { width: 80%; height: 38%; left: -20%; bottom: -8%; }
+  .two { width: 75%; height: 34%; right: -22%; bottom: 6%; animation-delay: -3s; }
+  .three { width: 55%; height: 26%; left: 24%; bottom: -10%; animation-delay: -6s; }
+  @keyframes drift { from { translate: -6% 8px; opacity: .55; } to { translate: 8% -12px; opacity: .95; } }
+  .popping { position: absolute; left: 50%; bottom: 20%; height: 80%; width: auto; max-width: none; translate: -50% 0; rotate: 7deg; transition: translate .45s cubic-bezier(.3,1.6,.5,1); }
+  .small:hover .popping { translate: -50% -24px; }
+  .bag { position: absolute; left: 50%; bottom: 0; width: min(78%, 300px); height: 46%; translate: -50% 0; display: grid; place-items: center; background: linear-gradient(100deg, #d9b183, #eccb9f 45%, #cfa474); clip-path: polygon(4% 0, 96% 0, 100% 100%, 0 100%); }
+  .bag img { width: 62%; height: auto; }
+  .handle { position: absolute; left: 50%; bottom: 40%; width: min(34%, 130px); height: 18%; translate: -50% 0; border: 8px solid #a8774a; border-bottom: 0; border-radius: 999px 999px 0 0; }
+  .text { padding: 24px var(--edge) 40px; text-align: center; }
+  .volume { margin: 0 auto; font: 600 clamp(4rem, 8vw, 6.5rem)/.9 var(--font-title); font-variant-numeric: lining-nums; }
+  h3 { margin: 8px 0; font-size: clamp(1.9rem, 3vw, 2.6rem); }
+  .text > p:not(.volume) { margin: 0 auto 20px; max-width: 34ch; }
+  .row { display: flex; justify-content: center; align-items: center; gap: 20px; }
+  .price { font: 600 2.2rem var(--font-title); font-variant-numeric: lining-nums; }
+  .row .btn { min-width: 130px; }
+  .big .btn { background: #eef6fb; border-color: #eef6fb; color: #0f2233; }
+  .sample { margin: 0 auto; padding: 8px; text-align: center; font-size: .9rem; color: var(--nut); }
+</style>
+
+<script>
+  import '../lib/shop-client';
+</script>

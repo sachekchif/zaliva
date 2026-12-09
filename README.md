@@ -9,8 +9,9 @@ Edit `src/data/catalog.ts`. Real photos go in `public/art/`.
     npm test         # build and check
     npm run launch-check
 
-## Add a splash video
-Put a clip you are licensed to use commercially at `public/media/splash.mp4`.
+## Pictures
+The sea photo is `public/photos/sea.webp` (Pexels photo 13711848, free for commercial use).
+Bottle sizes in ml can be added as `volume` on each size in the catalog.
 
 ## Publish (free)
 Run `npm run build`, then upload the `dist` folder to Cloudflare Pages

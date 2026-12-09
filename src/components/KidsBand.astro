@@ -1,0 +1,46 @@
+<section id="kids-band" class="kids" data-kids>
+  <div class="band" data-band>
+    <div class="road" aria-hidden="true">
+      <img class="traveller" data-traveller src="/art/kids-girl.png" alt="" width="384" height="853" loading="lazy" />
+    </div>
+    <div class="say" data-say>
+      <h2>Every week, give your child the love they deserve.</h2>
+      <p>Their own bottle, with kind words on every label.</p>
+      <a class="btn" href="/kids">See the kids drinks</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .kids { overflow: hidden; background: var(--milk); padding-block: clamp(32px, 6vw, 80px); }
+  .band { display: grid; grid-template-columns: 1fr minmax(0, 300px); align-items: center; gap: 32px; padding: 40px var(--edge); background: linear-gradient(100deg, #ffd54a, #ff9fc4 60%, #ec4b8f); color: #3a0b22; }
+  /* The text sits on the left once the bottle has passed and parked on the right. */
+  .say { grid-area: 1 / 1; }
+  .road { grid-area: 1 / 2; display: flex; justify-content: center; }
+  .traveller { width: min(100%, 220px); height: auto; border-radius: 28px; rotate: 4deg; box-shadow: 0 24px 40px rgb(80 0 40 / .3); }
+  h2 { max-width: 16ch; margin-bottom: 16px; font-weight: 600; }
+  .btn { background: #fff; border-color: #fff; color: #3a0b22; }
+  .btn:hover { background: #3a0b22; border-color: #3a0b22; color: #fff; }
+  @media (max-width: 700px) {
+    .band { grid-template-columns: 1fr; text-align: center; }
+    .road { grid-area: 1 / 1; }
+    .say { grid-area: 2 / 1; justify-self: center; }
+    .traveller { width: 170px; }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    const band = document.querySelector<HTMLElement>('[data-band]')!;
+    const traveller = band.querySelector<HTMLElement>('[data-traveller]')!;
+    // Opens like a news banner, then the bottle crosses from the far left.
+    gsap.timeline({ scrollTrigger: { trigger: band, start: 'top 90%', end: 'top 40%', scrub: 0.6, invalidateOnRefresh: true } })
+      .fromTo(band, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 0.6, ease: 'power2.out' })
+      .from(traveller, { x: () => -(traveller.getBoundingClientRect().left + traveller.offsetWidth), rotation: -24, duration: 1, ease: 'power1.out' }, 0.15)
+      .from(band.querySelector('[data-say]')!.children, { x: -40, opacity: 0, stagger: 0.12, duration: 0.4 }, 0.7);
+  });
+</script>

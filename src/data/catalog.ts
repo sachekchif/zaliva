@@ -1,7 +1,7 @@
 // The one file to edit for drinks, prices and contact details.
 
 export type SizeId = 'big' | 'small';
-export interface Size { id: SizeId; label: string; price: number; image: string }
+export interface Size { id: SizeId; label: string; price: number; image: string; volume?: string }
 export interface Product {
   id: string;
   name: string;
