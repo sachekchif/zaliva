@@ -1,0 +1,51 @@
+---
+// Start-up scene: the name sits in the middle, a bottle slides out from behind it to the right,
+// then the bottle swells to the middle and the screen lifts away. Plays once per visit.
+---
+<script is:inline>
+  try {
+    if (!sessionStorage.getItem('zaliva-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('intro');
+    }
+  } catch (e) {}
+</script>
+<div class="loader" data-loader aria-hidden="true">
+  <img class="bottle" data-l-bottle src="/art/bottle-front.webp" alt="" width="484" height="1560" />
+  <p class="word" data-l-word>
+    {'ZALIVA'.split('').map((c) => <span>{c}</span>)}
+  </p>
+</div>
+
+<style is:global>
+  .loader { display: none; }
+  html.intro .loader { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: radial-gradient(circle at 50% 50%, #1a6b3f, #0a3a22 70%); overflow: hidden; }
+  html.intro body { overflow: hidden; }
+  .loader .word { position: relative; z-index: 2; display: flex; margin: 0; font: 400 clamp(5rem, 17vw, 17rem)/1 var(--font-display); letter-spacing: .02em; color: var(--blush); }
+  .loader .word span { display: inline-block; opacity: 0; translate: 0 60%; }
+  .loader .bottle { position: absolute; z-index: 1; left: 50%; top: 50%; height: min(46vh, 420px); width: auto; translate: -50% -50%; opacity: 0; filter: drop-shadow(0 30px 40px rgb(0 0 0 / .35)); }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const loader = document.querySelector<HTMLElement>('[data-loader]');
+  if (loader && root.classList.contains('intro')) {
+    const letters = [...loader.querySelectorAll<HTMLElement>('.word span')];
+    const bottle = loader.querySelector<HTMLElement>('[data-l-bottle]')!;
+    const fill = { fill: 'forwards' as const };
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const run = async () => {
+      letters.forEach((l, i) => l.animate([{ opacity: 0, translate: '0 60%' }, { opacity: 1, translate: '0 0' }], { duration: 600, delay: i * 70, easing: 'cubic-bezier(.2,.9,.3,1)', ...fill }));
+      await wait(1100);
+      const shift = Math.min(innerWidth * 0.3, 420);
+      bottle.animate([{ opacity: 0, translate: '-50% -50%' }, { opacity: 1, translate: `calc(-50% + ${shift}px) -50%` }], { duration: 800, easing: 'cubic-bezier(.3,.9,.3,1)', ...fill });
+      await wait(1000);
+      letters.forEach((l, i) => l.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, delay: i * 30, ...fill }));
+      bottle.animate([{ translate: `calc(-50% + ${shift}px) -50%`, scale: 1 }, { translate: '-50% -50%', scale: 2.4 }], { duration: 900, easing: 'cubic-bezier(.7,0,.2,1)', ...fill });
+      await wait(750);
+      await loader.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, ...fill }).finished;
+      root.classList.remove('intro');
+      try { sessionStorage.setItem('zaliva-intro', '1'); } catch {}
+    };
+    run();
+  }
+</script>

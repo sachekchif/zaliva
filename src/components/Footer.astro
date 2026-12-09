@@ -4,31 +4,52 @@ import { whatsappUrl } from '../lib/order';
 const chat = whatsappUrl(site.whatsapp, 'Hello Zaliva, I have a question.');
 ---
 <footer class="foot">
-  <div class="wrap">
-    <img src="/art/logo-light.png" alt="Zaliva" width="630" height="246" class="mark" loading="lazy" />
+  <div class="top wrap">
+    <h2>Cold, creamy and on its way.</h2>
     <div class="actions">
-      <a class="btn" href="/#shop">Order a bottle</a>
+      <a class="btn go" href="/#menu">Order a bottle</a>
       <a class="btn ghost" href={chat}>Chat on WhatsApp</a>
     </div>
-    <nav aria-label="Footer">
-      <a href="/#shop">Shop</a>
-      <a href="/kids">Kids</a>
-      <a href="/editions">Editions</a>
-      <a href="/about">About us</a>
-      {site.instagram && <a href={`https://www.instagram.com/${site.instagram}/`}>Instagram</a>}
-    </nav>
-    <p>Fresh. Natural. Delicious.</p>
   </div>
+  <div class="cols wrap">
+    <div>
+      <h3>Drinks</h3>
+      <a href="/#shop">Tiger nut 600ml</a>
+      <a href="/#shop">Tiger nut 500ml</a>
+      <a href="/kids">Zaliva Kids</a>
+    </div>
+    <div>
+      <h3>Zaliva</h3>
+      <a href="/editions">Editions for events</a>
+      <a href="/about">About us</a>
+      <a href="/#faq">Questions</a>
+    </div>
+    <div>
+      <h3>Find us</h3>
+      <a href={chat}>WhatsApp</a>
+      {site.instagram && <a href={`https://www.instagram.com/${site.instagram}/`}>Instagram</a>}
+      <span>Fresh. Natural. Delicious.</span>
+    </div>
+    <img class="bottle" src="/art/bottle-front.webp" alt="" width="484" height="1560" loading="lazy" />
+  </div>
+  <p class="giant" aria-hidden="true">ZALIVA</p>
 </footer>
 
 <style>
-  .foot { background: var(--green-deep); color: var(--cream); padding-block: 80px 40px; text-align: center; }
-  .mark { width: min(100%, 720px); height: auto; margin: 0 auto 40px; }
-  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 32px; }
-  .actions .btn { background: var(--cream); border-color: var(--cream); color: var(--green-deep); }
-  .actions .ghost { background: transparent; color: var(--cream); }
-  .actions .btn:hover { background: var(--pink); border-color: var(--pink); color: var(--green-deep); }
-  nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
-  nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; }
-  p { margin: 24px auto 0; }
+  .foot { position: relative; overflow: hidden; background: var(--leaf-deep); color: #fff; padding-top: clamp(64px, 8vw, 110px); }
+  .top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 28px; padding-bottom: 56px; border-bottom: 1px solid rgb(255 255 255 / .16); }
+  .top h2 { max-width: 12ch; font-size: clamp(2.8rem, 7vw, 6.4rem); color: var(--blush); }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { min-height: 54px; padding-inline: 30px; font-weight: 600; }
+  .go { background: var(--blush); border-color: var(--blush); color: var(--leaf-deep); }
+  .go:hover { background: #fff; border-color: #fff; }
+  .ghost { background: transparent; color: #fff; border-color: rgb(255 255 255 / .5); }
+  .ghost:hover { background: rgb(255 255 255 / .12); }
+  .cols { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) 140px; gap: 32px; padding-block: 48px 8px; }
+  .cols h3 { margin: 0 0 12px; font: 600 .85rem var(--font-title); letter-spacing: .04em; color: var(--blush); }
+  .cols a, .cols span { display: block; padding: 6px 0; color: rgb(255 255 255 / .85); }
+  .cols a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+  .bottle { align-self: end; justify-self: end; width: 100px; height: auto; rotate: 8deg; margin-bottom: -40px; }
+  .giant { margin: 0; text-align: center; font: 400 clamp(6rem, 26vw, 28rem)/.8 var(--font-display); letter-spacing: .02em; color: rgb(255 255 255 / .07); translate: 0 12%; user-select: none; }
+  @media (max-width: 700px) { .cols { grid-template-columns: 1fr 1fr; } .bottle { display: none; } }
 </style>

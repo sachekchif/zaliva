@@ -51,6 +51,15 @@ const cards = products
   /* The gym-bag picture has its empty space on the left, so its words go there. */
   .small .volume, .small .copy > p, .small .row { right: auto; left: var(--edge); }
   .small .copy > p { text-align: left; }
+  @media (min-width: 900px) {
+    .cards { grid-template-columns: 1fr 1fr; }
+    .card { height: 28.125vw; min-height: 0; }
+    .volume { bottom: 31%; font-size: clamp(2.6rem, 5.6vw, 6rem); }
+    .copy > p { bottom: 17%; width: 46%; font-size: clamp(.75rem, 1vw, 1rem); }
+    .row { bottom: 5%; gap: 12px; }
+    .price { font-size: clamp(1.1rem, 1.6vw, 1.6rem); }
+    .row .btn { min-height: 36px; padding: 0 14px; font-size: .8rem; }
+  }
   @media (max-width: 700px) {
     .card { display: block; height: auto; }
     .photo { position: static; aspect-ratio: 16 / 9; height: auto; }
