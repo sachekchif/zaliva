@@ -7,7 +7,7 @@ const between = (from: string, to: string) => html().slice(html().indexOf(`id="$
 
 describe('home, second version', () => {
   it('runs opening, ingredients, buy, kids, menu, editions, questions', () => {
-    const at = ['hero', 'dive', 'shop', 'kids-band', 'menu', 'editions-teaser', 'questions'].map((id) => html().indexOf(`id="${id}"`));
+    const at = ['hero', 'dive', 'shop', 'menu', 'editions-teaser', 'kids-band', 'questions'].map((id) => html().indexOf(`id="${id}"`));
     expect(Math.min(...at)).toBeGreaterThan(-1);
     expect(at).toEqual([...at].sort((a, b) => a - b));
   });
@@ -54,7 +54,7 @@ describe('home, second version', () => {
     }
   });
   it('has the kids band and the pull-up menu', () => {
-    expect(between('kids-band', 'menu')).toContain('Every week, give your child the love they deserve.');
+    expect(between('kids-band', 'questions')).toContain('Every week, give your child the love they deserve.');
     expect(between('menu', 'editions-teaser')).toContain('Pull up a bottle.');
   });
   it('the ingredient arrows wrap around both ends', () => {
@@ -66,7 +66,7 @@ describe('home, second version', () => {
 
 describe('real pictures', () => {
   it('shows the smaller bottle in a black gym bag', () => {
-    expect(between('shop', 'kids-band')).toContain('/photos/wide-500.webp');
+    expect(between('shop', 'menu')).toContain('/photos/wide-500.webp');
   });
   it('points the opening at the kids range with a card', () => {
     expect(between('hero', 'dive')).toContain('href="/kids"');

@@ -6,7 +6,7 @@ export interface Product {
   id: string;
   name: string;
   blurb: string;
-  range: 'main' | 'kids';
+  range: 'main' | 'kids' | 'zobo';
   ingredients: string[];
   sizes: Size[];
 }
@@ -42,6 +42,17 @@ export const products: Product[] = [
     sizes: [
       { id: 'big', label: '600ml', volume: '600ml', price: 2500, image: '/art/bottle-front.webp' },
       { id: 'small', label: '500ml', volume: '500ml', price: 1500, image: '/art/bottle-front.webp' },
+    ],
+  },
+  {
+    id: 'zobo',
+    name: 'Zobo',
+    blurb: 'Deep red, chilled hibiscus Zobo, made fresh.',
+    range: 'zobo',
+    ingredients: [],
+    sizes: [
+      { id: 'big', label: '600ml', volume: '600ml', price: 2000, image: '/art/zobo-front.webp' },
+      { id: 'small', label: '500ml', volume: '500ml', price: 1500, image: '/art/zobo-front.webp' },
     ],
   },
   {
