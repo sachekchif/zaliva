@@ -49,7 +49,7 @@ describe('home, second version', () => {
   });
   it('sells the two bottle sizes by volume on two photographed cards', () => {
     const shop = between('shop', 'kids-band');
-    for (const part of ['data-size="big"', 'data-size="small"', '₦2,500', '₦1,500', 'aria-label="Add Tiger Nut Drink, 600ml"', 'aria-label="Add Tiger Nut Drink, 500ml"', 'Your drink to go', '/photos/table.webp']) {
+    for (const part of ['data-size="big"', 'data-size="small"', '₦2,500', '₦1,500', 'aria-label="Add Tiger Nut Drink, 600ml"', 'aria-label="Add Tiger Nut Drink, 500ml"', 'Your drink to go', '/photos/ice-green.webp']) {
       expect(shop).toContain(part);
     }
   });
@@ -66,7 +66,7 @@ describe('home, second version', () => {
 
 describe('real pictures', () => {
   it('shows the smaller bottle in a black gym bag', () => {
-    expect(between('shop', 'kids-band')).toContain('/photos/gym.webp');
+    expect(between('shop', 'kids-band')).toContain('/photos/ice-pink.webp');
   });
   it('points the opening at the kids range with a card', () => {
     expect(between('hero', 'dive')).toContain('href="/kids"');

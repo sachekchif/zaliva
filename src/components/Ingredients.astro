@@ -1,10 +1,10 @@
 ---
 const inside = [
-  { name: 'Tiger nuts', art: 'tigernut', words: 'The base of the drink: creamy and nutty, though it is a small tuber, not a nut.' },
-  { name: 'Dates', art: 'dates', words: 'They bring the sweetness, deep and a little like caramel.' },
-  { name: 'Coconut', art: 'coconut', words: 'It makes every sip smooth and rounded.' },
-  { name: 'Ginger', art: 'ginger', words: 'A little warmth that arrives at the end.' },
-  { name: 'Cinnamon', art: 'cinnamon', words: 'Soft spice you smell before you taste.' },
+  { name: 'Tiger nuts', art: 'tigernut', words: 'The base of Zaliva. Tiger nuts are small, wrinkled tubers, not nuts, and they have been pressed into drinks across West Africa and Spain for generations. Soaked and blended, they turn creamy, lightly sweet and a little nutty.' },
+  { name: 'Dates', art: 'dates', words: 'Dates sweeten the drink the natural way, so there is no need for refined sugar. They bring a deep, soft, caramel-like richness that rounds off the nutty edge of the tiger nuts.' },
+  { name: 'Coconut', art: 'coconut', words: 'Coconut makes every sip smooth and full. It adds a gentle tropical sweetness and a silky body, which is why the drink feels so creamy even when it is ice cold.' },
+  { name: 'Ginger', art: 'ginger', words: 'A little fresh ginger gives the finish a quiet warmth. You do not taste it at first; it arrives at the end of the sip and makes you want another one.' },
+  { name: 'Cinnamon', art: 'cinnamon', words: 'A touch of cinnamon brings soft, sweet spice. You smell it before you taste it, and it ties the dates, coconut and tiger nut together.' },
 ];
 ---
 <section id="dive" class="inside" data-inside-section>
@@ -17,6 +17,7 @@ const inside = [
   <div class="side">
     <div class="cutout" data-tour>
       <h2>What’s inside</h2>
+      <p class="intro">Zaliva is a creamy, chilled tiger nut drink, sweetened with dates and finished with coconut, ginger and cinnamon. Five real ingredients, blended fresh and served cold. Here is what each one does for the taste.</p>
       <ul>
         {inside.map((item) => (
           <li data-callout>
@@ -48,16 +49,17 @@ const inside = [
 </section>
 
 <style>
-  .inside { position: relative; display: grid; grid-template-columns: .8fr 1.2fr; height: 100svh; min-height: 640px; color: #fff; }
+  .inside { position: relative; display: grid; grid-template-columns: .8fr 1.2fr; min-height: 100svh; color: #fff; }
   .stand { position: relative; }
   .slot { position: absolute; z-index: 3; left: 50%; top: 9%; height: 82%; aspect-ratio: 614 / 1980; translate: -50% 0; touch-action: pan-y; cursor: grab; }
   .still { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 30px 28px rgb(0 15 20 / .5)); }
   :global(.has-3d) .still { visibility: hidden; }
   /* A pool of shadow for it to stand over. */
   .stand::after { content: ''; position: absolute; z-index: 1; left: 14%; right: 14%; bottom: 3%; height: 6%; border-radius: 50%; background: rgb(0 20 10 / .5); filter: blur(22px); }
-  .side { position: relative; z-index: 4; display: grid; align-content: center; padding: 24px var(--edge) 24px 6%; }
-  .cutout { width: min(100%, 680px); }
-  h2 { margin-bottom: 28px; font-size: clamp(3.4rem, 8vw, 7.5rem); }
+  .side { position: relative; z-index: 4; display: grid; align-content: start; padding: 96px var(--edge) 32px 6%; }
+  .cutout { width: min(100%, 760px); }
+  h2 { margin-bottom: 14px; font-size: clamp(4rem, 9.5vw, 9rem); }
+  .intro { margin: 0 0 28px; max-width: 46ch; font: 500 clamp(1.05rem, 1.4vw, 1.3rem)/1.5 var(--font-title); letter-spacing: -.01em; opacity: .9; }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 24px; }
   /* Without 3D the ingredient is shown here, with its own pointer. */
   li { position: relative; height: clamp(340px, 52svh, 500px); }
@@ -65,8 +67,8 @@ const inside = [
   li svg { position: absolute; z-index: 1; left: 18%; top: 0; width: 82%; height: auto; fill: #fff; }
   li path { fill: none; stroke: #fff; stroke-width: 2; stroke-dasharray: 1; }
   .words { position: absolute; z-index: 1; left: 43%; right: 0; top: 9%; }
-  h3 { font-size: clamp(3rem, 6.2vw, 6rem); color: var(--blush); }
-  .words p { margin: 14px 0 0; font: 500 clamp(1.35rem, 2.1vw, 2rem)/1.3 var(--font-title); letter-spacing: -.02em; max-width: 26ch; }
+  h3 { font-size: clamp(4.4rem, 9vw, 9rem); line-height: .9; color: var(--blush); }
+  .words p { margin: 14px 0 0; font: 500 clamp(1.1rem, 1.55vw, 1.5rem)/1.45 var(--font-title); letter-spacing: -.01em; max-width: 44ch; }
   .pointer { display: none; position: absolute; z-index: 5; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: #fff; }
   .pointer path { fill: none; stroke: #fff; stroke-width: 2; stroke-dasharray: 1; }
   :global(.has-3d) .pointer { display: block; }

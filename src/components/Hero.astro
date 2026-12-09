@@ -34,10 +34,9 @@
   .foot { position: absolute; z-index: 4; inset: auto var(--edge) clamp(20px, 5svh, 48px); display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; pointer-events: none; }
   .foot > * { pointer-events: auto; }
   /* A soft pool of the deep green behind the words, so they read over the milk. */
-  .intro { position: relative; max-width: 34ch; }
-  .intro::before { content: ''; position: absolute; z-index: -1; inset: -60px -90px -40px -80px; background: radial-gradient(closest-side, rgb(8 52 30 / .88), rgb(8 52 30 / .6) 60%, transparent); }
-  .tag { margin: 0 0 10px; font: 600 clamp(1.7rem, 2.6vw, 2.5rem)/1.08 var(--font-title); letter-spacing: -.03em; }
-  .what { margin: 0 0 18px; font-size: 1rem; line-height: 1.5; opacity: .9; }
+  .intro { position: relative; max-width: 30ch; }
+    .tag { margin: 0 0 10px; font: 600 clamp(1.25rem, 1.8vw, 1.7rem)/1.1 var(--font-title); letter-spacing: -.03em; }
+  .what { margin: 0 0 16px; font-size: .9rem; line-height: 1.5; opacity: .9; }
   .order { display: inline-flex; align-items: center; min-height: 52px; padding: 0 30px; border-radius: 999px; background: var(--cream); color: var(--leaf-deep); text-decoration: none; font: 600 1rem var(--font-body); box-shadow: 0 10px 30px rgb(0 20 10 / .25); transition: transform .2s; }
   .order:hover { transform: translateY(-2px); }
   /* A bright sticker of its own: white card, yellow-and-pink faces, a round arrow that pops on hover. */
@@ -56,7 +55,7 @@
     .splash { width: 230%; bottom: 6%; }
     .foot { inset-inline: 20px; }
     .kids-card { display: none; }
-    .tag { font-size: 1.7rem; }
+    .tag { font-size: 1.3rem; }
     .what { display: none; }
   }
   @media (max-height: 640px) {
