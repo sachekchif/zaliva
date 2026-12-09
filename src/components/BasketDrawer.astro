@@ -31,7 +31,7 @@
     <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
     <p class="err" data-err role="alert"></p>
     <button type="submit" class="btn" data-order disabled>Place my order</button>
-    <p class="note">We message you on WhatsApp to confirm payment and delivery. Delivery is charged separately.</p>
+    <p class="note"><span data-sunday-note>Delivered on Sunday.</span> We message you on WhatsApp to confirm payment. Delivery is charged separately.</p>
   </form>
 </dialog>
 
@@ -100,12 +100,15 @@
   import { closeDialog, isOutside, openDialog } from '../lib/dialog';
   import { buildOrderMessage, whatsappUrl } from '../lib/order';
   import { saveRequest, showFailure } from '../lib/send';
+  import { sundayLabel } from '../lib/sunday';
   import { rowToFocus } from '../lib/ui';
 
   const drawer = document.querySelector<HTMLDialogElement>('[data-drawer]')!;
   const list = drawer.querySelector<HTMLElement>('[data-lines]')!;
   const form = drawer.querySelector<HTMLFormElement>('[data-order-form]')!;
 
+  const delivery = sundayLabel(new Date());
+  drawer.querySelector('[data-sunday-note]')!.textContent = `Delivered on ${delivery}.`;
   const thanks = drawer.querySelector<HTMLElement>('[data-thanks]')!;
   const err = drawer.querySelector<HTMLElement>('[data-err]')!;
   const body = drawer.querySelector<HTMLElement>('.drawer-body')!;
@@ -182,11 +185,11 @@
     button.disabled = true;
     err.textContent = '';
     const saved = await saveRequest({
-      kind: 'order', name: data.get('name'), phone: data.get('phone'), area: data.get('area'), website: data.get('website'),
+      kind: 'order', name: data.get('name'), phone: data.get('phone'), area: data.get('area'), website: data.get('website'), delivery,
       items: priced.items.map((i) => ({ name: i.name, sizeLabel: i.sizeLabel, qty: i.qty, subtotal: i.subtotal })), total: priced.total,
     });
     if (!saved) { showFailure(err, whatsappUrl(site.whatsapp, text)); button.disabled = false; return; }
-    thanks.querySelector('[data-thanks-text]')!.textContent = `Thank you, ${String(data.get('name')).trim()}. We will message you on ${String(data.get('phone')).trim()} on WhatsApp to confirm payment and delivery.`;
+    thanks.querySelector('[data-thanks-text]')!.textContent = `Thank you, ${String(data.get('name')).trim()}. We will message you on ${String(data.get('phone')).trim()} on WhatsApp to confirm payment. Delivery is ${delivery}.`;
     basketStore.set([]);
     form.reset();
     body.hidden = true; form.hidden = true; thanks.hidden = false;

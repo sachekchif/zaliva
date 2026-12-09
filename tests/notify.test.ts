@@ -21,3 +21,24 @@ describe('owner notifier', () => {
     await expect(notify!('x')).rejects.toThrow();
   });
 });
+
+describe('telegram notifier', () => {
+  it('posts the text to the bot chat', async () => {
+    const calls: { url: string; body: string }[] = [];
+    const notify = makeNotifier({ TELEGRAM_TOKEN: '1:abc', TELEGRAM_CHAT_ID: '555' }, async (url, init) => { calls.push({ url: String(url), body: String(init?.body) }); return new Response('{"ok":true}'); });
+    await notify!('New order');
+    expect(calls[0].url).toBe('https://api.telegram.org/bot1:abc/sendMessage');
+    expect(JSON.parse(calls[0].body)).toEqual({ chat_id: '555', text: 'New order' });
+  });
+  it('prefers telegram when both are set up', async () => {
+    const urls: string[] = [];
+    const notify = makeNotifier({ TELEGRAM_TOKEN: '1:abc', TELEGRAM_CHAT_ID: '5', NOTIFY_PHONE: '08136824203', CALLMEBOT_KEY: 'k' }, async (url) => { urls.push(String(url)); return new Response('ok'); });
+    await notify!('x');
+    expect(urls).toHaveLength(1);
+    expect(urls[0]).toContain('telegram');
+  });
+  it('reports a refused telegram send', async () => {
+    const notify = makeNotifier({ TELEGRAM_TOKEN: '1:abc', TELEGRAM_CHAT_ID: '5' }, async () => new Response('no', { status: 401 }));
+    await expect(notify!('x')).rejects.toThrow();
+  });
+});
