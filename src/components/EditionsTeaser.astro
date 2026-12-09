@@ -1,15 +1,10 @@
 ---
 // Three event pictures stand side by side as the backdrop; the offer sits in the middle.
-// Ingredient doodles drift and sway over the top.
 const shots = ['/photos/venue-wedding.webp', '/photos/event-run.webp', '/photos/venue-centre.webp'];
-const drifters = [6, 7, 8, 9, 12, 14, 3, 13];
 ---
 <section id="editions-teaser" class="editions">
   <div class="bg" aria-hidden="true">
     {shots.map((src) => <img src={src} alt="" width="1400" height="788" loading="lazy" />)}
-  </div>
-  <div class="drift" aria-hidden="true">
-    {drifters.map((n, i) => <img class={`d d${i}`} src={`/art/doodle-${n}.webp`} alt="" width="140" height="140" loading="lazy" />)}
   </div>
   <div class="say">
     <h2>Your event on the label</h2>
@@ -28,12 +23,5 @@ const drifters = [6, 7, 8, 9, 12, 14, 3, 13];
   p { margin: 0 auto 30px; max-width: 42ch; font-size: clamp(1.05rem, 1.5vw, 1.3rem); }
   .btn { min-height: 54px; padding-inline: 34px; background: var(--blush); border-color: var(--blush); color: var(--leaf-deep); font-weight: 600; }
   .btn:hover { background: #fff; border-color: #fff; }
-  .drift { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
-  .d { position: absolute; width: clamp(54px, 7vw, 110px); height: auto; opacity: .95; animation: sway 7s ease-in-out infinite; }
-  .d0 { left: 6%; top: 12%; } .d1 { left: 20%; top: 70%; animation-delay: -2s; } .d2 { left: 33%; top: 8%; animation-delay: -4s; }
-  .d3 { right: 30%; top: 74%; animation-delay: -1s; } .d4 { right: 12%; top: 14%; animation-delay: -3s; } .d5 { right: 5%; top: 62%; animation-delay: -5s; }
-  .d6 { left: 3%; top: 52%; animation-delay: -6s; width: clamp(36px, 4vw, 64px); } .d7 { right: 22%; top: 42%; animation-delay: -2.5s; width: clamp(36px, 4vw, 64px); }
-  @keyframes sway { 0%, 100% { transform: translate(0, 0) rotate(-8deg); } 50% { transform: translate(14px, -26px) rotate(10deg); } }
-  @media (prefers-reduced-motion: reduce) { .d { animation: none; } }
   @media (max-width: 700px) { .bg { grid-template-columns: 1fr; grid-auto-rows: 1fr; } }
 </style>

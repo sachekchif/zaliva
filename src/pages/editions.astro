@@ -1,38 +1,43 @@
 ---
 import Base from '../layouts/Base.astro';
 
-const tables = [
-  { src: '/photos/event-wedding.webp', who: 'Wedding reception', size: 'wide' },
-  { src: '/photos/event-run.webp', who: 'Run club finish line', size: 'tall' },
-  { src: '/photos/event-party.webp', who: 'Birthday table', size: 'tall' },
+const kinds = [
+  { src: '/photos/venue-wedding.webp', title: 'Weddings', words: 'A bottle at every seat, with the couple\'s names on the label.' },
+  { src: '/photos/event-run.webp', title: 'Run clubs and tournaments', words: 'Cold bottles at the finish line, in your club colours.' },
+  { src: '/photos/venue-centre.webp', title: 'Conferences and awards', words: 'Your company name on every bottle on the refreshment table.' },
+  { src: '/photos/event-party.webp', title: 'Birthdays and school days', words: 'A label made for the celebrant, or for the whole class.' },
 ];
 const steps = [
   ['Tell us about it', 'Your name, the event, the date and how many bottles.'],
   ['We make the label', 'Send your logo in the chat and we set it on the bottle.'],
   ['We bring the table', 'Cold bottles, with your name on every one.'],
 ];
-const kinds = ['Weddings', 'Run clubs', 'School days', 'Birthdays', 'Tournaments', 'Shops and cafes', 'Church and community', 'Offices'];
+const also = ['Shops and cafes', 'Church and community', 'Offices', 'Naming days', 'Reunions', 'Team gifts'];
 ---
-<Base title="Zaliva editions and bulk orders">
+<Base title="Zaliva editions and bulk orders" overPicture>
   <section class="hero">
+    <img class="bg" src="/photos/venue-wedding.webp" alt="" width="1400" height="788" />
     <div class="say">
-      <h1>Your event on the label</h1>
-      <p>The same cold tiger nut drink, with a label made for your day. Order in bulk for weddings, run clubs, school days and shops.</p>
+      <h1><span class="w"><i>Your event</i></span><span class="w"><i>on the label</i></span></h1>
+      <p>The same cold tiger nut drink, with a bottle label made for your day.</p>
       <a class="btn" href="#request">Ask for your edition</a>
     </div>
-    <div class="tables">
-      {tables.map((t) => (
-        <figure class={t.size}>
-          <img src={t.src} alt={t.who} width="1600" height="900" loading={t.size === 'wide' ? 'eager' : 'lazy'} />
-          <figcaption>{t.who}</figcaption>
-        </figure>
-      ))}
-    </div>
+    <ul class="chips" aria-label="Edition basics"><li>Your name on every bottle</li><li>Any number of bottles</li><li>Cold and delivered to the table</li></ul>
   </section>
 
-  <div class="kinds" aria-label="Events we make editions for">
-    <ul>{kinds.map((k) => <li>{k}</li>)}</ul>
-  </div>
+  <div class="strip" aria-hidden="true"><div>{[...also, ...also, ...also].map((k) => <span>{k}</span>)}</div></div>
+
+  <section class="kinds">
+    <h2>Made for the moments that matter</h2>
+    <ul>
+      {kinds.map((k) => (
+        <li>
+          <img src={k.src} alt="" width="1400" height="788" loading="lazy" />
+          <div><h3>{k.title}</h3><p>{k.words}</p></div>
+        </li>
+      ))}
+    </ul>
+  </section>
 
   <section class="how">
     <h2>Three steps</h2>
@@ -45,9 +50,9 @@ const kinds = ['Weddings', 'Run clubs', 'School days', 'Birthdays', 'Tournaments
 
   <section id="request" class="request">
     <div class="preview" aria-hidden="true">
-      <div class="bottle">
-        <div class="cap"></div>
-        <div class="body"><div class="label"><img src="/art/logo.png" alt="" width="630" height="246" /><strong data-preview>Your event</strong></div></div>
+      <div class="stage">
+        <img src="/art/bottle-front.webp" alt="" width="484" height="1560" />
+        <strong class="tag" data-preview>Your event</strong>
       </div>
     </div>
     <div class="formwrap">
@@ -66,41 +71,57 @@ const kinds = ['Weddings', 'Run clubs', 'School days', 'Birthdays', 'Tournaments
 </Base>
 
 <style is:global>
-  main.clear:has(.hero) { padding-top: 0; }
+  main:has(.hero) { padding-top: 0; }
 </style>
 
 <style>
-  .hero { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: clamp(24px, 5vw, 72px); min-height: 100svh; padding: 150px var(--edge) 72px; background: #fff; }
-  h1 { font-size: clamp(3.6rem, 9vw, 8.4rem); color: var(--leaf-deep); margin-bottom: 24px; }
-  .say p { margin: 0 0 28px; max-width: 34ch; font: 500 clamp(1.15rem, 1.8vw, 1.5rem)/1.4 var(--font-title); letter-spacing: -.01em; }
-  .say .btn { min-height: 56px; padding-inline: 34px; font-weight: 600; }
-  .tables { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .tables figure { position: relative; margin: 0; overflow: hidden; border-radius: 28px; }
-  .tables .wide { grid-column: 1 / -1; }
-  .tables img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 16 / 9; transition: scale .6s; }
-  .tables .tall img { aspect-ratio: 1; }
-  .tables figure:hover img { scale: 1.04; }
-  figcaption { position: absolute; left: 14px; bottom: 14px; padding: 6px 14px; border-radius: 999px; background: #fff; color: var(--leaf-deep); font: 600 .85rem var(--font-body); }
+  .hero { position: relative; display: grid; align-content: center; gap: 36px; min-height: 100svh; padding: 140px var(--edge) 56px; overflow: hidden; background: var(--leaf-deep); color: #fff; }
+  .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; scale: 1.08; animation: settle 2.4s cubic-bezier(.2,.8,.2,1) both; }
+  .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(6 28 18 / .86), rgb(6 28 18 / .35)); }
+  .say, .chips { position: relative; z-index: 2; }
+  h1 { display: grid; font-size: clamp(3.6rem, 10vw, 9.6rem); line-height: .9; margin-bottom: 22px; }
+  .w { display: block; overflow: hidden; }
+  .w i { display: block; font-style: normal; animation: up 1s cubic-bezier(.2,.9,.3,1) both; }
+  .w:nth-child(2) i { animation-delay: .15s; color: var(--blush); }
+  .say p { margin: 0 0 28px; max-width: 30ch; font: 500 clamp(1.2rem, 2vw, 1.7rem)/1.35 var(--font-title); animation: fade 1s .5s both; }
+  .say .btn { min-height: 56px; padding-inline: 34px; background: var(--blush); border-color: var(--blush); color: var(--leaf-deep); font-weight: 600; animation: fade 1s .7s both; }
+  .say .btn:hover { background: #fff; border-color: #fff; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; animation: fade 1s .9s both; }
+  .chips li { padding: 10px 18px; border-radius: 999px; background: rgb(255 255 255 / .14); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font: 600 .95rem var(--font-title); }
+  @keyframes up { from { translate: 0 105%; } }
+  @keyframes fade { from { opacity: 0; translate: 0 16px; } }
+  @keyframes settle { from { scale: 1.2; } }
 
-  .kinds { overflow: hidden; background: var(--blush); color: var(--leaf-deep); }
-  .kinds ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 14px; margin: 0; padding: 22px var(--edge); list-style: none; }
-  .kinds li { padding: 8px 20px; border-radius: 999px; background: #fff; font: 600 1rem var(--font-title); }
+  .strip { overflow: hidden; background: var(--blush); color: var(--leaf-deep); padding-block: 16px; }
+  .strip div { display: flex; gap: 48px; width: max-content; animation: slide 36s linear infinite; font: 400 clamp(1.4rem, 2.6vw, 2.2rem) var(--font-display); text-transform: uppercase; }
+  .strip span::after { content: '•'; margin-left: 48px; }
+  @keyframes slide { to { translate: -33.333% 0; } }
 
-  .how { padding: clamp(72px, 10vw, 140px) var(--edge); background: #fff; text-align: center; }
-  .how ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; max-width: 1100px; margin: clamp(28px, 4vw, 48px) auto 0; padding: 0; list-style: none; text-align: left; }
-  .how li { padding: 28px; border-radius: 32px; background: #f4f6f4; }
-  .how li span { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 18px; border-radius: 50%; background: var(--leaf-deep); color: #fff; font: 400 1.5rem var(--font-display); }
-  .how h3 { margin-bottom: 6px; font-size: 1.35rem; }
-  .how li p { margin: 0; }
+  .kinds { padding: clamp(64px, 9vw, 120px) var(--edge); background: #fff; }
+  .kinds h2 { max-width: 14ch; margin-bottom: clamp(28px, 4vw, 52px); color: var(--leaf-deep); }
+  .kinds ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+  .kinds li { position: relative; display: grid; align-items: end; min-height: clamp(300px, 34vw, 460px); overflow: hidden; border-radius: 32px; color: #fff; }
+  .kinds li:nth-child(1), .kinds li:nth-child(4) { grid-column: span 1; }
+  .kinds img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale .7s; }
+  .kinds li:hover img { scale: 1.05; }
+  .kinds li::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 40%, rgb(6 28 18 / .85)); }
+  .kinds li div { position: relative; z-index: 1; padding: 26px; }
+  .kinds h3 { margin: 0 0 6px; font-size: clamp(1.4rem, 2.2vw, 2rem); }
+  .kinds p { margin: 0; max-width: 34ch; }
 
-  .request { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: center; gap: clamp(24px, 5vw, 80px); padding: clamp(72px, 10vw, 140px) var(--edge); background: var(--leaf-deep); color: #fff; }
+  .how { padding: clamp(72px, 10vw, 140px) var(--edge); background: var(--cream); color: var(--leaf-deep); }
+  .how ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0; max-width: 1180px; margin: clamp(28px, 4vw, 52px) auto 0; padding: 0; list-style: none; counter-reset: s; }
+  .how li { position: relative; padding: 28px 28px 28px 0; border-top: 3px solid var(--leaf-deep); }
+  .how li span { display: block; margin-bottom: 12px; font: 400 clamp(4rem, 8vw, 7rem)/.9 var(--font-display); color: var(--pink); }
+  .how h3 { margin-bottom: 6px; font-size: 1.5rem; }
+  .how li p { margin: 0; max-width: 28ch; }
+
+  .request { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); align-items: center; gap: clamp(24px, 5vw, 80px); padding: clamp(72px, 10vw, 140px) var(--edge); background: var(--leaf-deep); color: #fff; }
   .preview { display: grid; place-items: center; }
-  .bottle { display: grid; justify-items: center; width: min(240px, 60%); filter: drop-shadow(0 30px 24px rgb(0 0 0 / .35)); }
-  .cap { width: 52%; height: 38px; border-radius: 10px 10px 4px 4px; background: #fff; }
-  .body { display: grid; align-items: center; width: 100%; aspect-ratio: 1 / 1.7; margin-top: -2px; border-radius: 22% 22% 16% 16% / 12% 12% 8% 8%; background: linear-gradient(90deg, #d9cfb6, #efe6cf 30%, #efe6cf 70%, #d3c8ac); }
-  .label { display: grid; justify-items: center; gap: 8px; padding: 18px 8px; background: #fffaf0; color: var(--leaf-deep); text-align: center; }
-  .label img { width: 80%; height: auto; }
-  .label strong { max-width: 11ch; font: 400 1.6rem/1 var(--font-display); text-transform: uppercase; letter-spacing: .02em; color: var(--leaf); overflow-wrap: anywhere; }
+  .stage { position: relative; width: min(260px, 70%); filter: drop-shadow(0 30px 30px rgb(0 0 0 / .4)); }
+  .stage img { display: block; width: 100%; height: auto; }
+  .tag { position: absolute; left: 50%; top: 70%; translate: -50% 0; width: max-content; max-width: 130%; padding: 8px 16px; border-radius: 999px; background: var(--blush); color: var(--leaf-deep); font: 400 1.2rem/1 var(--font-display); text-transform: uppercase; letter-spacing: .03em; text-align: center; overflow-wrap: anywhere; box-shadow: 0 8px 18px rgb(0 0 0 / .3); rotate: -4deg; }
+  .formwrap { padding: clamp(24px, 3vw, 40px); border-radius: 32px; background: rgb(255 255 255 / .06); }
   .formwrap h2 { margin-bottom: 12px; color: var(--blush); }
   .formwrap > p { margin-bottom: 24px; }
   form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -110,14 +131,15 @@ const kinds = ['Weddings', 'Run clubs', 'School days', 'Birthdays', 'Tournaments
   input:focus-visible, textarea:focus-visible { outline: 3px solid var(--blush); outline-offset: 2px; }
   form .btn { min-height: 56px; border: 0; background: var(--blush); color: var(--leaf-deep); font-weight: 600; }
   form .btn:hover { background: #fff; }
-  @media (max-width: 860px) { .hero, .request { grid-template-columns: 1fr; } .hero { padding-top: 130px; } form { grid-template-columns: 1fr; } .preview { order: 2; } }
+  @media (prefers-reduced-motion: reduce) { .bg, .w i, .say p, .say .btn, .chips, .strip div { animation: none; } }
+  @media (max-width: 860px) { .request, .kinds ul { grid-template-columns: 1fr; } form { grid-template-columns: 1fr; } .preview { order: 2; } }
 </style>
 
 <script>
   import { site } from '../data/catalog';
   import { buildEditionMessage, whatsappUrl } from '../lib/order';
 
-    const eventInput = document.querySelector<HTMLInputElement>('[data-event]')!;
+  const eventInput = document.querySelector<HTMLInputElement>('[data-event]')!;
   const preview = document.querySelector<HTMLElement>('[data-preview]')!;
   eventInput.addEventListener('input', () => (preview.textContent = eventInput.value.trim() || 'Your event'));
   const form = document.querySelector<HTMLFormElement>('[data-edition]')!;
