@@ -7,8 +7,8 @@ import { drinkName } from '../lib/ui';
 const look = {
   'tiger-nut-big': { tint: '#f7b6bf', ink: '#0a3a22', line: 'The one for the table and the fridge.', image: '/art/bottle-front.webp', kind: 'bottle' },
   'tiger-nut-small': { tint: '#b8e6c8', ink: '#0a3a22', line: 'Small enough for your bag.', image: '/art/bottle-front.webp', kind: 'bottle' },
-  'kids-girl-small': { tint: '#ffe08a', ink: '#5a3a00', line: 'A kind word on every label.', image: '/photos/kids-bottles.webp', kind: 'kids-left' },
-  'kids-boy-small': { tint: '#b9d8ff', ink: '#0d2f5c', line: 'A kind word on every label.', image: '/photos/kids-bottles.webp', kind: 'kids-right' },
+  'kids-girl-small': { tint: '#ffe08a', ink: '#5a3a00', line: 'A kind word on every label.', image: '/art/kid-girl.webp', kind: 'bottle' },
+  'kids-boy-small': { tint: '#b9d8ff', ink: '#0d2f5c', line: 'A kind word on every label.', image: '/art/kid-boy.webp', kind: 'bottle' },
 } as const;
 
 const rows = products.filter((p) => p.range !== 'zobo').flatMap((product) => product.sizes.map((size) => {
@@ -27,6 +27,7 @@ const rows = products.filter((p) => p.range !== 'zobo').flatMap((product) => pro
 
   <div class="inner">
     <h2>Pull up a bottle.</h2>
+    <p class="lead">Tap a bottle to see it up close, then add it to your basket.</p>
     <div class="board">
       <div class="stage" data-stage style={`--tint: ${rows[0].tint}; --ink: ${rows[0].ink}`}>
         <p class="giant" data-giant aria-hidden="true">{rows[0].volume || 'Kids'}</p>
@@ -38,6 +39,7 @@ const rows = products.filter((p) => p.range !== 'zobo').flatMap((product) => pro
         {rows.map((row, i) => (
           <li class:list={{ on: i === 0 }} data-row={i} data-tint={row.tint} data-ink={row.ink} data-giant-text={row.volume || 'Kids'}>
             <button type="button" class="pick" aria-pressed={i === 0 ? 'true' : 'false'}>
+              <img class="thumb" src={row.image} alt="" width="56" height="90" loading="lazy" />
               <span class="n">{String(i + 1).padStart(2, '0')}</span>
               <span class="what"><strong>{row.name}</strong><span>{row.volume ? `${row.volume}. ` : ''}{row.line}</span></span>
               <span class="cost">{formatNaira(row.size.price)}</span>
@@ -67,6 +69,7 @@ const rows = products.filter((p) => p.range !== 'zobo').flatMap((product) => pro
   .pin::after { content: ''; position: absolute; inset: 8px; border-radius: 50%; background: #fff; }
   .inner { position: relative; z-index: 2; max-width: 1240px; margin: 0 auto; }
   h2 { margin-bottom: clamp(16px, 2.4vw, 28px); color: #111; font-size: clamp(3.4rem, 8vw, 7rem); }
+  .lead { margin: -8px 0 clamp(16px, 2.4vw, 28px); font: 500 clamp(1.05rem, 1.5vw, 1.3rem) var(--font-title); color: #444; }
   .board { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(16px, 3vw, 40px); align-items: stretch; }
   .stage { position: relative; display: grid; place-items: center; min-height: clamp(380px, 56svh, 560px); overflow: hidden; border-radius: 36px; background: var(--tint); color: var(--ink); transition: background-color .5s; }
   .giant { position: absolute; inset: auto 0 6% 0; margin: 0; max-width: none; text-align: center; font: 400 clamp(7rem, 17vw, 16rem)/.8 var(--font-display); text-transform: uppercase; opacity: .22; pointer-events: none; transition: opacity .3s; }
@@ -82,7 +85,8 @@ const rows = products.filter((p) => p.range !== 'zobo').flatMap((product) => pro
   .list { display: grid; align-content: center; gap: 10px; list-style: none; margin: 0; padding: 0; }
   .list li { border-radius: 28px; background: #f4f6f4; transition: background-color .3s, color .3s; }
   .list li.on { background: var(--leaf-deep); color: #fff; }
-  .pick { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 14px; width: 100%; padding: 16px 22px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .pick { position: relative; display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: 14px; width: 100%; padding: 16px 22px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .thumb { width: 56px; height: 72px; object-fit: contain; filter: drop-shadow(0 6px 6px rgb(0 20 10 / .25)); }
   .n { position: absolute; right: 16px; bottom: 8px; font: 400 .75rem var(--font-display); opacity: .45; }
   .what { display: grid; gap: 2px; }
   .what strong { font: 400 clamp(1.5rem, 2.6vw, 2.2rem)/1 var(--font-display); text-transform: uppercase; letter-spacing: .01em; }

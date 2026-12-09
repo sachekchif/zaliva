@@ -47,12 +47,12 @@ export const products: Product[] = [
   {
     id: 'zobo',
     name: 'Zobo',
-    blurb: 'Deep red, chilled hibiscus Zobo, made fresh.',
+    blurb: 'Deep red hibiscus Zobo, sealed in a pouch and served ice cold.',
     range: 'zobo',
     ingredients: [],
     sizes: [
-      { id: 'big', label: '600ml', volume: '600ml', price: 2000, image: '/art/zobo-front.webp' },
-      { id: 'small', label: '500ml', volume: '500ml', price: 1500, image: '/art/zobo-front.webp' },
+      { id: 'big', label: '600ml', volume: '600ml', price: 2000, image: '/art/zobo-pouch.webp' },
+      { id: 'small', label: '500ml', volume: '500ml', price: 1500, image: '/art/zobo-pouch.webp' },
     ],
   },
   {
@@ -61,7 +61,7 @@ export const products: Product[] = [
     blurb: 'Tiger nut drink with an affirmation on every bottle.',
     range: 'kids',
     ingredients,
-    sizes: [{ id: 'small', label: 'One size', price: 1200, image: '/photos/kids-bottles.webp' }],
+    sizes: [{ id: 'small', label: 'One size', price: 1200, image: '/art/kid-girl.webp' }],
   },
   {
     id: 'kids-boy',
@@ -69,6 +69,6 @@ export const products: Product[] = [
     blurb: 'Tiger nut drink with an affirmation on every bottle.',
     range: 'kids',
     ingredients,
-    sizes: [{ id: 'small', label: 'One size', price: 1200, image: '/photos/kids-bottles.webp' }],
+    sizes: [{ id: 'small', label: 'One size', price: 1200, image: '/art/kid-boy.webp' }],
   },
 ];
