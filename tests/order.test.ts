@@ -32,7 +32,7 @@ describe('whatsapp messages', () => {
 
 describe('crew request', () => {
   it('writes the request with name, email and area, trimmed', () => {
-    const text = buildCrewMessage({ name: ' Ada ', email: ' ada@example.com ', area: 'Ikeja' });
-    for (const part of ['join the crew', 'Area: Ikeja', 'Name: Ada\n', 'Email: ada@example.com']) expect(text).toContain(part);
+    const text = buildCrewMessage({ name: ' Ada ', email: ' ada@example.com ', area: 'Ikeja', address: ' 12 Allen Avenue ' });
+    for (const part of ['join the crew', 'Area: Ikeja', 'Address: 12 Allen Avenue', 'Name: Ada\n', 'Email: ada@example.com']) expect(text).toContain(part);
   });
 });

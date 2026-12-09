@@ -28,14 +28,15 @@ export const site: {
 // The crew: where we are, how many places and bottles are left, and where we go next.
 // The numbers are placeholders; change them as the crew fills up.
 export type AreaStatus = 'live' | 'next' | 'soon';
-export const areas: { name: string; status: AreaStatus; places?: { taken: number; total: number }; bottles?: { left: number; total: number } }[] = [
-  { name: 'Ikeja', status: 'live', places: { taken: 62, total: 100 }, bottles: { left: 138, total: 300 } },
-  { name: 'Lekki', status: 'next', places: { taken: 14, total: 100 } },
-  { name: 'Victoria Island', status: 'soon' },
-  { name: 'Ikoyi', status: 'soon' },
-  { name: 'Yaba', status: 'soon' },
-  { name: 'Surulere', status: 'soon' },
-  { name: 'Maryland', status: 'soon' },
+// center and radiusKm decide whether an address counts as being in the area.
+export const areas: { name: string; status: AreaStatus; center: [number, number]; radiusKm: number; places?: { taken: number; total: number }; bottles?: { left: number; total: number } }[] = [
+  { name: 'Ikeja', center: [6.6018, 3.3515], radiusKm: 7, status: 'live', places: { taken: 62, total: 100 }, bottles: { left: 138, total: 300 } },
+  { name: 'Lekki', center: [6.4698, 3.5852], radiusKm: 12, status: 'next', places: { taken: 14, total: 100 } },
+  { name: 'Victoria Island', center: [6.4281, 3.4219], radiusKm: 5, status: 'soon' },
+  { name: 'Ikoyi', center: [6.4549, 3.4246], radiusKm: 5, status: 'soon' },
+  { name: 'Yaba', center: [6.5095, 3.3711], radiusKm: 5, status: 'soon' },
+  { name: 'Surulere', center: [6.5010, 3.3568], radiusKm: 5, status: 'soon' },
+  { name: 'Maryland', center: [6.5667, 3.3667], radiusKm: 5, status: 'soon' },
 ];
 
 // Words about what the ingredients do for a child. Leave empty until each line has been checked with NAFDAC.
