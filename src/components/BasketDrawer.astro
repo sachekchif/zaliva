@@ -3,14 +3,24 @@
 <dialog class="drawer" data-drawer aria-labelledby="basket-title">
   <div class="drawer-head">
     <h2 id="basket-title">Your basket</h2>
-    <button type="button" class="drawer-close" data-basket-close>Close</button>
+    <button type="button" class="drawer-close" data-basket-close aria-label="Close basket">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+    </button>
   </div>
-  <p data-empty>Your basket is empty. <a href="/#shop" data-basket-close>Choose a drink</a>.</p>
-  <ul class="lines" data-lines></ul>
-  <p class="total">Total <strong data-total>₦0</strong></p>
-  <form data-order-form>
-    <label>Your name<input name="name" autocomplete="name" required maxlength="80" pattern=".*\S.*" title="Type your name" /></label>
-    <label>Delivery area<input name="area" autocomplete="address-level2" required maxlength="80" pattern=".*\S.*" title="Type your delivery area" /></label>
+  <div class="drawer-body">
+    <div class="empty" data-empty>
+      <img src="/art/doodle-10.webp" alt="" width="120" height="120" loading="lazy" />
+      <p>Nothing here yet.</p>
+      <a class="btn" href="/#menu" data-basket-close>Choose a drink</a>
+    </div>
+    <ul class="lines" data-lines></ul>
+  </div>
+  <form class="drawer-foot" data-order-form>
+    <p class="total">Total <strong data-total>₦0</strong></p>
+    <div class="fields">
+      <label>Your name<input name="name" autocomplete="name" required maxlength="80" pattern=".*\S.*" title="Type your name" /></label>
+      <label>Delivery area<input name="area" autocomplete="address-level2" required maxlength="80" pattern=".*\S.*" title="Type your delivery area" /></label>
+    </div>
     <button type="submit" class="btn" data-order disabled>Order on WhatsApp</button>
     <p class="note">We confirm your order and payment in the chat. Delivery is charged separately.</p>
   </form>
@@ -18,22 +28,49 @@
 
 <style is:global>
   .drawer:not([open]) { display: none; }
-  .drawer { display: block; position: fixed; top: 0; right: 0; bottom: 0; left: auto; z-index: 50; margin: 0 0 0 auto; width: min(100%, 440px); height: 100dvh; max-height: 100dvh; padding: 24px; border: 0; background: var(--milk); color: var(--green-deep); overflow-y: auto; }
-  .drawer::backdrop { background: rgb(11 51 32 / .55); }
-  .drawer h2 { font-size: 2.4rem; }
-  .drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-  .drawer-close { min-height: 44px; border: 0; background: none; font: inherit; text-decoration: underline; cursor: pointer; color: inherit; }
-  .lines { list-style: none; margin: 0; padding: 0; }
-  .lines li { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; padding: 16px 0; border-bottom: 1px solid rgb(20 79 49 / .18); }
-  .qty { display: flex; align-items: center; gap: 8px; }
-  .qty button { min-width: 44px; height: 44px; border: 1px solid var(--green); border-radius: 999px; background: none; color: var(--green); font: 500 1.2rem var(--font-body); cursor: pointer; }
-  .qty .remove { border: 0; padding: 0 8px; font-size: .95rem; text-decoration: underline; margin-left: 8px; }
-  .total { display: flex; justify-content: space-between; margin: 20px 0; font-size: 1.15rem; }
-  .total strong { font: 600 1.8rem var(--font-title); font-variant-numeric: lining-nums; }
-  .drawer form { display: grid; gap: 14px; }
-  .drawer label { display: grid; gap: 4px; }
-  .drawer input { min-height: 48px; padding: 0 14px; border: 1px solid var(--green); border-radius: 10px; background: #fff; font: inherit; color: inherit; }
-  .drawer .note { font-size: .9rem; margin: 0; }
+  .drawer { display: flex; flex-direction: column; position: fixed; top: 0; right: 0; bottom: 0; left: auto; z-index: 50; margin: 0 0 0 auto; width: min(100%, 460px); height: 100dvh; max-height: 100dvh; padding: 0; border: 0; border-radius: 32px 0 0 32px; background: #fff; color: var(--green-deep); overflow: hidden; box-shadow: -20px 0 60px rgb(0 20 10 / .25); }
+  .drawer[open] { animation: drawer-in .35s cubic-bezier(.2,.9,.3,1); }
+  .drawer[open]::backdrop { animation: veil .3s; }
+  @keyframes drawer-in { from { translate: 100% 0; } }
+  @keyframes veil { from { opacity: 0; } }
+  .drawer::backdrop { background: rgb(11 51 32 / .5); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+  .drawer-head { display: flex; justify-content: space-between; align-items: center; padding: 24px 24px 16px 28px; }
+  .drawer h2 { font-size: 2.6rem; color: var(--pink); }
+  .drawer-close { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: #f4f6f4; color: inherit; cursor: pointer; transition: background-color .2s, rotate .25s; }
+  .drawer-close:hover { background: var(--blush); rotate: 90deg; }
+  .drawer-close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+  .drawer-body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 20px; }
+  .empty { display: grid; justify-items: center; gap: 4px; padding: 40px 0; text-align: center; }
+  .empty[hidden] { display: none; }
+  .empty img { width: 110px; height: auto; }
+  .empty p { margin: 8px 0 12px; font: 500 1.2rem var(--font-title); }
+  .lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; padding-bottom: 12px; }
+  .lines li { display: grid; grid-template-columns: 76px 1fr auto; grid-template-areas: 'pic info cost' 'pic qty qty'; align-items: center; gap: 4px 14px; padding: 12px; border-radius: 24px; background: #f4f6f4; }
+  .lines .pic { grid-area: pic; width: 76px; height: 96px; border-radius: 18px; background: var(--blush); overflow: hidden; }
+  .lines .pic img { width: 100%; height: 100%; object-fit: contain; }
+  .lines .pic.kids img { object-fit: cover; mix-blend-mode: multiply; }
+  .lines .info { grid-area: info; display: grid; gap: 2px; }
+  .lines .info strong { font: 600 1rem/1.25 var(--font-title); letter-spacing: -.01em; }
+  .lines .info span { font-size: .85rem; opacity: .65; }
+  .lines .cost { grid-area: cost; font: 600 1.1rem var(--font-title); font-variant-numeric: lining-nums; }
+  .qty { grid-area: qty; display: flex; align-items: center; gap: 6px; }
+  .qty span { min-width: 28px; text-align: center; font-weight: 600; }
+  .qty button { display: grid; place-items: center; min-width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: #fff; color: var(--green-deep); font: 500 1.3rem/1 var(--font-body); cursor: pointer; transition: background-color .15s, transform .15s; }
+  .qty button:hover { background: var(--blush); }
+  .qty button:active { transform: scale(.92); }
+  .qty .remove { width: auto; margin-left: auto; padding: 0 12px; border-radius: 999px; background: none; font-size: .85rem; text-decoration: underline; }
+  .drawer-foot { display: grid; gap: 12px; padding: 18px 24px 24px; border-radius: 28px 28px 0 0; background: var(--leaf-deep); color: #fff; box-shadow: 0 -12px 30px rgb(0 20 10 / .12); }
+  .total { display: flex; justify-content: space-between; align-items: baseline; margin: 0; font-size: 1rem; max-width: none; }
+  .total strong { font: 400 2.4rem/1 var(--font-display); letter-spacing: .01em; font-variant-numeric: lining-nums; }
+  .fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .drawer label { min-width: 0; }
+  .drawer label { display: grid; gap: 4px; font-size: .82rem; opacity: .9; }
+  .drawer input { width: 100%; min-width: 0; min-height: 46px; padding: 0 14px; border: 0; border-radius: 14px; background: #fff; font: 500 1rem var(--font-body); color: var(--green-deep); }
+  .drawer input:focus-visible { outline: 3px solid var(--blush); outline-offset: 2px; }
+  .drawer-foot .btn { min-height: 54px; border: 0; background: var(--blush); color: var(--green-deep); font-weight: 600; }
+  .drawer-foot .btn:hover:not(:disabled) { background: #fff; }
+  .drawer .note { margin: 0; max-width: none; font-size: .8rem; opacity: .75; }
+  @media (max-width: 480px) { .drawer { border-radius: 0; } .fields { grid-template-columns: minmax(0, 1fr); } }
 </style>
 
 <script>
@@ -81,8 +118,19 @@
         change('+', 'One more', item.qty + 1),
         change('Remove', 'Remove', 0, 'remove'),
       );
+      const product = products.find((p) => p.id === item.productId);
+      const size = product?.sizes.find((z) => z.id === item.sizeId);
+      const kids = product?.range === 'kids';
+      const pic = el('div', '', kids ? 'pic kids' : 'pic');
+      const img = document.createElement('img');
+      img.alt = '';
+      img.src = size?.image ?? '/art/bottle-front.webp';
+      if (kids) img.style.objectPosition = item.productId === 'kids-boy' ? '100% 50%' : '0% 50%';
+      pic.append(img);
+      const info = el('div', '', 'info');
+      info.append(el('strong', item.name), el('span', item.sizeLabel));
       const row = el('li');
-      row.append(el('span', `${item.name} (${item.sizeLabel})`), el('strong', formatNaira(item.subtotal)), controls);
+      row.append(pic, info, el('strong', formatNaira(item.subtotal), 'cost'), controls);
       return row;
     }));
     if (focusedRow >= 0) {
@@ -94,6 +142,7 @@
     const count = items.reduce((sum, i) => sum + i.qty, 0);
     document.querySelectorAll('[data-basket-count]').forEach((n) => (n.textContent = String(count)));
     drawer.querySelector<HTMLElement>('[data-empty]')!.hidden = count > 0;
+    list.hidden = count === 0;
     drawer.querySelector('[data-total]')!.textContent = formatNaira(total);
     form.querySelector<HTMLButtonElement>('[data-order]')!.disabled = count === 0;
   });

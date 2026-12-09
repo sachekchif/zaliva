@@ -7,25 +7,35 @@ const questions = [
   ['What is an edition?', 'The same drink with a label made for your event or community. Attach your logo in the chat after sending the request.'],
 ];
 ---
-<section id="questions" class="section">
-  <div class="wrap faq">
-    <h2>Questions</h2>
-    {questions.map(([q, a]) => (
-      <details>
-        <summary>{q}</summary>
-        <p>{a}</p>
-      </details>
-    ))}
+<section id="questions" class="faq">
+  <div class="grid">
+    <div class="head">
+      <h2>Questions</h2>
+      <p>Anything else, ask us in the chat.</p>
+    </div>
+    <div class="list">
+      {questions.map(([q, a]) => (
+        <details>
+          <summary>{q}</summary>
+          <p>{a}</p>
+        </details>
+      ))}
+    </div>
   </div>
 </section>
 
 <style>
-  .faq { max-width: 760px; }
-  h2 { margin-bottom: 32px; text-align: center; }
-  details { border-bottom: 1px solid rgb(20 79 49 / .25); }
-  summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 68px; cursor: pointer; font: 500 1.15rem/1.35 var(--font-title); list-style: none; }
+  .faq { background: #fff; padding: clamp(72px, 10vw, 140px) var(--edge); }
+  .grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(32px, 6vw, 96px); max-width: 1240px; margin: 0 auto; }
+  .head { align-self: start; position: sticky; top: 120px; }
+  h2 { margin-bottom: 16px; font-size: clamp(3.4rem, 8vw, 7rem); color: var(--pink); }
+  .head p { font-size: 1.1rem; }
+  details { margin-bottom: 10px; border-radius: 24px; background: #f4f6f4; transition: background-color .25s; }
+  details[open] { background: var(--leaf-deep); color: #fff; }
+  summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 68px; padding: 0 24px; cursor: pointer; font: 600 1.1rem/1.35 var(--font-title); letter-spacing: -.01em; list-style: none; }
   summary::-webkit-details-marker { display: none; }
-  summary::after { content: '+'; font: 400 1.8rem var(--font-body); color: #b4545c; transition: rotate .25s; }
+  summary::after { content: '+'; display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--blush); color: var(--leaf-deep); font: 400 1.5rem/1 var(--font-body); transition: rotate .25s; }
   details[open] summary::after { rotate: 45deg; }
-  details p { padding-bottom: 12px; }
+  details p { margin: 0; padding: 0 24px 22px; max-width: 56ch; }
+  @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } .head { position: static; } }
 </style>

@@ -25,6 +25,11 @@ export const site: {
   maker: null,       // { name, story, photo: '/art/maker.jpg' }
 };
 
+// Words about what the ingredients do for a child. Leave empty until each line has been checked with NAFDAC.
+export const claims: Record<string, string> = {};
+// Real words from real parents, with their first name: { who: 'Ada', words: '...' }. Shown on the Kids page once filled.
+export const quotes: { who: string; words: string }[] = [];
+
 const ingredients = ['Tiger nuts', 'Dates', 'Coconut', 'Ginger', 'Cinnamon'];
 
 export const products: Product[] = [
@@ -45,7 +50,7 @@ export const products: Product[] = [
     blurb: 'Tiger nut drink with an affirmation on every bottle.',
     range: 'kids',
     ingredients,
-    sizes: [{ id: 'small', label: 'One size', price: 1200, image: '/art/kids-girl.png' }],
+    sizes: [{ id: 'small', label: 'One size', price: 1200, image: '/photos/kids-bottles.webp' }],
   },
   {
     id: 'kids-boy',
@@ -53,6 +58,6 @@ export const products: Product[] = [
     blurb: 'Tiger nut drink with an affirmation on every bottle.',
     range: 'kids',
     ingredients,
-    sizes: [{ id: 'small', label: 'One size', price: 1200, image: '/art/kids-boy.png' }],
+    sizes: [{ id: 'small', label: 'One size', price: 1200, image: '/photos/kids-bottles.webp' }],
   },
 ];

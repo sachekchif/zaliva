@@ -1,69 +1,252 @@
 ---
+import '@fontsource/caveat/600.css';
 import Base from '../layouts/Base.astro';
-import Shop from '../components/Shop.astro';
+import { claims, products, quotes, site } from '../data/catalog';
+import { formatNaira } from '../lib/basket';
+import { drinkName } from '../lib/ui';
+import { buildWeeklyMessage, whatsappUrl } from '../lib/order';
 
-const friends = [
-  { id: 'girl', face: '/art/face-girl.png', label: 'the girl in pink', affirmation: 'I am kind, brave and smart.' },
-  { id: 'boy', face: '/art/face-boy.png', label: 'the boy in blue', affirmation: 'I can dream big, achieve more.' },
+const kids = [
+  { id: 'kids-girl', side: 'left', tint: '#ffd1e3', ink: '#5a1038', face: '/art/face-girl.png', say: 'I am kind, brave and smart.' },
+  { id: 'kids-boy', side: 'right', tint: '#cfe4ff', ink: '#0d2f5c', face: '/art/face-boy.png', say: 'I can dream big, achieve more.' },
+].map((k) => ({ ...k, product: products.find((p) => p.id === k.id)! }));
+
+const notes = [
+  'You are brave. You are loved. Go and have the best day!',
+  'Be kind today. Someone out there needs it.',
+  'Ask lots of questions. Smart kids do.',
+  'I packed this with love. See you at home!',
+  'You can do hard things. I believe in you.',
 ];
+
+const inside = [
+  { name: 'Tiger nuts', doodle: 8, words: 'The creamy base. Small tubers, not nuts.' },
+  { name: 'Dates', doodle: 9, words: 'The natural sweetness, soft like caramel.' },
+  { name: 'Coconut', doodle: 6, words: 'Smooth and rounded, in every sip.' },
+  { name: 'Ginger', doodle: 12, words: 'A tiny bit of warmth at the end.' },
+  { name: 'Cinnamon', doodle: 14, words: 'Soft spice you smell before you taste.' },
+];
+
+const strip = ['Healthy body, happy heart', 'Off to school', 'A kind word on every label', 'Packed with love'];
+const chat = whatsappUrl(site.whatsapp, buildWeeklyMessage(''));
 ---
 <Base title="Zaliva Kids tiger nut drink" mood="kids">
-  <section class="play">
-    <h1>Zaliva Kids</h1>
-    <p class="script tag">Healthy body, happy heart</p>
-    <p class="how">Tap a friend to hear today’s kind words.</p>
-    <div class="friends">
-      {friends.map((f) => (
-        <div class={`friend ${f.id}`}>
-          <button type="button" aria-expanded="false" aria-controls={`say-${f.id}`} aria-label={`Kind words from ${f.label}`}>
-            <img src={f.face} alt="" width="215" height="215" />
-          </button>
-          <p class="say" id={`say-${f.id}`}>{f.affirmation}</p>
-        </div>
+  <section class="hero">
+    <img class="d d-sun" src="/art/doodle-1.webp" alt="" width="200" height="200" />
+    <img class="d d-burst" src="/art/doodle-2.webp" alt="" width="200" height="200" />
+    <img class="d d-bag" src="/art/doodle-10.webp" alt="" width="200" height="200" />
+    <img class="d d-heart" src="/art/doodle-4.webp" alt="" width="200" height="200" />
+    <div class="copy">
+      <h1><span class="a">Zaliva</span> <span class="b">Kids</span></h1>
+      <p class="lead">Little bottles with a kind word on every label. Packed for school, ready for the week.</p>
+      <div class="cta">
+        <a class="btn pop" href="#bottles">Get a bottle</a>
+        <a class="btn pop alt" href="#fridge">How the week works</a>
+      </div>
+    </div>
+    <figure class="frame">
+      <img src="/photos/school.webp" alt="A mother walks her daughter to school; a Zaliva Kids bottle sticks out of the backpack." width="1600" height="900" fetchpriority="high" />
+      <figcaption class="bubble">Mum, can I take my bottle?</figcaption>
+    </figure>
+  </section>
+
+  <div class="strip" aria-hidden="true">
+    <div class="run">
+      {[0, 1].map(() => (
+        <ul>{strip.map((word) => <li>{word}</li>)}</ul>
       ))}
     </div>
-    <p class="sr-only" aria-live="polite" data-heard></p>
-    <a class="btn" href="#shop">Get a bottle</a>
+  </div>
+
+  <section id="bottles" class="shop bottles">
+    <h2>Pick a <span>bottle</span></h2>
+    <div class="grid">
+      <figure class="photo">
+        <img src="/photos/kids-bottles.webp" alt="The pink and the blue Zaliva Kids bottles side by side." width="1100" height="1375" loading="lazy" />
+        <img class="d d-star" src="/art/doodle-3.webp" alt="" width="160" height="160" loading="lazy" />
+      </figure>
+      <div class="cards">
+        {kids.map((k) => {
+          const size = k.product.sizes[0];
+          return (
+            <article class="card" data-card={k.product.id} data-size={size.id} data-label={size.label} data-sizes="1" style={`--tint: ${k.tint}; --ink: ${k.ink}`}>
+              <img class="face" src={k.face} alt="" width="96" height="96" loading="lazy" />
+              <div>
+                <h3>{k.product.name}</h3>
+                <p class="say">{k.say}</p>
+              </div>
+              <div class="buy">
+                <span class="price">{formatNaira(size.price)}</span>
+                <button type="button" class="btn" data-add={k.product.id} data-name={k.product.name}
+                  aria-label={`Add ${drinkName(k.product.name, size.label, 1)}`}>Add to basket</button>
+              </div>
+            </article>
+          );
+        })}
+        {site.samplePrices && <p class="sample">Sample prices, while the real list is being confirmed.</p>}
+      </div>
+    </div>
+    <p class="sr-only" aria-live="polite" data-added></p>
   </section>
-  <Shop range="kids" title="Pick a bottle" />
-  <section class="section parents wrap">
-    <h2>For grown-ups</h2>
-    <p>Made with tiger nuts, dates, coconut, ginger and cinnamon. Add bottles to your basket and send the order on WhatsApp.</p>
-    <a class="btn btn-line" href="/editions">Order for a party or school day</a>
+
+  <section id="fridge" class="fridge">
+    <img class="d d-cloud" src="/art/doodle-13.webp" alt="" width="200" height="200" loading="lazy" />
+    <div class="head">
+      <h2>We look after your fridge.</h2>
+      <p>Every week we restock it, so your child stays fresh for the rest of the week. Every bottle comes with a note for them, like one from home.</p>
+      <a class="btn pop" href={chat}>Set up my weekly fridge</a>
+    </div>
+    <div class="scene">
+      <img class="fridge-photo" src="/photos/fridge.webp" alt="An open family fridge with the pink and blue Zaliva Kids bottles on the middle shelf and a handwritten note beside them." width="1600" height="900" loading="lazy" />
+      <div class="note" data-note aria-live="polite">
+        <p data-note-text>{notes[0]}</p>
+        <button type="button" data-note-next>Next note</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="inside">
+    <h2>What goes in <span>the bottle</span></h2>
+    <ul>
+      {inside.map((item) => (
+        <li>
+          <img src={`/art/doodle-${item.doodle}.webp`} alt="" width="160" height="160" loading="lazy" />
+          <h3>{item.name}</h3>
+          <p>{item.words}</p>
+          {claims[item.name] && <p class="extra">{claims[item.name]}</p>}
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="crew">
+    <img class="d d-leaf" src="/art/doodle-5.webp" alt="" width="200" height="200" loading="lazy" />
+    <h2>Join the families making every week <span>special</span></h2>
+    <p>Parents are starting the school week with a bottle in the bag and a note in the fridge. Say hello and we will add you to the weekly list.</p>
+    <div class="cta">
+      <a class="btn pop" href={chat}>Join the weekly list</a>
+      <a class="btn pop alt" href="/editions">Order for a party or school day</a>
+    </div>
+    {quotes.length > 0 && (
+      <ul class="quotes">
+        {quotes.map((q) => <li><p>“{q.words}”</p><strong>{q.who}</strong></li>)}
+      </ul>
+    )}
   </section>
 </Base>
 
+<style is:global>
+  main.clear:has(.hero) { padding-top: 0; }
+  [data-mood='kids'] main { background: #fff; }
+</style>
+
 <style>
-  .play { background: #ffd9e6; text-align: center; padding: 40px var(--edge) 72px; border-radius: 0 0 48px 48px; }
-  h1 { font-size: clamp(4rem, 15vw, 10rem); font-weight: 600; color: var(--green); }
-  .tag { font-size: clamp(2rem, 6vw, 3.2rem); color: #c0306b; margin: 0 auto; line-height: 1.3; }
-  .how { margin: 20px auto 28px; font-size: 1.15rem; }
-  .friends { display: flex; justify-content: center; align-items: flex-start; gap: clamp(16px, 8vw, 96px); margin-bottom: 40px; }
-  .friend { flex: 0 1 260px; display: flex; flex-direction: column; align-items: center; }
-  .friend button { padding: 0; border: 8px solid #fff; border-radius: 50%; background: #fff; cursor: pointer; width: min(100%, 230px); transition: transform .25s cubic-bezier(.3,1.8,.5,1); }
-  .friend button:hover { transform: rotate(-5deg) scale(1.05); }
-  .friend button[aria-expanded='true'] { transform: scale(1.08); }
-  .girl button { box-shadow: 0 0 0 6px #ec4b8f; }
-  .boy button { box-shadow: 0 0 0 6px #3b8fe0; }
-  .friend button img { width: 100%; height: auto; border-radius: 50%; }
-  .say { margin: 22px 0 0; padding: 14px 18px; border-radius: 24px; background: #fff; font: 600 1.35rem/1.25 var(--font-brand); }
-  :global(.js) .say { visibility: hidden; }
-  :global(.js) .say.show { visibility: visible; animation: pop .4s cubic-bezier(.3,1.8,.5,1); }
-  @keyframes pop { from { transform: scale(.5); } }
-  .parents { text-align: center; }
-  .parents p { margin: 20px auto 28px; }
-  :global([data-mood='kids'] .shop) { background: #fff7cf; }
+  :root { --ink-line: #1b1b1b; --sun: #ffd54a; --hot: #ec4b8f; --sky: #3b8fe0; }
+  h2 { font-size: clamp(3rem, 8vw, 7rem); text-wrap: balance; }
+  h2 span { color: var(--hot); display: inline-block; rotate: -3deg; }
+  .d { position: absolute; width: clamp(64px, 9vw, 130px); height: auto; pointer-events: none; animation: bob 5s ease-in-out infinite; }
+  @keyframes bob { 50% { translate: 0 -10px; rotate: 4deg; } }
+  .pop { border: 3px solid var(--ink-line); background: #fff; color: var(--ink-line); font-weight: 600; box-shadow: 4px 4px 0 var(--ink-line); transition: translate .15s, box-shadow .15s, background-color .15s; }
+  .pop:hover { background: var(--hot); color: #fff; translate: -2px -2px; box-shadow: 6px 6px 0 var(--ink-line); }
+  .pop.alt { background: var(--ink-line); color: #fff; }
+  .pop.alt:hover { background: var(--sky); }
+  .cta { display: flex; flex-wrap: wrap; gap: 14px; }
+
+  .hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: clamp(24px, 4vw, 64px); min-height: 100svh; padding: 150px var(--edge) 64px; background: var(--sun); overflow: hidden; }
+  .copy { position: relative; z-index: 1; }
+  h1 { font-size: clamp(5.5rem, 15vw, 15rem); line-height: .82; color: var(--ink-line); }
+  h1 span { display: inline-block; }
+  h1 .a { rotate: -4deg; }
+  h1 .b { color: var(--hot); rotate: 3deg; -webkit-text-stroke: 4px var(--ink-line); paint-order: stroke fill; }
+  .lead { margin: 28px 0; max-width: 28ch; font: 600 clamp(1.3rem, 2.2vw, 1.9rem)/1.25 var(--font-title); letter-spacing: -.02em; }
+  .frame { position: relative; margin: 0; rotate: 3deg; z-index: 1; }
+  .frame img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border: 6px solid var(--ink-line); border-radius: 36px; box-shadow: 12px 12px 0 var(--ink-line); }
+  .bubble { position: absolute; left: -4%; bottom: -6%; padding: 12px 20px; border: 3px solid var(--ink-line); border-radius: 24px 24px 24px 4px; background: #fff; font: 600 1.4rem/1.1 'Caveat', cursive; rotate: -4deg; }
+  .d-sun { left: 2%; top: 17%; width: clamp(70px, 10vw, 150px); }
+  .d-burst { left: 44%; top: 12%; }
+  .d-bag { left: 40%; bottom: 6%; animation-delay: -2s; }
+  .d-heart { right: 2%; top: 14%; animation-delay: -1s; }
+
+  .strip { overflow: hidden; background: var(--hot); color: #fff; border-block: 4px solid var(--ink-line); }
+  .run { display: flex; width: max-content; animation: run 30s linear infinite; }
+  .strip ul { display: flex; margin: 0; padding: 0; list-style: none; }
+  .strip li { display: flex; align-items: center; padding: 16px 0 12px; font: 400 clamp(1.6rem, 3vw, 2.6rem)/1 var(--font-display); text-transform: uppercase; }
+  .strip li::after { content: '★'; margin-inline: clamp(20px, 3vw, 44px); color: var(--sun); }
+  @keyframes run { to { translate: -50% 0; } }
+
+  .bottles { position: relative; padding: clamp(72px, 10vw, 140px) var(--edge); background: #fff; }
+  .bottles h2 { margin-bottom: clamp(28px, 4vw, 56px); text-align: center; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 5vw, 72px); max-width: 1180px; margin: 0 auto; }
+  .photo { position: relative; margin: 0; }
+  .photo img:first-child { width: 100%; height: auto; border: 5px solid var(--ink-line); border-radius: 36px; box-shadow: 10px 10px 0 var(--ink-line); }
+  .d-star { right: -6%; top: -5%; }
+  .cards { display: grid; gap: 18px; }
+  .card { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; align-items: center; padding: 20px; border: 4px solid var(--ink-line); border-radius: 32px; background: var(--tint); color: var(--ink); box-shadow: 6px 6px 0 var(--ink-line); }
+  .face { width: 84px; height: 84px; border: 4px solid #fff; border-radius: 50%; }
+  .card h3 { font: 400 1.7rem/1 var(--font-display); text-transform: uppercase; letter-spacing: .01em; }
+  .say { margin: 6px 0 0; font: 600 1.5rem/1.1 'Caveat', cursive; }
+  .buy { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .price { font: 600 1.6rem var(--font-title); font-variant-numeric: lining-nums; letter-spacing: -.02em; }
+  .card .btn { min-height: 50px; border: 3px solid var(--ink-line); background: #fff; color: var(--ink-line); font-weight: 600; }
+  .card .btn:hover { background: var(--ink-line); color: #fff; }
+  .sample { margin: 0; font-size: .85rem; opacity: .7; }
+
+  .fridge { position: relative; display: grid; gap: clamp(28px, 4vw, 56px); padding: clamp(72px, 10vw, 140px) var(--edge); background: var(--sky); color: #fff; overflow: hidden; }
+  .head { max-width: 760px; }
+  .head p { margin: 20px 0 28px; font: 500 clamp(1.15rem, 1.8vw, 1.5rem)/1.4 var(--font-title); letter-spacing: -.01em; }
+  .d-cloud { right: 4%; top: 6%; }
+  .scene { position: relative; max-width: 1180px; width: 100%; margin: 0 auto; }
+  .fridge-photo { width: 100%; height: auto; border: 6px solid var(--ink-line); border-radius: 36px; box-shadow: 12px 12px 0 var(--ink-line); }
+  .note { position: absolute; right: -2%; top: 14%; display: grid; gap: 10px; width: min(300px, 46%); padding: 22px 20px 16px; background: #fff7a8; color: #3a2e00; rotate: 4deg; box-shadow: 0 16px 30px rgb(0 20 50 / .35); transition: rotate .3s cubic-bezier(.3,1.6,.5,1); }
+  .note::before { content: ''; position: absolute; left: 50%; top: -12px; width: 76px; height: 24px; translate: -50% 0; rotate: -3deg; background: rgb(255 255 255 / .65); }
+  .note p { margin: 0; max-width: none; font: 600 clamp(1.4rem, 2.2vw, 1.9rem)/1.1 'Caveat', cursive; }
+  .note button { justify-self: start; padding: 4px 12px; border: 2px solid #3a2e00; border-radius: 999px; background: none; color: inherit; font: 600 .85rem var(--font-body); cursor: pointer; }
+  .note button:hover { background: #3a2e00; color: #fff7a8; }
+
+  .inside { padding: clamp(72px, 10vw, 140px) var(--edge); background: #fff; text-align: center; }
+  .inside ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 18px; max-width: 1180px; margin: clamp(28px, 4vw, 56px) auto 0; padding: 0; list-style: none; }
+  .inside li { display: grid; justify-items: center; gap: 8px; padding: 28px 18px 24px; border: 4px solid var(--ink-line); border-radius: 32px; box-shadow: 6px 6px 0 var(--ink-line); transition: rotate .25s cubic-bezier(.3,1.6,.5,1); }
+  .inside li:nth-child(odd) { background: #fff3b8; }
+  .inside li:nth-child(even) { background: #ffd9e6; }
+  .inside li:hover { rotate: -2.5deg; }
+  .inside li img { width: 110px; height: auto; }
+  .inside h3 { font: 400 1.8rem/1 var(--font-display); text-transform: uppercase; letter-spacing: .01em; }
+  .inside li p { margin: 0; font-size: .98rem; }
+
+  .crew { position: relative; padding: clamp(72px, 10vw, 140px) var(--edge); background: var(--hot); color: #fff; text-align: center; overflow: hidden; }
+  .crew h2 { max-width: 16ch; margin: 0 auto 20px; }
+  .crew h2 span { color: var(--sun); }
+  .crew > p { margin: 0 auto 28px; max-width: 46ch; font-size: 1.2rem; }
+  .crew .cta { justify-content: center; }
+  .d-leaf { left: 5%; top: 12%; }
+  .quotes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; max-width: 1000px; margin: 48px auto 0; padding: 0; list-style: none; text-align: left; }
+  .quotes li { padding: 22px; border: 3px solid var(--ink-line); border-radius: 24px; background: #fff; color: var(--ink-line); }
+
+  @media (max-width: 860px) {
+    .hero, .grid { grid-template-columns: 1fr; }
+    .hero { padding-top: 130px; }
+    .note { position: static; width: 100%; margin-top: 18px; rotate: -1deg; }
+    .d-burst, .d-bag { display: none; }
+  }
 </style>
 
 <script>
-  import { showWords } from '../lib/ui';
+  import '../lib/shop-client';
 
-  const voice = document.querySelector<HTMLElement>('[data-heard]')!;
-  // Words start visible; hide them only once the tap behaviour is ready.
-  document.documentElement.classList.add('js');
-  document.querySelectorAll<HTMLButtonElement>('.friend button').forEach((button) => {
-    button.addEventListener('click', () => {
-      showWords(button, document.getElementById(button.getAttribute('aria-controls')!)!, voice);
-    });
+  const note = document.querySelector<HTMLElement>('[data-note]')!;
+  const text = note.querySelector<HTMLElement>('[data-note-text]')!;
+  const all = JSON.parse(note.dataset.all ?? 'null') as string[] | null;
+  const notes = all ?? [
+    'You are brave. You are loved. Go and have the best day!',
+    'Be kind today. Someone out there needs it.',
+    'Ask lots of questions. Smart kids do.',
+    'I packed this with love. See you at home!',
+    'You can do hard things. I believe in you.',
+  ];
+  let at = 0;
+  note.querySelector('[data-note-next]')!.addEventListener('click', () => {
+    at = (at + 1) % notes.length;
+    text.textContent = notes[at];
+    note.animate([{ rotate: '-8deg', translate: '0 -10px' }, { rotate: '4deg', translate: '0 0' }], { duration: 400, easing: 'cubic-bezier(.3,1.6,.5,1)' });
   });
 </script>

@@ -6,8 +6,8 @@ const html = () => readFileSync(new URL('../dist/index.html', import.meta.url), 
 const between = (from: string, to: string) => html().slice(html().indexOf(`id="${from}"`), html().indexOf(`id="${to}"`));
 
 describe('home, second version', () => {
-  it('runs opening, ingredients, buy, kids, goodbye, editions, questions', () => {
-    const at = ['hero', 'dive', 'shop', 'kids-band', 'goodbye', 'editions-teaser', 'questions'].map((id) => html().indexOf(`id="${id}"`));
+  it('runs opening, ingredients, buy, kids, menu, editions, questions', () => {
+    const at = ['hero', 'dive', 'shop', 'kids-band', 'menu', 'editions-teaser', 'questions'].map((id) => html().indexOf(`id="${id}"`));
     expect(Math.min(...at)).toBeGreaterThan(-1);
     expect(at).toEqual([...at].sort((a, b) => a - b));
   });
@@ -53,9 +53,9 @@ describe('home, second version', () => {
       expect(shop).toContain(part);
     }
   });
-  it('has the kids band and the goodbye line', () => {
-    expect(between('kids-band', 'goodbye')).toContain('Every week, give your child the love they deserve.');
-    expect(between('goodbye', 'editions-teaser')).toContain('Craving something different? Pull up.');
+  it('has the kids band and the pull-up menu', () => {
+    expect(between('kids-band', 'menu')).toContain('Every week, give your child the love they deserve.');
+    expect(between('menu', 'editions-teaser')).toContain('Pull up a bottle.');
   });
   it('the ingredient arrows wrap around both ends', () => {
     expect(step(0, -1, 5)).toBe(4);

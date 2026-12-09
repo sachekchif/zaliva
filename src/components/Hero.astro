@@ -6,7 +6,7 @@
   </div>
   <div class="foot" data-fade>
     <div class="intro" data-enter>
-      <p class="script">Fresh. Natural. Delicious.</p>
+      <p class="tag">Fresh. Natural. Delicious.</p>
       <p class="what">Creamy tiger nut drink, sweetened with dates and finished with coconut, ginger and cinnamon.</p>
       <a class="order" href="#shop">Order a bottle</a>
     </div>
@@ -36,25 +36,27 @@
   /* A soft pool of the deep green behind the words, so they read over the milk. */
   .intro { position: relative; max-width: 34ch; }
   .intro::before { content: ''; position: absolute; z-index: -1; inset: -60px -90px -40px -80px; background: radial-gradient(closest-side, rgb(8 52 30 / .88), rgb(8 52 30 / .6) 60%, transparent); }
-  .script { margin: 0 0 8px; font: 400 clamp(2.1rem, 3.4vw, 3.2rem)/1.1 var(--font-script); }
+  .tag { margin: 0 0 10px; font: 600 clamp(1.7rem, 2.6vw, 2.5rem)/1.08 var(--font-title); letter-spacing: -.03em; }
   .what { margin: 0 0 18px; font-size: 1rem; line-height: 1.5; opacity: .9; }
   .order { display: inline-flex; align-items: center; min-height: 52px; padding: 0 30px; border-radius: 999px; background: var(--cream); color: var(--leaf-deep); text-decoration: none; font: 600 1rem var(--font-body); box-shadow: 0 10px 30px rgb(0 20 10 / .25); transition: transform .2s; }
   .order:hover { transform: translateY(-2px); }
-  .kids-card { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; width: min(330px, 100%); padding: 12px 16px 12px 12px; border: 1px solid rgb(255 255 255 / .28); border-radius: 24px; background: rgb(255 255 255 / .12); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); color: inherit; text-decoration: none; transition: transform .2s, background-color .2s; }
-  .kids-card:hover { transform: translateY(-3px); background: rgb(255 255 255 / .2); }
-  .faces { display: flex; }
-  .faces img { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--leaf-deep); }
-  .faces img + img { margin-left: -16px; }
-  .copy { display: grid; gap: 2px; font-size: .84rem; line-height: 1.35; }
-  .copy strong { font-size: 1rem; }
-  .kids-card svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  /* A bright sticker of its own: white card, yellow-and-pink faces, a round arrow that pops on hover. */
+  .kids-card { position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; width: min(350px, 100%); padding: 12px 12px 12px 14px; border-radius: 30px; background: #fff; color: #3a0b22; text-decoration: none; rotate: -2deg; box-shadow: 0 16px 40px rgb(0 20 10 / .3), 0 0 0 4px #ffd54a; transition: rotate .25s cubic-bezier(.3,1.6,.5,1), translate .25s; }
+  .kids-card:hover { rotate: 1deg; translate: 0 -4px; }
+  .faces { display: flex; padding: 4px 8px 4px 4px; border-radius: 999px; background: linear-gradient(100deg, #ffd54a, #ff9fc4); }
+  .faces img { width: 48px; height: 48px; border-radius: 50%; border: 3px solid #fff; background: #fff; }
+  .faces img + img { margin-left: -14px; }
+  .copy { display: grid; gap: 2px; font-size: .82rem; line-height: 1.3; }
+  .copy strong { font: 400 1.5rem/1 var(--font-display); text-transform: uppercase; letter-spacing: .01em; color: #ec4b8f; }
+  .kids-card svg { width: 44px; height: 44px; padding: 11px; border-radius: 50%; background: var(--leaf); stroke: #fff; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s cubic-bezier(.3,1.6,.5,1); }
+  .kids-card:hover svg { transform: translateX(4px) rotate(-12deg); }
   @media (max-width: 700px) {
     h1 { inset-block-start: 15%; font-size: 36vw; }
     .slot { top: 17%; height: 74%; }
     .splash { width: 230%; bottom: 6%; }
     .foot { inset-inline: 20px; }
     .kids-card { display: none; }
-    .script { font-size: 2.1rem; }
+    .tag { font-size: 1.7rem; }
     .what { display: none; }
   }
   @media (max-height: 640px) {

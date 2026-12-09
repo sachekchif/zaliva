@@ -1,33 +1,125 @@
 ---
 import Base from '../layouts/Base.astro';
+
+const tables = [
+  { src: '/photos/event-wedding.webp', who: 'Wedding reception', size: 'wide' },
+  { src: '/photos/event-run.webp', who: 'Run club finish line', size: 'tall' },
+  { src: '/photos/event-party.webp', who: 'Birthday table', size: 'tall' },
+];
+const steps = [
+  ['Tell us about it', 'Your name, the event, the date and how many bottles.'],
+  ['We make the label', 'Send your logo in the chat and we set it on the bottle.'],
+  ['We bring the table', 'Cold bottles, with your name on every one.'],
+];
+const kinds = ['Weddings', 'Run clubs', 'School days', 'Birthdays', 'Tournaments', 'Shops and cafes', 'Church and community', 'Offices'];
 ---
 <Base title="Zaliva editions and bulk orders">
-  <section class="wrap section request">
-    <h1>Your event on the label</h1>
-    <p>Tell us about your event or business. This opens WhatsApp with your request written out; attach your logo in the chat.</p>
-    <form data-edition>
-      <label>Your name<input name="name" required maxlength="80" autocomplete="name" pattern=".*\S.*" title="Type your name" /></label>
-      <label>Event or business<input name="event" required maxlength="120" pattern=".*\S.*" title="Type the event or business" /></label>
-      <label>Date needed<input name="date" type="date" required /></label>
-      <label>Number of bottles<input name="bottles" type="number" min="1" step="1" inputmode="numeric" required /></label>
-      <label>Notes (optional)<textarea name="notes" rows="4" maxlength="600"></textarea></label>
-      <button type="submit" class="btn">Send request on WhatsApp</button>
-    </form>
+  <section class="hero">
+    <div class="say">
+      <h1>Your event on the label</h1>
+      <p>The same cold tiger nut drink, with a label made for your day. Order in bulk for weddings, run clubs, school days and shops.</p>
+      <a class="btn" href="#request">Ask for your edition</a>
+    </div>
+    <div class="tables">
+      {tables.map((t) => (
+        <figure class={t.size}>
+          <img src={t.src} alt={t.who} width="1600" height="900" loading={t.size === 'wide' ? 'eager' : 'lazy'} />
+          <figcaption>{t.who}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+
+  <div class="kinds" aria-label="Events we make editions for">
+    <ul>{kinds.map((k) => <li>{k}</li>)}</ul>
+  </div>
+
+  <section class="how">
+    <h2>Three steps</h2>
+    <ol>
+      {steps.map(([title, words], i) => (
+        <li><span>{i + 1}</span><h3>{title}</h3><p>{words}</p></li>
+      ))}
+    </ol>
+  </section>
+
+  <section id="request" class="request">
+    <div class="preview" aria-hidden="true">
+      <div class="bottle">
+        <div class="cap"></div>
+        <div class="body"><div class="label"><img src="/art/logo.png" alt="" width="630" height="246" /><strong data-preview>Your event</strong></div></div>
+      </div>
+    </div>
+    <div class="formwrap">
+      <h2>Ask for your edition</h2>
+      <p>This opens WhatsApp with your request written out; attach your logo in the chat.</p>
+      <form data-edition>
+        <label>Your name<input name="name" required maxlength="80" autocomplete="name" pattern=".*\S.*" title="Type your name" /></label>
+        <label>Event or business<input name="event" required maxlength="120" pattern=".*\S.*" title="Type the event or business" data-event /></label>
+        <label>Date needed<input name="date" type="date" required /></label>
+        <label>Number of bottles<input name="bottles" type="number" min="1" step="1" inputmode="numeric" required /></label>
+        <label class="full">Notes (optional)<textarea name="notes" rows="4" maxlength="600"></textarea></label>
+        <button type="submit" class="btn full">Send request on WhatsApp</button>
+      </form>
+    </div>
   </section>
 </Base>
 
+<style is:global>
+  main.clear:has(.hero) { padding-top: 0; }
+</style>
+
 <style>
-  .request { max-width: 640px; }
-  h1 { font-size: clamp(3rem, 9vw, 5.5rem); color: var(--green); margin-bottom: 20px; }
-  form { display: grid; gap: 18px; margin-top: 32px; }
-  label { display: grid; gap: 6px; }
-  input, textarea { width: 100%; min-height: 52px; padding: 12px 14px; border: 1px solid var(--green); border-radius: 10px; background: var(--milk); font: inherit; color: inherit; }
+  .hero { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: clamp(24px, 5vw, 72px); min-height: 100svh; padding: 150px var(--edge) 72px; background: #fff; }
+  h1 { font-size: clamp(3.6rem, 9vw, 8.4rem); color: var(--leaf-deep); margin-bottom: 24px; }
+  .say p { margin: 0 0 28px; max-width: 34ch; font: 500 clamp(1.15rem, 1.8vw, 1.5rem)/1.4 var(--font-title); letter-spacing: -.01em; }
+  .say .btn { min-height: 56px; padding-inline: 34px; font-weight: 600; }
+  .tables { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .tables figure { position: relative; margin: 0; overflow: hidden; border-radius: 28px; }
+  .tables .wide { grid-column: 1 / -1; }
+  .tables img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 16 / 9; transition: scale .6s; }
+  .tables .tall img { aspect-ratio: 1; }
+  .tables figure:hover img { scale: 1.04; }
+  figcaption { position: absolute; left: 14px; bottom: 14px; padding: 6px 14px; border-radius: 999px; background: #fff; color: var(--leaf-deep); font: 600 .85rem var(--font-body); }
+
+  .kinds { overflow: hidden; background: var(--blush); color: var(--leaf-deep); }
+  .kinds ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 14px; margin: 0; padding: 22px var(--edge); list-style: none; }
+  .kinds li { padding: 8px 20px; border-radius: 999px; background: #fff; font: 600 1rem var(--font-title); }
+
+  .how { padding: clamp(72px, 10vw, 140px) var(--edge); background: #fff; text-align: center; }
+  .how ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; max-width: 1100px; margin: clamp(28px, 4vw, 48px) auto 0; padding: 0; list-style: none; text-align: left; }
+  .how li { padding: 28px; border-radius: 32px; background: #f4f6f4; }
+  .how li span { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 18px; border-radius: 50%; background: var(--leaf-deep); color: #fff; font: 400 1.5rem var(--font-display); }
+  .how h3 { margin-bottom: 6px; font-size: 1.35rem; }
+  .how li p { margin: 0; }
+
+  .request { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: center; gap: clamp(24px, 5vw, 80px); padding: clamp(72px, 10vw, 140px) var(--edge); background: var(--leaf-deep); color: #fff; }
+  .preview { display: grid; place-items: center; }
+  .bottle { display: grid; justify-items: center; width: min(240px, 60%); filter: drop-shadow(0 30px 24px rgb(0 0 0 / .35)); }
+  .cap { width: 52%; height: 38px; border-radius: 10px 10px 4px 4px; background: #fff; }
+  .body { display: grid; align-items: center; width: 100%; aspect-ratio: 1 / 1.7; margin-top: -2px; border-radius: 22% 22% 16% 16% / 12% 12% 8% 8%; background: linear-gradient(90deg, #d9cfb6, #efe6cf 30%, #efe6cf 70%, #d3c8ac); }
+  .label { display: grid; justify-items: center; gap: 8px; padding: 18px 8px; background: #fffaf0; color: var(--leaf-deep); text-align: center; }
+  .label img { width: 80%; height: auto; }
+  .label strong { max-width: 11ch; font: 400 1.6rem/1 var(--font-display); text-transform: uppercase; letter-spacing: .02em; color: var(--leaf); overflow-wrap: anywhere; }
+  .formwrap h2 { margin-bottom: 12px; color: var(--blush); }
+  .formwrap > p { margin-bottom: 24px; }
+  form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  label { display: grid; gap: 6px; font-size: .9rem; }
+  .full { grid-column: 1 / -1; }
+  input, textarea { width: 100%; min-height: 52px; padding: 12px 16px; border: 0; border-radius: 16px; background: #fff; font: 500 1rem var(--font-body); color: var(--leaf-deep); }
+  input:focus-visible, textarea:focus-visible { outline: 3px solid var(--blush); outline-offset: 2px; }
+  form .btn { min-height: 56px; border: 0; background: var(--blush); color: var(--leaf-deep); font-weight: 600; }
+  form .btn:hover { background: #fff; }
+  @media (max-width: 860px) { .hero, .request { grid-template-columns: 1fr; } .hero { padding-top: 130px; } form { grid-template-columns: 1fr; } .preview { order: 2; } }
 </style>
 
 <script>
   import { site } from '../data/catalog';
   import { buildEditionMessage, whatsappUrl } from '../lib/order';
 
+    const eventInput = document.querySelector<HTMLInputElement>('[data-event]')!;
+  const preview = document.querySelector<HTMLElement>('[data-preview]')!;
+  eventInput.addEventListener('input', () => (preview.textContent = eventInput.value.trim() || 'Your event'));
   const form = document.querySelector<HTMLFormElement>('[data-edition]')!;
   form.addEventListener('submit', (e) => {
     e.preventDefault();

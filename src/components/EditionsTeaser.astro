@@ -1,16 +1,38 @@
 ---
+// Three label-made-for-you photographs fan out beside the offer.
+const shots = [
+  { src: '/photos/event-wedding.webp', who: 'A wedding table' },
+  { src: '/photos/event-run.webp', who: 'A run club finish line' },
+  { src: '/photos/event-party.webp', who: 'A birthday table' },
+];
 ---
-<section id="editions-teaser" class="section editions">
-  <div class="wrap">
-    <h2>Your event on the label</h2>
-    <p>Run clubs, tournaments, school days, weddings and shops: order in bulk, with a bottle label made for you.</p>
-    <a class="btn" href="/editions">Ask for your edition</a>
+<section id="editions-teaser" class="editions">
+  <div class="wrap grid">
+    <div class="say">
+      <h2>Your event on the label</h2>
+      <p>Run clubs, tournaments, school days, weddings and shops: order in bulk, with a bottle label made for you.</p>
+      <a class="btn" href="/editions">Ask for your edition</a>
+    </div>
+    <div class="fan" aria-hidden="true">
+      {shots.map((shot) => <img src={shot.src} alt="" width="1600" height="900" loading="lazy" />)}
+    </div>
   </div>
 </section>
 
 <style>
-  .editions { background: var(--green); color: var(--cream); text-align: center; }
-  p { margin: 20px auto 32px; max-width: 48ch; }
-  .btn { background: var(--cream); border-color: var(--cream); color: var(--green-deep); }
-  .btn:hover { background: var(--pink); border-color: var(--pink); }
+  .editions { background: var(--blush); color: var(--leaf-deep); padding-block: clamp(72px, 10vw, 140px); overflow: hidden; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: clamp(32px, 6vw, 80px); }
+  h2 { margin-bottom: 20px; font-size: clamp(3rem, 7vw, 6.4rem); }
+  p { margin: 0 0 32px; max-width: 40ch; font-size: 1.15rem; }
+  .btn { min-height: 54px; padding-inline: 32px; background: var(--leaf-deep); border-color: var(--leaf-deep); color: #fff; font-weight: 600; }
+  .btn:hover { background: #fff; border-color: #fff; color: var(--leaf-deep); }
+  .fan { position: relative; height: clamp(320px, 44vw, 520px); }
+  .fan img { position: absolute; width: 66%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border: 8px solid #fff; border-radius: 22px; box-shadow: 0 24px 50px rgb(10 58 34 / .25); transition: rotate .4s cubic-bezier(.3,1.4,.5,1), translate .4s; }
+  .fan img:nth-child(1) { left: 0; top: 0; rotate: -6deg; }
+  .fan img:nth-child(2) { right: 0; top: 18%; rotate: 5deg; z-index: 1; }
+  .fan img:nth-child(3) { left: 12%; bottom: 0; rotate: -2deg; z-index: 2; }
+  .fan:hover img:nth-child(1) { rotate: -9deg; translate: -10px -6px; }
+  .fan:hover img:nth-child(2) { rotate: 8deg; translate: 10px 0; }
+  .fan:hover img:nth-child(3) { rotate: 1deg; translate: 0 8px; }
+  @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } .fan { height: 360px; } }
 </style>

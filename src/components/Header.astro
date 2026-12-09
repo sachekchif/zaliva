@@ -11,6 +11,7 @@ const { overPicture = false } = Astro.props;
     <a class="order" href="/#shop">Order a bottle</a>
     <a class="minor" href="/kids">Kids</a>
     <a class="minor" href="/editions">Editions</a>
+    <a class="minor" href="/about">About</a>
     <button type="button" class="basket" data-basket-open>Basket <span data-basket-count>0</span></button>
   </nav>
 </header>
@@ -34,7 +35,7 @@ const { overPicture = false } = Astro.props;
   .over-picture { color: #fff; text-shadow: 0 1px 12px rgb(0 30 60 / .45); }
   /* Once the page moves, the corners get their own ground so they stay readable anywhere. */
   .top:global(.moved) { color: var(--green-deep); text-shadow: none; }
-  .top:global(.moved) .seal, .top:global(.moved) .corner { background: rgb(250 247 240 / .94); box-shadow: 0 6px 24px rgb(11 51 32 / .12); }
+  .top:global(.moved) .seal, .top:global(.moved) .corner { background: #fff; box-shadow: 0 6px 24px rgb(11 51 32 / .12); }
   .top:global(.moved) .minor { display: none; }
   .top:global(.moved) .order { background: var(--green); color: #fff; }
   @media (max-width: 700px) {

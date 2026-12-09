@@ -75,6 +75,6 @@ describe('kids affirmations', () => {
     expect(voice.textContent).toBe('I am kind.');
     showWords(button, bubble, voice);
     expect(voice.textContent).toBe('');
-    expect(page('kids/index.html')).toMatch(/<p[^>]*aria-live="polite"[^>]*data-heard/);
+    expect(page('kids/index.html')).toMatch(/aria-live="polite"[^>]*data-note|data-note[^>]*aria-live="polite"/);
   });
 });
