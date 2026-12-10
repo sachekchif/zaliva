@@ -10,7 +10,7 @@ describe('Add buttons', () => {
   it('say which drink and size they add', () => {
     expect(drinkName('Tiger Nut Drink', 'Big', 2)).toBe('Tiger Nut Drink, Big');
     expect(drinkName('Zaliva Kids, pink bottle', 'One size', 1)).toBe('Zaliva Kids, pink bottle');
-    expect(page('index.html')).toContain('aria-label="Add Tiger Nut Drink, 600ml"');
+    expect(page('index.html')).toContain('aria-label="Add Tiger Nut Drink, 50cl"');
     expect(page('kids/index.html')).toContain('aria-label="Add Zaliva Kids, pink bottle"');
   });
   it('have somewhere to announce "Added"', () => {
@@ -39,7 +39,7 @@ describe('names made only of spaces', () => {
   const fields = (html: string, name: string) => html.match(new RegExp(`<input[^>]*name="${name}"[^>]*>`, 'g')) ?? [];
   it('are refused by every free-text field', () => {
     const inputs = [...fields(page('editions/index.html'), 'name'), ...fields(page('editions/index.html'), 'event'), ...fields(page('editions/index.html'), 'area')].filter((i) => !i.includes('type="radio"'));
-    expect(inputs.length).toBe(7); // order, kids and crew names, event modal name and event, request name and event
+    expect(inputs.length).toBe(8); // order, kids, new-crew and area-crew names, event modal name and event, request name and event
     for (const input of inputs) {
       const pattern = input.match(/pattern="([^"]*)"/)?.[1];
       expect(pattern, input).toBeDefined();

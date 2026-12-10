@@ -1,5 +1,7 @@
 // Add buttons and size switches for every [data-card] on the page.
 import { addLine } from './basket';
+import { fly } from './fly';
+import { products } from '../data/catalog';
 import { basketStore } from './client';
 import { drinkName, showBottle } from './ui';
 import type { SizeId } from '../data/catalog';
@@ -27,11 +29,13 @@ document.querySelectorAll<HTMLElement>('[data-card]').forEach((card) => {
 
   const said = card.closest('.shop')!.querySelector<HTMLElement>('[data-added]')!;
   let timer = 0;
+  const words = add.textContent!;
   add.addEventListener('click', () => {
     basketStore.set(addLine(basketStore.get(), card.dataset.card!, card.dataset.size as SizeId));
-    add.textContent = 'Added';
+    add.textContent = '✓ Added';
+    fly(add, products.find((p) => p.id === card.dataset.card)!.sizes.find((z) => z.id === card.dataset.size)!.image);
     said.textContent = `Added ${chosen()} to your basket`;
     clearTimeout(timer);
-    timer = window.setTimeout(() => (add.textContent = 'Add'), 1200);
+    timer = window.setTimeout(() => (add.textContent = words), 1200);
   });
 });

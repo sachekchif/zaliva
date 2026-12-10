@@ -5,3 +5,5 @@ dist/
 .claude/
 .wrangler
 .dev.vars
+
+graphify-out/

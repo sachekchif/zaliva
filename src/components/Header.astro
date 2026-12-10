@@ -9,10 +9,13 @@ const { overPicture = false } = Astro.props;
   </a>
   <nav class="corner" aria-label="Main">
     <a class="order" href="/shop" data-order-open>Order a bottle</a>
-    <a class="minor" href="/shop">Shop</a>
-    <a class="minor" href="/kids">Kids</a>
-    <a class="minor" href="/editions">Editions</a>
-    <a class="minor" href="/about">About</a>
+    <button type="button" class="menu-btn" data-menu-btn aria-expanded="false">Menu</button>
+    <div class="menu">
+      <a class="minor" href="/shop">Shop</a>
+      <a class="minor" href="/kids">Kids</a>
+      <a class="minor" href="/editions">Editions</a>
+      <a class="minor" href="/about">About</a>
+    </div>
     <button type="button" class="basket" data-basket-open>Basket <span data-basket-count>0</span></button>
   </nav>
 </header>
@@ -27,9 +30,11 @@ const { overPicture = false } = Astro.props;
   .top:not(.over-picture) .seal .light, .top:global(.moved) .seal .light { display: none; }
   .top:not(.over-picture) .seal .dark, .top:global(.moved) .seal .dark { display: block; }
   .corner { display: flex; align-items: center; gap: 6px; padding: 6px; border-radius: 999px; transition: background-color .3s; }
-  .corner a, .basket { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; white-space: nowrap; transition: background-color .2s; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: inherit; font: 500 .9rem var(--font-body); text-decoration: none; cursor: pointer; }
+  .menu { display: contents; }
+  .corner a, .basket, .corner .menu-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; white-space: nowrap; transition: background-color .2s; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: inherit; font: 500 .9rem var(--font-body); text-decoration: none; cursor: pointer; }
   .corner .order { order: 1; padding: 0 22px; background: #fff; color: var(--green-deep); font-weight: 600; text-shadow: none; }
-  .corner .minor:hover, .basket:hover { background: rgb(127 127 127 / .22); }
+  .corner .menu-btn { display: none; }
+  .corner .minor:hover, .menu-btn:hover, .basket:hover { background: rgb(127 127 127 / .22); }
   .corner .order:hover { background: var(--cream); }
   .basket span { display: grid; place-items: center; min-width: 24px; height: 24px; border-radius: 999px; background: var(--pink); color: var(--green-deep); letter-spacing: 0; }
   .top:not(.over-picture) .order { background: var(--green); color: #fff; }
@@ -37,13 +42,22 @@ const { overPicture = false } = Astro.props;
   /* Once the page moves, the corners get their own ground so they stay readable anywhere. */
   .top:global(.moved) { color: var(--green-deep); text-shadow: none; }
   .top:global(.moved) .seal, .top:global(.moved) .corner { background: #fff; box-shadow: 0 6px 24px rgb(11 51 32 / .12); }
-  .top:global(.moved) .minor { display: none; }
   .top:global(.moved) .order { background: var(--green); color: #fff; }
+  /* Scrolled, or on a phone, the links fold into the bar. Opening it grows the bar downwards, as one shape. */
+  .corner { position: relative; }
+  .top:global(.moved) .corner .menu-btn { display: inline-flex; }
+  .top:global(.moved) .menu { display: grid; position: absolute; top: 100%; left: 0; right: 0; padding: 4px 10px 12px; border-radius: 0 0 24px 24px; background: #fff; visibility: hidden; clip-path: inset(0 0 100% 0); transition: clip-path .35s cubic-bezier(.3,.9,.3,1), visibility .35s; }
+  .top:global(.moved) .menu.open { visibility: visible; clip-path: inset(0); }
   @media (max-width: 700px) {
-    .corner { flex-wrap: wrap; justify-content: flex-end; gap: 4px 0; max-width: 250px; border-radius: 24px; }
-    .corner a, .basket { padding: 0 8px; font-size: .82rem; }
-    .corner .order { padding: 0 14px; }
+    .corner { gap: 2px; }
+    .corner a, .basket, .corner .menu-btn { padding: 0 8px; font-size: .82rem; }
+    .corner .order { padding: 0 12px; }
+    .corner .menu-btn { display: inline-flex; }
+    .menu { display: grid; position: absolute; top: 100%; left: 0; right: 0; padding: 4px 10px 12px; border-radius: 0 0 24px 24px; background: #fff; visibility: hidden; clip-path: inset(0 0 100% 0); transition: clip-path .35s cubic-bezier(.3,.9,.3,1), visibility .35s; }
+    .menu.open { visibility: visible; clip-path: inset(0); }
   }
+  .top .corner.open { border-radius: 24px 24px 0 0; background: #fff; color: var(--green-deep); text-shadow: none; box-shadow: none; filter: drop-shadow(0 14px 22px rgb(11 51 32 / .22)); }
+  .top .corner.open .order { background: var(--green); color: #fff; }
 </style>
 
 <script>
@@ -51,4 +65,11 @@ const { overPicture = false } = Astro.props;
   const check = () => top.classList.toggle('moved', window.scrollY > 40);
   window.addEventListener('scroll', check, { passive: true });
   check();
+
+  const button = top.querySelector<HTMLButtonElement>('[data-menu-btn]')!;
+  const menu = top.querySelector<HTMLElement>('.menu')!;
+  const set = (open: boolean) => { menu.classList.toggle('open', open); button.closest('.corner')!.classList.toggle('open', open); button.setAttribute('aria-expanded', String(open)); };
+  button.addEventListener('click', () => set(!menu.classList.contains('open')));
+  document.addEventListener('click', (e) => { if (!top.contains(e.target as Node)) set(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
 </script>

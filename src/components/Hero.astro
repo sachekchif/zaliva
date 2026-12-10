@@ -4,6 +4,7 @@
   <div class="slot" data-slot="hero">
     <img class="still" src="/art/bottle-front.webp" alt="" width="484" height="1560" />
   </div>
+  <button type="button" class="cue" data-cue aria-label="Scroll down"><span>Scroll</span><i></i></button>
   <div class="foot" data-fade>
     <div class="intro" data-enter>
       <p class="tag">Fresh. Natural. Delicious.</p>
@@ -31,6 +32,10 @@
   .slot { position: absolute; z-index: 3; top: 11%; left: 50%; height: 98%; aspect-ratio: 614 / 1980; translate: -50% 0; touch-action: pan-y; cursor: grab; }
   .still { width: 100%; height: 100%; object-fit: contain; rotate: 17deg; filter: drop-shadow(0 30px 28px rgb(4 30 20 / .4)); }
   :global(.has-3d) .still { visibility: hidden; }
+  .cue { position: absolute; z-index: 5; right: var(--edge); bottom: clamp(150px, 24svh, 190px); display: grid; justify-items: center; gap: 6px; padding: 8px; border: 0; background: none; color: inherit; font: 600 .75rem var(--font-body); text-shadow: 0 1px 8px rgb(0 20 10 / .6); cursor: pointer; }
+  .cue i { width: 26px; height: 42px; border: 2px solid currentColor; border-radius: 999px; background: radial-gradient(circle at 50% 30%, currentColor 4px, transparent 5px) no-repeat; animation: wheel 1.6s ease-in-out infinite; }
+  @keyframes wheel { 60% { background-position: 0 16px; } }
+  @media (prefers-reduced-motion: reduce) { .cue i { animation: none; } }
   .foot { position: absolute; z-index: 4; inset: auto var(--edge) clamp(20px, 5svh, 48px); display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; pointer-events: none; }
   .foot > * { pointer-events: auto; }
   /* A soft pool of the deep green behind the words, so they read over the milk. */
@@ -67,6 +72,8 @@
 
 <script>
   import { gsap } from 'gsap';
+
+  document.querySelector('[data-cue]')!.addEventListener('click', () => window.scrollBy({ top: window.innerHeight * 0.9, behavior: 'smooth' }));
 
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     gsap.from('[data-enter]', { y: 40, opacity: 0, stagger: 0.14, duration: 1, ease: 'power3.out' });

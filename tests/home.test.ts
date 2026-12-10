@@ -49,7 +49,7 @@ describe('home, second version', () => {
   });
   it('sells the two bottle sizes by volume on two photographed cards', () => {
     const shop = between('shop', 'kids-band');
-    for (const part of ['data-size="big"', 'data-size="small"', '₦2,500', '₦1,500', 'aria-label="Add Tiger Nut Drink, 600ml"', 'aria-label="Add Tiger Nut Drink, 500ml"', 'gym bag', '/photos/wide-600.webp']) {
+    for (const part of ['data-size="big"', 'data-size="small"', '₦2,000', '₦1,000', 'aria-label="Add Tiger Nut Drink, 50cl"', 'aria-label="Add Tiger Nut Drink, 25cl"', 'gym bag', '/photos/wide-600.webp']) {
       expect(shop).toContain(part);
     }
   });

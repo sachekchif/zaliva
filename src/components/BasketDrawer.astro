@@ -1,6 +1,6 @@
 ---
-import { areas } from '../data/catalog';
-import { DAYS } from '../lib/api';
+import { areas, products } from '../data/catalog';
+import { DAYS, PURPOSES, TIMES } from '../lib/api';
 
 const stateLabel = { live: 'Taking orders now', next: 'Early places open', soon: 'Coming soon' } as const;
 ---
@@ -14,8 +14,9 @@ const stateLabel = { live: 'Taking orders now', next: 'Early places open', soon:
 
   <div class="tabs" role="tablist" aria-label="What are you ordering?">
     <button type="button" role="tab" data-tab="sunday" aria-selected="true">This Sunday <span class="n" data-basket-count>0</span></button>
-    <button type="button" role="tab" data-tab="kids" aria-selected="false">For my kids</button>
-    <button type="button" role="tab" data-tab="crew" aria-selected="false">Join the crew</button>
+    <button type="button" role="tab" data-tab="kids" aria-selected="false">My kids</button>
+    <button type="button" role="tab" data-tab="own" aria-selected="false">Start a crew</button>
+    <button type="button" role="tab" data-tab="crew" aria-selected="false">Area crew</button>
   </div>
   <p class="whatnow" data-whatnow aria-live="polite"></p>
 
@@ -25,8 +26,10 @@ const stateLabel = { live: 'Taking orders now', next: 'Early places open', soon:
         <img src="/art/doodle-10.webp" alt="" width="120" height="120" loading="lazy" />
         <p>Nothing in your Sunday order yet.</p>
         <a class="btn" href="/shop" data-basket-close>Choose a drink</a>
+        <button type="button" class="again" data-again hidden>Same as last time</button>
       </div>
       <ul class="lines" data-lines></ul>
+      <button type="button" class="make" data-make hidden>Make it a crew order: 10% off</button>
     </div>
     <form class="drawer-foot" data-order-form>
       <p class="total">Total <strong data-total>₦0</strong></p>
@@ -34,6 +37,7 @@ const stateLabel = { live: 'Taking orders now', next: 'Early places open', soon:
         <label>Your name<input name="name" autocomplete="name" required maxlength="80" pattern=".*\S.*" title="Type your name" /></label>
         <label>Phone number<input name="phone" type="tel" required maxlength="30" autocomplete="tel" inputmode="tel" /></label>
       </div>
+      <label class="offers"><input type="checkbox" name="offers" /> Send me offers on WhatsApp</label>
       <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
       <p class="err" data-err role="alert"></p>
       <button type="submit" class="btn" data-order disabled>Place my order</button>
@@ -63,7 +67,41 @@ const stateLabel = { live: 'Taking orders now', next: 'Early places open', soon:
       <label>Delivery address<input name="address" required maxlength="200" autocomplete="street-address" placeholder="House number, street, area" /></label>
       <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
       <p class="err dark" data-weekly-err role="alert"></p>
+      <p class="fee">Delivery cost applies.</p>
       <button type="submit" class="go">Send my request</button>
+    </form>
+  </section>
+
+  <section class="panel" data-panel="own" hidden>
+    <form class="panel-form" data-own-form>
+      <fieldset class="stage" data-stage="1">
+        <p class="of">Step 1 of 2: your crew</p>
+        <label>Crew name<input name="crewName" required maxlength="40" /></label>
+        <div class="purposes" role="radiogroup" aria-label="What is the crew for?">
+          {Object.entries(PURPOSES).map(([id, icon], i) => (
+            <label><input type="radio" name="purpose" value={id} checked={i === 0} /><span><b aria-hidden="true">{icon}</b>{id}</span></label>
+          ))}
+        </div>
+        <label>Where the crew meets<input name="place" required maxlength="200" autocomplete="street-address" /></label>
+        <label>Best time<select name="time" required>{TIMES.map((t) => <option>{t}</option>)}</select></label>
+        <button type="button" class="go" data-next>Next: bottles</button>
+      </fieldset>
+      <fieldset class="stage" data-stage="2" hidden>
+        <p class="of">Step 2 of 2: at least 3 bottles</p>
+        {products.filter((p) => p.range !== 'kids').flatMap((p) => p.sizes.map((z) => (
+          <label class="pick"><span>{p.name}, {z.label}<small>₦{z.price.toLocaleString('en-NG')}</small></span>
+            <input type="number" min="0" max="30" value="0" inputmode="numeric" data-product={p.id} data-size={z.id} /></label>
+        )))}
+        <p class="sum" data-sum aria-live="polite"></p>
+        <label>Your name<input name="name" required maxlength="80" autocomplete="name" pattern=".*\S.*" title="Type your name" /></label>
+        <label>Phone number<input name="phone" type="tel" required maxlength="30" autocomplete="tel" inputmode="tel" /></label>
+        <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <p class="fee">Delivery cost applies.</p>
+        <label class="offers"><input type="checkbox" name="offers" /> Send me offers on WhatsApp</label>
+        <p class="err dark" data-own-err role="alert"></p>
+        <button type="submit" class="go" data-own-send>Place crew order</button>
+        <button type="button" class="back" data-back>Back</button>
+      </fieldset>
     </form>
   </section>
 
@@ -86,6 +124,12 @@ const stateLabel = { live: 'Taking orders now', next: 'Early places open', soon:
       <div class="map" data-map hidden></div>
       <label>Your name<input name="name" required maxlength="80" autocomplete="name" pattern=".*\S.*" title="Type your name" /></label>
       <label>Your email<input name="email" type="email" required maxlength="120" autocomplete="email" /></label>
+      <label>When are you usually available?
+        <select name="time" required>
+          <option value="" disabled selected>Pick a time</option>
+          {TIMES.map((t) => <option>{t}</option>)}
+        </select>
+      </label>
       <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
       <p class="err dark" data-crew-err role="alert"></p>
       <button type="submit" class="go" data-send disabled>Send my request</button>
@@ -94,9 +138,15 @@ const stateLabel = { live: 'Taking orders now', next: 'Early places open', soon:
 
   <div class="thanks" data-thanks hidden role="status">
     <h3 data-thanks-title>Order received</h3>
-    <p data-thanks-text></p>
-    <a class="btn" href="/shop" data-basket-close>Keep shopping</a>
-    <button type="button" class="more" data-order-tab="kids">Set up a weekly fridge for the kids</button>
+    <ol class="done-steps" data-done-steps></ol>
+    <div class="after">
+      <button type="button" class="btn" data-share-crew hidden>Copy and share crew link</button>
+      <a class="more" data-who hidden>See who joined (keep this link private)</a>
+      <button type="button" class="btn" data-share-ref hidden>Copy and share referral link</button>
+      <p class="perk" data-perk hidden>Tell a friend, get 10% off your next order.</p>
+      <a class="btn" href="/shop" data-basket-close>Keep shopping</a>
+      <button type="button" class="more" data-order-tab="kids">Set up a weekly fridge for the kids</button>
+    </div>
   </div>
 </dialog>
 
@@ -115,6 +165,7 @@ const stateLabel = { live: 'Taking orders now', next: 'Early places open', soon:
   .drawer-close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
 
   .tabs { display: flex; gap: 6px; padding: 4px 20px 0; }
+  .drawer .tabs[hidden] { display: none; }
   .tabs [role=tab] { flex: 1; min-height: 46px; padding: 0 8px; border: 0; border-radius: 14px 14px 0 0; background: #eef1ee; color: var(--green-deep); font: 600 .88rem var(--font-body); cursor: pointer; }
   .tabs [role=tab][aria-selected=true] { background: var(--leaf-deep); color: #fff; }
   .tabs [role=tab]:focus-visible { outline: 3px solid var(--blush); outline-offset: -3px; }
@@ -159,6 +210,8 @@ const stateLabel = { live: 'Taking orders now', next: 'Early places open', soon:
   .drawer .err.dark { color: #b3261e; }
   .drawer .err.dark a { color: var(--green-deep); }
   .drawer .trap { position: absolute; left: -9999px; }
+  .drawer .offers { display: flex; gap: 10px; align-items: center; min-height: 32px; font-size: .85rem; }
+  .drawer .offers input { width: 20px; min-height: 20px; height: 20px; }
 
   .panel-form { display: grid; align-content: start; gap: 14px; flex: 1; min-height: 0; overflow-y: auto; padding: 18px 24px 28px; }
   .panel-form .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
@@ -193,7 +246,41 @@ const stateLabel = { live: 'Taking orders now', next: 'Early places open', soon:
   .thanks[hidden] { display: none; }
   .thanks h3 { margin: 0; font: 400 clamp(2.6rem, 8vw, 3.4rem)/1 var(--font-display); text-transform: uppercase; color: var(--leaf); }
   .thanks p { margin: 0; max-width: 34ch; }
+  .thanks { overflow-y: auto; align-content: safe center; }
   .thanks .btn { border: 0; }
+  .thanks [hidden] { display: none; }
+  .done-steps { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+  .done-steps li { display: grid; grid-template-columns: 32px 1fr; gap: 12px; position: relative; counter-increment: step; opacity: 0; animation: slam .45s cubic-bezier(.3,1.6,.5,1) forwards; animation-delay: calc(var(--i) * .8s); }
+  .done-steps li::before { content: counter(step); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--leaf-deep); color: #fff; font-weight: 600; }
+  .done-steps li:not(:last-child)::after { content: ''; position: absolute; left: 15px; top: 34px; bottom: -14px; width: 2px; background: var(--leaf); transform-origin: top; scale: 1 0; animation: grow .5s forwards; animation-delay: calc(var(--i) * .8s + .35s); }
+  @keyframes slam { from { opacity: 0; scale: 1.15; translate: 0 -8px; } to { opacity: 1; } }
+  @keyframes grow { to { scale: 1 1; } }
+  .after { display: grid; justify-items: start; gap: 10px; opacity: 0; animation: wiggle .6s forwards; animation-delay: calc(var(--n, 1) * .8s); }
+  @keyframes wiggle { 0% { opacity: 0; translate: 0 16px; } 50% { opacity: 1; rotate: -1.5deg; } 75% { rotate: 1.5deg; } 100% { opacity: 1; } }
+  .perk { font-size: .85rem; }
+  .busy::before { content: ''; width: 18px; height: 18px; margin-right: 10px; border: 3px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
+  @keyframes spin { to { rotate: 360deg; } }
+  .stage { display: grid; gap: 12px; margin: 0; padding: 0; border: 0; min-width: 0; }
+  .stage[hidden] { display: none; }
+  .of { margin: 0; font-weight: 600; font-size: .85rem; color: var(--leaf-deep); }
+  .drawer .pick { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: .9rem; }
+  .pick small { display: block; opacity: .65; }
+  .drawer .pick input { width: 76px; }
+  .sum { margin: 0; padding: 12px 14px; border-radius: 16px; background: #fff4d6; font-weight: 600; }
+  .back { min-height: 44px; border: 0; background: none; text-decoration: underline; font: 600 .9rem var(--font-body); color: inherit; cursor: pointer; }
+  .make { width: 100%; min-height: 46px; margin-bottom: 12px; border: 0; border-radius: 999px; background: #fff4d6; color: var(--green-deep); font: 600 .95rem var(--font-body); cursor: pointer; }
+  .make[hidden] { display: none; }
+  .purposes { display: flex; flex-wrap: wrap; gap: 6px; }
+  .purposes label { position: relative; }
+  .purposes input { position: absolute; opacity: 0; inset: 0; }
+  .purposes span { display: grid; justify-items: center; width: 68px; padding: 8px 0; border-radius: 14px; background: #fff; text-transform: capitalize; cursor: pointer; }
+  .purposes b { font-size: 1.7rem; filter: drop-shadow(0 3px 2px rgb(0 0 0 / .2)); }
+  .purposes input:checked + span { box-shadow: 0 0 0 2px var(--leaf-deep); }
+  .purposes input:focus-visible + span { outline: 3px solid var(--blush); }
+  .again { border: 0; background: none; text-decoration: underline; font: 600 .95rem var(--font-body); color: inherit; min-height: 44px; cursor: pointer; }
+  .again[hidden] { display: none; }
+  .fee { margin: 0; font-weight: 600; font-size: .85rem; }
+  @media (prefers-reduced-motion: reduce) { .done-steps li, .done-steps li::after, .after { animation: none; opacity: 1; scale: none; } }
   .thanks .more[hidden] { display: none; }
   .thanks .more { min-height: 48px; padding: 0 20px; border: 2px solid var(--leaf-deep); border-radius: 999px; background: none; color: var(--leaf-deep); font: 600 .95rem var(--font-body); cursor: pointer; }
   @media (max-width: 480px) { .drawer { border-radius: 0; } .fields, .panel-form .pair { grid-template-columns: minmax(0, 1fr); } .tabs { padding-inline: 12px; } .tabs [role=tab] { font-size: .8rem; } }
@@ -201,7 +288,9 @@ const stateLabel = { live: 'Taking orders now', next: 'Early places open', soon:
 
 <script>
   import { products, site } from '../data/catalog';
-  import { formatNaira, priceBasket, setQty } from '../lib/basket';
+  import { formatNaira, parseBasket, priceBasket, setQty } from '../lib/basket';
+  import { chime, ready } from '../lib/chime';
+  import { CREW_MIN, CREW_OFF } from '../lib/api';
   import { basketStore } from '../lib/client';
   import { closeDialog, closeOnBackdrop, openDialog } from '../lib/dialog';
   import { insideArea, type Point } from '../lib/area';
@@ -227,9 +316,10 @@ const stateLabel = { live: 'Taking orders now', next: 'Early places open', soon:
   const hints: Record<string, string> = {
     sunday: `You are ordering for ${delivery}. Add your bottles, then your name and phone.`,
     kids: 'You are setting up a weekly fridge refill for your child. We deliver, so we need your address.',
-    crew: 'You are joining the crew. Pick your area and check your address.',
+    crew: 'You are joining the area crew. Pick your area and check your address.',
+    own: 'Start your own crew: order 3 or more, get 10% off and a link for friends.',
   };
-  const titles: Record<string, string> = { sunday: 'This Sunday', kids: 'For my kids', crew: 'Join the crew' };
+  const titles: Record<string, string> = { sunday: 'This Sunday', kids: 'For my kids', crew: 'Area crew', own: 'Your own crew' };
 
   // Shows one kind of order at a time, so the customer always knows which one they are making.
   function show(tab: string) {
@@ -241,13 +331,28 @@ const stateLabel = { live: 'Taking orders now', next: 'Early places open', soon:
     whatnow.hidden = false;
     drawer.querySelector('.tabs')!.removeAttribute('hidden');
   }
-  const done = (heading: string, text: string) => {
+  const share = (selector: string, url: string, title: string, text: string) => {
+    const button = q<HTMLButtonElement>(selector);
+    button.hidden = false;
+    button.onclick = () => { closeDialog(drawer); window.dispatchEvent(new CustomEvent('zaliva-share', { detail: { url, title, text } })); };
+  };
+  // Each step is a list of words; a part wrapped in an array is shown in bold.
+  const done = (heading: string, ...steps: (string | string[])[][]) => {
     panels.forEach((p) => (p.hidden = true));
     whatnow.hidden = true;
     q<HTMLElement>('.tabs').hidden = true;
     q('[data-thanks-title]').textContent = heading;
     q<HTMLElement>('.thanks .more').hidden = heading === 'Got it';
-    q('[data-thanks-text]').textContent = text;
+    q('[data-done-steps]').replaceChildren(...steps.map((parts, i) => {
+      const li = el('li');
+      li.style.setProperty('--i', String(i));
+      const text = el('span');
+      text.append(...parts.map((p) => (Array.isArray(p) ? el('b', p[0]) : p) as Node | string));
+      li.append(text);
+      return li;
+    }));
+    q<HTMLElement>('.after').style.setProperty('--n', String(steps.length));
+    ['[data-share-crew]', '[data-who]', '[data-share-ref]', '[data-perk]'].forEach((sel) => (q<HTMLElement>(sel).hidden = true));
     thanks.hidden = false;
   };
   tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.tab!)));
@@ -277,6 +382,8 @@ const stateLabel = { live: 'Taking orders now', next: 'Early places open', soon:
     node.className = className;
     return node;
   };
+  const last = () => { try { return parseBasket(localStorage.getItem('zaliva-last'), products); } catch { return []; } };
+  q('[data-again]').addEventListener('click', () => basketStore.set(last()));
   basketStore.subscribe((basket) => {
     const { items, total } = priceBasket(basket, products);
     const focused = (document.activeElement as HTMLElement | null)?.dataset.key;
@@ -318,6 +425,9 @@ const stateLabel = { live: 'Taking orders now', next: 'Early places open', soon:
     list.hidden = count === 0;
     q('[data-total]').textContent = formatNaira(total);
     form.querySelector<HTMLButtonElement>('[data-order]')!.disabled = count === 0;
+    q<HTMLElement>('[data-make]').hidden = count < CREW_MIN;
+    q('[data-total]').textContent = formatNaira(total);
+    q<HTMLElement>('[data-again]').hidden = !last().length;
   });
 
   const err = q<HTMLElement>('[data-err]');
@@ -330,15 +440,106 @@ const stateLabel = { live: 'Taking orders now', next: 'Early places open', soon:
     const phone = String(data.get('phone')).trim();
     const button = form.querySelector<HTMLButtonElement>('[data-order]')!;
     button.disabled = true;
+    button.classList.add('busy');
+    button.textContent = 'Placing your order';
+    ready();
     err.textContent = '';
     const saved = await saveRequest({
-      kind: 'order', name, phone, website: data.get('website'), delivery,
+      kind: 'order', name, phone, website: data.get('website'), delivery, offers: data.has('offers'),
       items: priced.items.map((i) => ({ name: i.name, sizeLabel: i.sizeLabel, qty: i.qty, subtotal: i.subtotal })), total: priced.total,
     });
-    if (!saved) { showFailure(err, whatsappUrl(site.whatsapp, buildOrderMessage(priced, { name }))); button.disabled = false; return; }
-    basketStore.set([]);
+    button.classList.remove('busy');
+    if (!saved) { showFailure(err, whatsappUrl(site.whatsapp, buildOrderMessage(priced, { name }))); button.disabled = false; button.textContent = 'Place my order'; return; }
+    button.textContent = '✓ Done';
+    chime();
+    await new Promise((r) => setTimeout(r, 600));
+    button.textContent = 'Place my order';
+    try { localStorage.setItem('zaliva-last', JSON.stringify(basketStore.get())); } catch { /* storage blocked */ }
     form.reset();
-    done('Order received', `Thank you, ${name}. We will message you on ${phone} on WhatsApp to confirm payment. We meet you on ${delivery}.`);
+    basketStore.set([]);
+    done('Order received',
+      ['Your order is in.'],
+      ['We will message ', [phone], ' on WhatsApp to process payment.'],
+      [`Thank you, ${name}. We meet you with your drinks fresh on ${delivery}.`]);
+    referral(saved.code);
+  });
+
+  const referral = (code?: string) => {
+    if (!code) return;
+    q<HTMLElement>('[data-perk]').hidden = false;
+    share('[data-share-ref]', `${location.origin}/?ref=${code}`, 'Tell a friend', 'I order Zaliva tiger nut drink. Try it:');
+    // Counted for the owner; it never holds up the sharing.
+    q('[data-share-ref]').addEventListener('click', () => navigator.sendBeacon('/api/share', code), { once: true });
+  };
+
+  // ---- Start a crew: the crew first, then the bottles.
+  const ownForm = q<HTMLFormElement>('[data-own-form]');
+  const ownErr = q<HTMLElement>('[data-own-err]');
+  const stages = [...ownForm.querySelectorAll<HTMLFieldSetElement>('[data-stage]')];
+  const counts = [...ownForm.querySelectorAll<HTMLInputElement>('[data-product]')];
+  const toStage = (n: string) => { stages.forEach((s) => (s.hidden = s.dataset.stage !== n)); ownForm.scrollTop = 0; };
+  const ownPriced = () => priceBasket(counts
+    .map((i) => ({ productId: i.dataset.product!, sizeId: i.dataset.size as 'big' | 'small', qty: Math.floor(Number(i.value)) }))
+    .filter((l) => l.qty > 0), products);
+  const sum = () => {
+    const { items, total } = ownPriced();
+    const n = items.reduce((a, i) => a + i.qty, 0);
+    q('[data-sum]').textContent = n < CREW_MIN
+      ? `Add ${CREW_MIN - n} more to start your crew.`
+      : `${n} bottles: ${formatNaira(total - Math.round(total * CREW_OFF))} (10% off ${formatNaira(total)})`;
+  };
+  // Bottles already in the basket are carried over.
+  q('[data-tab="own"]').addEventListener('click', () => fill());
+  const fill = () => {
+    for (const line of basketStore.get()) {
+      const box = counts.find((i) => i.dataset.product === line.productId && i.dataset.size === line.sizeId);
+      if (box) box.value = String(line.qty);
+    }
+    sum();
+  };
+  q('[data-make]').addEventListener('click', () => { show('own'); fill(); });
+  counts.forEach((i) => i.addEventListener('input', sum));
+  q('[data-next]').addEventListener('click', () => {
+    const fields = [...stages[0].querySelectorAll<HTMLInputElement>('input, select')];
+    if (fields.every((f) => f.reportValidity())) toStage('2');
+  });
+  q('[data-back]').addEventListener('click', () => toStage('1'));
+  ownForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (stages[1].hidden) { q<HTMLButtonElement>('[data-next]').click(); return; }
+    const priced = ownPriced();
+    if (priced.items.reduce((a, i) => a + i.qty, 0) < CREW_MIN) { ownErr.textContent = `A crew starts at ${CREW_MIN} bottles.`; return; }
+    const data = new FormData(ownForm);
+    const name = String(data.get('name')).trim();
+    const phone = String(data.get('phone')).trim();
+    const crew = { name: String(data.get('crewName')).trim(), purpose: data.get('purpose'), place: String(data.get('place')).trim(), time: data.get('time') };
+    const button = q<HTMLButtonElement>('[data-own-send]');
+    button.disabled = true;
+    button.classList.add('busy');
+    ready();
+    ownErr.textContent = '';
+    const saved = await saveRequest({
+      kind: 'order', name, phone, website: data.get('website'), crew, offers: data.has('offers'),
+      items: priced.items.map((i) => ({ name: i.name, sizeLabel: i.sizeLabel, qty: i.qty, subtotal: i.subtotal })), total: priced.total,
+    });
+    button.disabled = false;
+    button.classList.remove('busy');
+    if (!saved) { showFailure(ownErr, whatsappUrl(site.whatsapp, buildOrderMessage(priced, { name }))); return; }
+    chime();
+    ownForm.reset();
+    toStage('1');
+    basketStore.set([]);
+    done('Crew started',
+      [`${crew.name} is in.`],
+      ['We will message ', [phone], ' on WhatsApp to process payment.'],
+      [`Thank you, ${name}. We will bring your crew its drinks fresh. Delivery cost applies.`]);
+    referral(saved.code);
+    if (saved.code && saved.key) {
+      share('[data-share-crew]', `${location.origin}/join?c=${saved.code}`, 'Invite your crew', `Join my Zaliva crew, ${crew.name}.`);
+      const who = q<HTMLAnchorElement>('[data-who]');
+      who.href = `/join?k=${saved.key}`;
+      who.hidden = false;
+    }
   });
 
   // ---- For my kids: the weekly fridge
@@ -357,7 +558,7 @@ const stateLabel = { live: 'Taking orders now', next: 'Early places open', soon:
     go.disabled = false;
     if (!saved) { showFailure(weeklyErr, whatsappUrl(site.whatsapp, buildWeeklyMessage(f))); return; }
     weeklyForm.reset();
-    done('Got it', `Thank you, ${f.name}. We will message you on ${f.phone} to confirm your ${f.day} delivery of ${f.bottles} bottles.`);
+    done('Got it', ['Your request is in.'], ['We will message ', [f.phone], ` to confirm your ${f.day} delivery of ${f.bottles} bottles. Delivery cost applies.`], [`Thank you, ${f.name}.`]);
   });
 
   // ---- Join the crew: pick an area, check the address, join
@@ -420,16 +621,16 @@ const stateLabel = { live: 'Taking orders now', next: 'Early places open', soon:
     const name = String(data.get('name') ?? '').trim();
     const email = String(data.get('email') ?? '').trim();
     const areaName = outside ? foundArea : chosen().value;
-    const body = { name, email, area: areaName, address: String(data.get('address') ?? ''), outside };
+    const body = { name, email, area: areaName, address: String(data.get('address') ?? ''), outside, time: String(data.get('time') ?? '') };
     send.disabled = true;
     crewErr.textContent = '';
     const saved = await saveRequest({ kind: 'crew', ...body, website: data.get('website') });
     if (!saved) { showFailure(crewErr, whatsappUrl(site.whatsapp, buildCrewMessage(body))); send.disabled = false; return; }
     crewForm.reset();
     resetCheck();
-    done('You are in the crew', outside
-      ? `Thank you, ${name}. We are not in ${foundArea} yet. We will email ${email} the moment we are on our way.`
-      : `Thank you, ${name}. You are in the ${areaName} crew. We will email ${email} with your first order details.`);
+    done('You are in the crew', [`Thank you, ${name}.`], outside
+      ? [`We are not in ${foundArea} yet. We will email `, [email], ' the moment we are on our way.']
+      : [`You are in the ${areaName} crew. We will email `, [email], ' with your first order details.']);
   });
 
   show('sunday');

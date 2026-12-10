@@ -1,0 +1,61 @@
+<dialog class="share" data-share aria-labelledby="share-title">
+  <h2 id="share-title" data-share-title>Share your link</h2>
+  <p data-share-note></p>
+  <ul>
+    <li><a data-to="whatsapp" target="_blank" rel="noopener">WhatsApp</a></li>
+    <li><a data-to="x" target="_blank" rel="noopener">X (Twitter)</a></li>
+    <li><a data-to="telegram" target="_blank" rel="noopener">Telegram</a></li>
+    <li><a data-to="facebook" target="_blank" rel="noopener">Facebook</a></li>
+  </ul>
+  <input readonly data-share-link aria-label="Your link" />
+  <button type="button" data-share-copy>Copy link</button>
+  <button type="button" class="close" data-share-close>Close</button>
+</dialog>
+
+<style>
+  .share[open] { display: grid; gap: 12px; width: min(92vw, 380px); padding: 28px; border: 0; border-radius: 28px; color: var(--green-deep); animation: pop .35s cubic-bezier(.3,1.5,.5,1); }
+  .share::backdrop { background: rgb(11 51 32 / .5); }
+  @keyframes pop { from { scale: .85; opacity: 0; } }
+  h2 { margin: 0; font-size: 1.8rem; color: var(--pink); }
+  p { margin: 0; }
+  ul { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  a, button { display: grid; place-items: center; width: 100%; min-height: 48px; border: 0; border-radius: 999px; background: #eef1ee; color: inherit; font: 600 .95rem var(--font-body); text-decoration: none; cursor: pointer; }
+  [data-share-copy] { background: var(--leaf-deep); color: #fff; }
+  .close { background: none; text-decoration: underline; }
+  input { min-height: 44px; padding: 0 12px; border: 2px solid #e1e8e3; border-radius: 12px; font: 500 .85rem var(--font-body); color: inherit; }
+</style>
+
+<script>
+  import { closeDialog, closeOnBackdrop, openDialog } from '../lib/dialog';
+
+  const box = document.querySelector<HTMLDialogElement>('[data-share]')!;
+  const q = <T extends Element>(sel: string) => box.querySelector<T>(sel)!;
+  const field = q<HTMLInputElement>('[data-share-link]');
+  const copy = q<HTMLButtonElement>('[data-share-copy]');
+  const copyText = async () => {
+    try { await navigator.clipboard.writeText(field.value); copy.textContent = 'Copied ✓'; }
+    catch { field.select(); copy.textContent = 'Press and hold the link to copy'; }
+  };
+
+  window.addEventListener('zaliva-share', ((e: CustomEvent<{ url: string; title: string; text: string }>) => {
+    const { url, title, text } = e.detail;
+    const u = encodeURIComponent(url);
+    const t = encodeURIComponent(text);
+    const links: Record<string, string> = {
+      whatsapp: `https://wa.me/?text=${t}%20${u}`,
+      x: `https://twitter.com/intent/tweet?text=${t}&url=${u}`,
+      telegram: `https://t.me/share/url?url=${u}&text=${t}`,
+      facebook: `https://www.facebook.com/sharer/sharer.php?u=${u}`,
+    };
+    box.querySelectorAll<HTMLAnchorElement>('[data-to]').forEach((a) => (a.href = links[a.dataset.to!]));
+    q('[data-share-title]').textContent = title;
+    q('[data-share-note]').textContent = text;
+    field.value = url;
+    copy.textContent = 'Copy link';
+    openDialog(box);
+    void copyText();
+  }) as EventListener);
+  copy.addEventListener('click', copyText);
+  q('[data-share-close]').addEventListener('click', () => closeDialog(box));
+  closeOnBackdrop(box);
+</script>

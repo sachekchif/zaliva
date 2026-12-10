@@ -1,0 +1,128 @@
+---
+import Base from '../layouts/Base.astro';
+import { products } from '../data/catalog';
+---
+<Base title="Join a Zaliva crew">
+  <section class="join">
+    <h1 data-heading>Join the crew</h1>
+    <p data-about>Opening your crew…</p>
+
+    <div data-owner hidden>
+      <ul data-joined></ul>
+      <button type="button" class="btn" data-invite>Copy and share crew link</button>
+    </div>
+
+    <form data-form hidden>
+      <fieldset>
+        <legend>Where are you?</legend>
+        <label><input type="radio" name="where" value="crew" checked /> With the crew</label>
+        <label><input type="radio" name="where" value="elsewhere" /> Somewhere else</label>
+      </fieldset>
+      <fieldset>
+        <legend>How many bottles?</legend>
+        {products.flatMap((p) => p.sizes.map((s) => (
+          <label class="row"><span>{p.name}, {s.label}: ₦{s.price.toLocaleString('en-NG')}</span>
+            <input type="number" min="0" max="30" value="0" inputmode="numeric" data-product={p.id} data-size={s.id} /></label>
+        )))}
+      </fieldset>
+      <label>Your name<input name="name" required maxlength="80" autocomplete="name" pattern=".*\S.*" /></label>
+      <label>Phone number<input name="phone" type="tel" required maxlength="30" autocomplete="tel" inputmode="tel" /></label>
+      <label data-address hidden>Delivery address<input name="address" maxlength="200" autocomplete="street-address" /></label>
+      <p class="fee" data-fee hidden>Delivery cost applies.</p>
+      <label class="offers"><input type="checkbox" name="offers" /> Send me offers on WhatsApp</label>
+      <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <p class="err" data-err role="alert"></p>
+      <button type="submit" class="btn">Place my order</button>
+    </form>
+  </section>
+</Base>
+
+<style>
+  .join { max-width: 520px; margin: 0 auto; padding: 24px var(--edge) 80px; }
+  form, ul { display: grid; gap: 14px; padding: 0; list-style: none; }
+  fieldset { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; }
+  label { display: grid; gap: 4px; }
+  fieldset label { display: flex; gap: 10px; align-items: center; min-height: 40px; }
+  .row { justify-content: space-between; }
+  input:not([type=radio]):not([type=checkbox]) { min-height: 46px; padding: 0 12px; border: 2px solid #e1e8e3; border-radius: 12px; font: inherit; }
+  .row input { width: 80px; }
+  .fee, .err { margin: 0; font-weight: 600; }
+  .err { color: #b3261e; }
+  .offers { display: flex; gap: 10px; align-items: center; }
+  .offers input { width: 20px; height: 20px; }
+  .trap { position: absolute; left: -9999px; }
+  [hidden] { display: none !important; }
+</style>
+
+<script>
+  import { products, site } from '../data/catalog';
+  import { PURPOSES } from '../lib/api';
+  import { priceBasket, type Basket } from '../lib/basket';
+  import { chime, ready } from '../lib/chime';
+  import { buildOrderMessage, whatsappUrl } from '../lib/order';
+  import { saveRequest, showFailure } from '../lib/send';
+
+  const q = <T extends Element>(sel: string) => document.querySelector<T>(sel)!;
+  const params = new URLSearchParams(location.search);
+  const form = q<HTMLFormElement>('[data-form]');
+  const about = q<HTMLElement>('[data-about]');
+  const address = q<HTMLElement>('[data-address]');
+
+  async function open() {
+    const key = params.get('k');
+    try {
+      const res = await fetch(`/api/crew?${key ? 'k=' + encodeURIComponent(key) : 'c=' + encodeURIComponent(params.get('c') ?? '')}`);
+      const crew = await res.json();
+      if (!crew.ok) { about.textContent = crew.error; return; }
+      q('[data-heading]').textContent = `${PURPOSES[crew.purpose] ?? ''} ${crew.name}`;
+      about.textContent = `${crew.time} crew.`;
+      if (!key) { form.hidden = false; return; }
+      about.textContent = crew.joined.length ? 'Who has joined:' : 'Nobody has joined yet. Share your link.';
+      q('[data-joined]').replaceChildren(...crew.joined.map((j: { name: string; bottles: number }) => {
+        const li = document.createElement('li');
+        li.textContent = `${j.name}: ${j.bottles} bottle${j.bottles === 1 ? '' : 's'}`;
+        return li;
+      }));
+      q<HTMLElement>('[data-owner]').hidden = false;
+      q('[data-invite]').addEventListener('click', () => window.dispatchEvent(new CustomEvent('zaliva-share', {
+        detail: { url: `${location.origin}/join?c=${crew.code}`, title: 'Invite your crew', text: `Join my Zaliva crew, ${crew.name}.` },
+      })));
+    } catch {
+      about.textContent = 'We could not open this crew just now. Please try again.';
+    }
+  }
+
+  form.querySelectorAll<HTMLInputElement>('input[name=where]').forEach((r) => r.addEventListener('change', () => {
+    const away = r.value === 'elsewhere';
+    address.hidden = !away;
+    address.querySelector('input')!.required = away;
+    q<HTMLElement>('[data-fee]').hidden = !away;
+  }));
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    ready();
+    const basket: Basket = [...form.querySelectorAll<HTMLInputElement>('[data-product]')]
+      .map((i) => ({ productId: i.dataset.product!, sizeId: i.dataset.size as 'big' | 'small', qty: Math.floor(Number(i.value)) }))
+      .filter((l) => l.qty > 0);
+    const priced = priceBasket(basket, products);
+    const err = q<HTMLElement>('[data-err]');
+    if (!priced.items.length) { err.textContent = 'Choose at least one bottle.'; return; }
+    const data = new FormData(form);
+    const name = String(data.get('name')).trim();
+    const phone = String(data.get('phone')).trim();
+    const button = form.querySelector('button')!;
+    button.disabled = true;
+    button.textContent = 'Sending…';
+    err.textContent = '';
+    const saved = await saveRequest({
+      kind: 'order', name, phone, website: data.get('website'), offers: data.has('offers'), join: params.get('c'), where: data.get('where'), address: data.get('address'),
+      items: priced.items.map((i) => ({ name: i.name, sizeLabel: i.sizeLabel, qty: i.qty, subtotal: i.subtotal })), total: priced.total,
+    });
+    if (!saved) { showFailure(err, whatsappUrl(site.whatsapp, buildOrderMessage(priced, { name }))); button.disabled = false; button.textContent = 'Place my order'; return; }
+    chime();
+    form.hidden = true;
+    about.textContent = `Order received. We will message ${phone} on WhatsApp to process payment. Thank you, ${name}.`;
+  });
+  open();
+</script>

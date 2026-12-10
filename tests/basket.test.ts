@@ -32,8 +32,8 @@ describe('basket', () => {
   });
   it('prices the lines', () => {
     const priced = priceBasket([{ ...one[0], qty: 2 }, { productId: 'tiger-nut', sizeId: 'small', qty: 1 }], products);
-    expect(priced.total).toBe(6500);
-    expect(priced.items[0]).toMatchObject({ name: 'Tiger Nut Drink', sizeLabel: '600ml', qty: 2, unit: 2500, subtotal: 5000 });
+    expect(priced.total).toBe(5000);
+    expect(priced.items[0]).toMatchObject({ name: 'Tiger Nut Drink', sizeLabel: '50cl', qty: 2, unit: 2000, subtotal: 4000 });
   });
   it('writes naira', () => expect(formatNaira(6500)).toBe('₦6,500'));
 });

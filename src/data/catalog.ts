@@ -54,8 +54,8 @@ export const products: Product[] = [
     range: 'main',
     ingredients,
     sizes: [
-      { id: 'big', label: '600ml', volume: '600ml', price: 2500, image: '/art/bottle-front.webp' },
-      { id: 'small', label: '500ml', volume: '500ml', price: 1500, image: '/art/bottle-front.webp' },
+      { id: 'big', label: '50cl', volume: '50cl', price: 2000, image: '/art/bottle-front.webp' },
+      { id: 'small', label: '25cl', volume: '25cl', price: 1000, image: '/art/bottle-front.webp' },
     ],
   },
   {
@@ -65,8 +65,7 @@ export const products: Product[] = [
     range: 'zobo',
     ingredients: [],
     sizes: [
-      { id: 'big', label: '600ml', volume: '600ml', price: 2000, image: '/art/zobo-pouch.webp' },
-      { id: 'small', label: '500ml', volume: '500ml', price: 1500, image: '/art/zobo-pouch.webp' },
+      { id: 'small', label: '250ml', volume: '250ml', price: 500, image: '/art/zobo-pouch.webp' },
     ],
   },
   {

@@ -2,50 +2,83 @@
 import Base from '../layouts/Base.astro';
 
 const kinds = [
-  { src: '/photos/venue-wedding.webp', title: 'Weddings', words: 'A bottle at every seat, with the couple\'s names on the label.' },
-  { src: '/photos/event-run.webp', title: 'Run clubs and tournaments', words: 'Cold bottles at the finish line, in your club colours.' },
-  { src: '/photos/venue-centre.webp', title: 'Conferences and awards', words: 'Your company name on every bottle on the refreshment table.' },
-  { src: '/photos/event-party.webp', title: 'Birthdays and school days', words: 'A label made for the celebrant, or for the whole class.' },
+  { id: 'wedding', tab: 'Weddings', src: '/photos/venue-wedding.webp', title: 'A bottle at every seat', words: 'The couple\'s names and date on the label, chilled and set on the tables before your guests sit down.', gets: ['Names and date on the label', 'Set at every seat', 'Extra bottles for the high table'] },
+  { id: 'sport', tab: 'Run clubs', src: '/photos/event-run.webp', title: 'Cold at the finish line', words: 'For run clubs, tournaments and gym days, in your club colours.', gets: ['Club colours and logo', 'Ice cold on arrival', 'Easy to hand out'] },
+  { id: 'work', tab: 'Corporate', src: '/photos/venue-centre.webp', title: 'Your company on the table', words: 'Conferences, awards, launches and office days, with your company name on every bottle.', gets: ['Company name and logo', 'Set on the refreshment table', 'For staff days and guests'] },
+  { id: 'party', tab: 'Birthdays and schools', src: '/photos/event-party.webp', title: 'A label for the celebrant', words: 'Birthdays, naming days and school events, for one person or the whole class.', gets: ['A name or a message', 'Kids bottles on request', 'Fun for every table'] },
 ];
-const steps = [
-  ['Tell us about it', 'Your name, the event, the date and how many bottles.'],
-  ['We make the label', 'Send your logo in the chat and we set it on the bottle.'],
-  ['We bring the table', 'Cold bottles, with your name on every one.'],
+const day = [
+  ['Ask', 'Send us the event, the date and how many bottles.'],
+  ['We call you', 'We confirm the details, the price and delivery.'],
+  ['Your label', 'Send your logo in the chat and we set it on the bottle.'],
+  ['The day', 'Cold bottles arrive with your name on every one.'],
 ];
-const also = ['Shops and cafes', 'Church and community', 'Offices', 'Naming days', 'Reunions', 'Team gifts'];
+const sizes = [
+  { name: 'Table', guests: 'Up to 50 guests', bottles: 50, words: 'Small parties, meetings and naming days.' },
+  { name: 'Hall', guests: '50 to 200 guests', bottles: 150, words: 'Weddings, club events and office days.' },
+  { name: 'Grand', guests: 'More than 200 guests', bottles: 300, words: 'Big weddings, conferences and tournaments.' },
+];
+const asked = [
+  ['How much does it cost?', 'It depends on the number of bottles and the delivery. We tell you the price when we call, before anything is made. Delivery cost applies.'],
+  ['Can I use my own logo?', 'Yes. Send it in the chat after you ask, and we set it on the bottle label.'],
+  ['What if I do not know the number of bottles?', 'Start with your guest count. We can agree the final number on the call.'],
+];
 ---
 <Base title="Zaliva editions and bulk orders" overPicture>
   <section class="hero">
     <img class="bg" src="/photos/venue-wedding.webp" alt="" width="1400" height="788" />
     <div class="say">
       <h1><span class="w"><i>Your event</i></span><span class="w"><i>on the label</i></span></h1>
-      <p>The same cold tiger nut drink, with a bottle label made for your day.</p>
-      <a class="btn" href="#request">Ask for your edition</a>
+      <p>Cold tiger nut drink for weddings, run clubs, offices and parties.</p>
     </div>
-    <ul class="chips" aria-label="Edition basics"><li>Your name on every bottle</li><li>Any number of bottles</li><li>Cold and delivered to the table</li></ul>
+    <form class="finder" data-finder>
+      <label>Event<select name="kind">{kinds.map((k) => <option>{k.tab}</option>)}<option>Something else</option></select></label>
+      <label>Date<input type="date" name="when" /></label>
+      <label>Guests<input type="number" name="guests" min="1" inputmode="numeric" placeholder="100" /></label>
+      <button type="submit" class="btn">Get a quote</button>
+    </form>
   </section>
 
-  <div class="strip" aria-hidden="true"><div>{[...also, ...also, ...also].map((k) => <span>{k}</span>)}</div></div>
+  <section class="show">
+    <h2>What are you celebrating?</h2>
+    <div class="pills" role="tablist" aria-label="Kinds of event">
+      {kinds.map((k, i) => <button type="button" role="tab" data-kind={k.id} aria-selected={i === 0 ? 'true' : 'false'}>{k.tab}</button>)}
+    </div>
+    {kinds.map((k, i) => (
+      <article data-show={k.id} hidden={i !== 0}>
+        <img src={k.src} alt="" width="1400" height="788" loading="lazy" />
+        <div>
+          <h3>{k.title}</h3>
+          <p>{k.words}</p>
+          <ul>{k.gets.map((g) => <li>{g}</li>)}</ul>
+          <a class="btn" href="#request" data-pick-event={k.tab}>Plan this event</a>
+        </div>
+      </article>
+    ))}
+  </section>
 
-  <section class="kinds">
-    <h2>Made for the moments that matter</h2>
+  <section class="day">
+    <h2>How it runs</h2>
+    <ol>{day.map(([title, words]) => <li><h3>{title}</h3><p>{words}</p></li>)}</ol>
+  </section>
+
+  <section class="sizes">
+    <h2>Pick your crowd</h2>
     <ul>
-      {kinds.map((k) => (
+      {sizes.map((z) => (
         <li>
-          <img src={k.src} alt="" width="1400" height="788" loading="lazy" />
-          <div><h3>{k.title}</h3><p>{k.words}</p></div>
+          <h3>{z.name}</h3>
+          <p class="guests">{z.guests}</p>
+          <p>{z.words}</p>
+          <a class="btn" href="#request" data-pick-bottles={z.bottles}>Get a quote</a>
         </li>
       ))}
     </ul>
   </section>
 
-  <section class="how">
-    <h2>Three steps</h2>
-    <ol>
-      {steps.map(([title, words], i) => (
-        <li><span>{i + 1}</span><h3>{title}</h3><p>{words}</p></li>
-      ))}
-    </ol>
+  <section class="asked">
+    <h2>Before you ask</h2>
+    {asked.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
   </section>
 
   <section id="request" class="request">
@@ -57,7 +90,7 @@ const also = ['Shops and cafes', 'Church and community', 'Offices', 'Naming days
     </div>
     <div class="formwrap">
       <h2>Ask for your edition</h2>
-      <p>This opens WhatsApp with your request written out; attach your logo in the chat.</p>
+      <p>We call you back to confirm. You can attach your logo in the chat afterwards.</p>
       <div class="thanks" data-edition-thanks hidden role="status">
         <h2>Request received</h2>
         <p data-edition-thanks-text></p>
@@ -66,7 +99,7 @@ const also = ['Shops and cafes', 'Church and community', 'Offices', 'Naming days
       <form data-edition>
         <label>Your name<input name="name" required maxlength="80" autocomplete="name" pattern=".*\S.*" title="Type your name" /></label>
         <label>Phone number<input name="phone" type="tel" required maxlength="30" autocomplete="tel" inputmode="tel" /></label>
-        <label>Event or business<input name="event" required maxlength="120" pattern=".*\S.*" title="Type the event or business" data-event /></label>
+        <label>Event or business<input name="event" required maxlength="120" pattern=".*\S.*" title="Type the event or business" data-event-name /></label>
         <label>Date needed<input name="date" type="date" required /></label>
         <label>Number of bottles<input name="bottles" type="number" min="1" step="1" inputmode="numeric" required /></label>
         <label class="full">Notes (optional)<textarea name="notes" rows="4" maxlength="600"></textarea></label>
@@ -91,38 +124,52 @@ const also = ['Shops and cafes', 'Church and community', 'Offices', 'Naming days
   .w { display: block; overflow: hidden; }
   .w i { display: block; font-style: normal; animation: up 1s cubic-bezier(.2,.9,.3,1) both; }
   .w:nth-child(2) i { animation-delay: .15s; color: var(--blush); }
-  .say p { margin: 0 0 28px; max-width: 30ch; font: 500 clamp(1.2rem, 2vw, 1.7rem)/1.35 var(--font-title); animation: fade 1s .5s both; }
-  .say .btn { min-height: 56px; padding-inline: 34px; background: var(--blush); border-color: var(--blush); color: var(--leaf-deep); font-weight: 600; animation: fade 1s .7s both; }
-  .say .btn:hover { background: #fff; border-color: #fff; }
-  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; animation: fade 1s .9s both; }
-  .chips li { padding: 10px 18px; border-radius: 999px; background: rgb(255 255 255 / .14); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font: 600 .95rem var(--font-title); }
+  .say p { margin: 0; max-width: 30ch; font: 500 clamp(1.15rem, 2vw, 1.6rem)/1.35 var(--font-title); animation: fade 1s .5s both; }
   @keyframes up { from { translate: 0 105%; } }
   @keyframes fade { from { opacity: 0; translate: 0 16px; } }
   @keyframes settle { from { scale: 1.2; } }
 
-  .strip { overflow: hidden; background: var(--blush); color: var(--leaf-deep); padding-block: 16px; }
-  .strip div { display: flex; gap: 48px; width: max-content; animation: slide 36s linear infinite; font: 400 clamp(1.4rem, 2.6vw, 2.2rem) var(--font-display); text-transform: uppercase; }
-  .strip span::after { content: '•'; margin-left: 48px; }
-  @keyframes slide { to { translate: -33.333% 0; } }
+  /* The booking bar every events page starts with. */
+  .finder { position: relative; z-index: 2; display: grid; grid-template-columns: 1.4fr 1fr 1fr auto; align-items: end; gap: 12px; padding: 16px; border-radius: 28px; background: #fff; color: var(--leaf-deep); box-shadow: 0 30px 60px rgb(0 0 0 / .35); animation: fade 1s .8s both; }
+  .finder select { width: 100%; min-height: 52px; padding: 0 14px; border: 0; border-radius: 16px; font: 500 1rem var(--font-body); color: inherit; }
+  .finder input, .finder select { background: #f2f5f2; }
+  .finder .btn { min-height: 52px; border: 0; background: var(--leaf-deep); color: #fff; font-weight: 600; }
 
-  .kinds { padding: clamp(64px, 9vw, 120px) var(--edge); background: #fff; }
-  .kinds h2 { max-width: 14ch; margin-bottom: clamp(28px, 4vw, 52px); color: var(--leaf-deep); }
-  .kinds ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
-  .kinds li { position: relative; display: grid; align-items: end; min-height: clamp(300px, 34vw, 460px); overflow: hidden; border-radius: 32px; color: #fff; }
-  .kinds li:nth-child(1), .kinds li:nth-child(4) { grid-column: span 1; }
-  .kinds img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale .7s; }
-  .kinds li:hover img { scale: 1.05; }
-  .kinds li::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 40%, rgb(6 28 18 / .85)); }
-  .kinds li div { position: relative; z-index: 1; padding: 26px; }
-  .kinds h3 { margin: 0 0 6px; font-size: clamp(1.4rem, 2.2vw, 2rem); }
-  .kinds p { margin: 0; max-width: 34ch; }
+  .show, .day, .sizes, .asked { padding: clamp(56px, 8vw, 110px) var(--edge); }
+  .show { background: #fff; color: var(--leaf-deep); }
+  .pills { display: flex; gap: 8px; margin: 24px 0; overflow-x: auto; padding-bottom: 4px; }
+  .pills button { flex: none; min-height: 46px; padding: 0 20px; border: 2px solid var(--leaf-deep); border-radius: 999px; background: none; color: inherit; font: 600 .95rem var(--font-body); cursor: pointer; }
+  .pills button[aria-selected=true] { background: var(--leaf-deep); color: #fff; }
+  .show article { display: grid; grid-template-columns: 1.3fr 1fr; overflow: hidden; border-radius: 32px; background: var(--cream); animation: fade .5s both; }
+  .show article[hidden] { display: none; }
+  .show article > img { width: 100%; height: 100%; min-height: 280px; object-fit: cover; }
+  .show article > div { display: grid; align-content: center; justify-items: start; gap: 12px; padding: clamp(22px, 3vw, 48px); }
+  .show h3 { margin: 0; font-size: clamp(1.8rem, 3vw, 2.8rem); }
+  .show p, .show ul { margin: 0; }
+  .show ul { padding-left: 20px; display: grid; gap: 4px; font-weight: 600; }
+  .show .btn, .sizes .btn { border: 0; background: var(--leaf-deep); color: #fff; font-weight: 600; }
 
-  .how { padding: clamp(72px, 10vw, 140px) var(--edge); background: var(--cream); color: var(--leaf-deep); }
-  .how ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0; max-width: 1180px; margin: clamp(28px, 4vw, 52px) auto 0; padding: 0; list-style: none; counter-reset: s; }
-  .how li { position: relative; padding: 28px 28px 28px 0; border-top: 3px solid var(--leaf-deep); }
-  .how li span { display: block; margin-bottom: 12px; font: 400 clamp(4rem, 8vw, 7rem)/.9 var(--font-display); color: var(--pink); }
-  .how h3 { margin-bottom: 6px; font-size: 1.5rem; }
-  .how li p { margin: 0; max-width: 28ch; }
+  .day { background: var(--leaf-deep); color: #fff; }
+  .day h2 { color: var(--blush); }
+  .day ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 36px 0 0; padding: 0; list-style: none; counter-reset: d; }
+  .day li { counter-increment: d; position: relative; padding: 56px 20px 0 0; border-top: 3px solid var(--blush); }
+  .day li::before { content: counter(d); position: absolute; top: -22px; left: 0; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--blush); color: var(--leaf-deep); font-weight: 700; }
+  .day h3 { margin: 0 0 6px; }
+  .day p { margin: 0; }
+
+  .sizes { background: var(--cream); color: var(--leaf-deep); }
+  .sizes ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 32px 0 0; padding: 0; list-style: none; }
+  .sizes li { display: grid; justify-items: start; align-content: start; gap: 8px; padding: 30px; border-radius: 28px; background: #fff; }
+  .sizes li:nth-child(2) { background: var(--blush); }
+  .sizes h3 { margin: 0; font: 400 3.4rem/1 var(--font-display); text-transform: uppercase; }
+  .sizes p { margin: 0; }
+  .guests { font-weight: 700; }
+
+  .asked { background: #fff; color: var(--leaf-deep); }
+  .asked h2 { margin-bottom: 20px; }
+  .asked details { max-width: 760px; border-bottom: 2px solid #e1e8e3; }
+  .asked summary { min-height: 56px; display: flex; align-items: center; font: 600 1.1rem var(--font-title); cursor: pointer; }
+  .asked p { margin: 0 0 18px; }
 
   .request { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); align-items: center; gap: clamp(24px, 5vw, 80px); padding: clamp(72px, 10vw, 140px) var(--edge); background: var(--leaf-deep); color: #fff; }
   .preview { display: grid; place-items: center; }
@@ -132,8 +179,8 @@ const also = ['Shops and cafes', 'Church and community', 'Offices', 'Naming days
   .formwrap { padding: clamp(24px, 3vw, 40px); border-radius: 32px; background: rgb(255 255 255 / .06); }
   .formwrap h2 { margin-bottom: 12px; color: var(--blush); }
   .formwrap > p { margin-bottom: 24px; }
-  form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  form[hidden] { display: none; }
+  [data-edition] { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  [data-edition][hidden] { display: none; }
   label { display: grid; gap: 6px; font-size: .9rem; }
   .full { grid-column: 1 / -1; }
   .trap { position: absolute; left: -9999px; }
@@ -143,8 +190,18 @@ const also = ['Shops and cafes', 'Church and community', 'Offices', 'Naming days
   input:focus-visible, textarea:focus-visible { outline: 3px solid var(--blush); outline-offset: 2px; }
   form .btn { min-height: 56px; border: 0; background: var(--blush); color: var(--leaf-deep); font-weight: 600; }
   form .btn:hover { background: #fff; }
-  @media (prefers-reduced-motion: reduce) { .bg, .w i, .say p, .say .btn, .chips, .strip div { animation: none; } }
-  @media (max-width: 860px) { .request, .kinds ul { grid-template-columns: 1fr; } form { grid-template-columns: 1fr; } .preview { order: 2; } }
+  @media (prefers-reduced-motion: reduce) { .bg, .w i, .say p, .finder, .show article { animation: none; } }
+  @media (max-width: 860px) {
+    .request, .show article, .sizes ul { grid-template-columns: 1fr; }
+    [data-edition] { grid-template-columns: 1fr; }
+    .preview { order: 2; }
+    .hero { padding-top: 100px; gap: 20px; }
+    .finder { grid-template-columns: 1fr 1fr; }
+    .finder label:first-child, .finder .btn { grid-column: 1 / -1; }
+    .day ol { grid-template-columns: 1fr; gap: 0; }
+    .day li { padding: 0 0 24px 56px; border-top: 0; }
+    .day li::before { top: -8px; }
+  }
 </style>
 
 <script>
@@ -152,9 +209,32 @@ const also = ['Shops and cafes', 'Church and community', 'Offices', 'Naming days
   import { buildEditionMessage, whatsappUrl } from '../lib/order';
   import { saveRequest, showFailure } from '../lib/send';
 
-  const eventInput = document.querySelector<HTMLInputElement>('[data-event]')!;
+  const eventInput = document.querySelector<HTMLInputElement>('[data-event-name]')!;
   const preview = document.querySelector<HTMLElement>('[data-preview]')!;
-  eventInput.addEventListener('input', () => (preview.textContent = eventInput.value.trim() || 'Your event'));
+  const label = () => (preview.textContent = eventInput.value.trim() || 'Your event');
+  eventInput.addEventListener('input', label);
+  // The booking bar, the event tabs and the crowd cards all fill in the request form below.
+  const request = document.querySelector<HTMLElement>('#request')!;
+  const put = (name: string, value: string) => {
+    if (!value) return;
+    document.querySelector<HTMLInputElement>(`[data-edition] [name="${name}"]`)!.value = value;
+    label();
+  };
+  document.querySelector<HTMLFormElement>('[data-finder]')!.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const data = new FormData(e.target as HTMLFormElement);
+    put('event', String(data.get('kind')));
+    put('date', String(data.get('when')));
+    put('bottles', String(data.get('guests')));
+    request.scrollIntoView({ behavior: 'smooth' });
+  });
+  document.querySelectorAll<HTMLElement>('[data-pick-event]').forEach((a) => a.addEventListener('click', () => put('event', a.dataset.pickEvent!)));
+  document.querySelectorAll<HTMLElement>('[data-pick-bottles]').forEach((a) => a.addEventListener('click', () => put('bottles', a.dataset.pickBottles!)));
+  const pills = [...document.querySelectorAll<HTMLElement>('[data-kind]')];
+  pills.forEach((p) => p.addEventListener('click', () => {
+    pills.forEach((x) => x.setAttribute('aria-selected', String(x === p)));
+    document.querySelectorAll<HTMLElement>('[data-show]').forEach((a) => (a.hidden = a.dataset.show !== p.dataset.kind));
+  }));
   const form = document.querySelector<HTMLFormElement>('[data-edition]')!;
   form.addEventListener('submit', async (e) => {
     e.preventDefault();

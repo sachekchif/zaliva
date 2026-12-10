@@ -20,7 +20,7 @@ const sections = [
   },
   {
     id: 'zobo', tab: 'Zobo', name: 'Zobo', blurb: zobo.blurb, bg: '#5a0f24', ink: '#fff', accent: '#ffd1dc', onAccent: '#5a0f24', kids: false,
-    options: [bottle(zobo, 'big', 'Big', 1), bottle(zobo, 'small', 'Small', 0.8)],
+    options: [bottle(zobo, 'small', '250ml', 1)],
   },
   {
     id: 'kids', tab: 'Kids', name: 'Zaliva Kids', blurb: 'Tiger nut drink with a kind word on every label. Pick the pink bottle or the blue one.', bg: '#ffd54a', ink: '#3a0b22', accent: '#ec4b8f', onAccent: '#fff', kids: true,
@@ -52,7 +52,7 @@ const sections = [
           <img class:list={['pic', i === 0 ? 'front' : 'back']} data-pic={i} src={o.image} alt="" width="900" height="1125" loading="eager" style={`--s:${o.scale}`} />
         ))}
         <span class="stamp" data-stamp>{s.options[0].label}</span>
-        <button type="button" class="flip" data-flip>⇄ <span data-other>{s.options[1].label}</span></button>
+        {s.options.length > 1 && <button type="button" class="flip" data-flip>⇄ <span data-other>{s.options[1]!.label}</span></button>}
       </div>
     </section>
   ))}
@@ -61,10 +61,10 @@ const sections = [
 
 <style>
   .steps { margin: 0; padding: 10px var(--edge); background: #0a3a22; color: #fff; text-align: center; font-weight: 600; font-size: .95rem; max-width: none; }
-  .tabs { display: flex; justify-content: center; gap: 8px; padding: 14px var(--edge); background: #fff; }
+  .tabs { position: sticky; top: clamp(74px, 8vw, 108px); z-index: 20; display: flex; justify-content: center; gap: 8px; width: max-content; margin: 10px auto; padding: 6px; border-radius: 999px; background: #fff; box-shadow: 0 8px 24px rgb(11 51 32 / .18); }
   .tabs a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 20px; border-radius: 999px; background: #f4f6f4; color: var(--leaf-deep); font: 600 .95rem var(--font-title); }
   .tabs a:hover { background: var(--leaf-deep); color: #fff; }
-  .drink { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: clamp(16px, 4vw, 64px); min-height: calc(100svh - 70px); padding: 40px var(--edge) 56px; background: var(--bg); color: var(--ink); scroll-margin-top: 0; transition: background-color .4s; overflow: hidden; }
+  .drink { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: clamp(16px, 4vw, 64px); min-height: calc(100svh - 70px); padding: 40px var(--edge) 56px; background: var(--bg); color: var(--ink); scroll-margin-top: 140px; transition: background-color .4s; overflow: hidden; }
   .count { margin: 0 0 8px; font: 600 .9rem var(--font-title); opacity: .6; }
   h2 { margin-bottom: 14px; font-size: clamp(3.4rem, 8.4vw, 8rem); }
   .blurb { margin: 0 0 24px; max-width: 34ch; font: 500 clamp(1.05rem, 1.5vw, 1.3rem)/1.4 var(--font-title); }
@@ -93,6 +93,7 @@ const sections = [
 <script>
   import { addLine, formatNaira } from '../lib/basket';
   import { basketStore } from '../lib/client';
+  import { fly } from '../lib/fly';
   import type { SizeId } from '../data/catalog';
 
   type Opt = { label: string; productId: string; sizeId: SizeId; price: number; volume: string };
@@ -103,7 +104,7 @@ const sections = [
     const price = sec.querySelector<HTMLElement>('[data-price]')!;
     const vol = sec.querySelector<HTMLElement>('[data-vol]')!;
     const stamp = sec.querySelector<HTMLElement>('[data-stamp]')!;
-    const other = sec.querySelector<HTMLElement>('[data-other]')!;
+    const other = sec.querySelector<HTMLElement>('[data-other]');
     const add = sec.querySelector<HTMLButtonElement>('[data-add]')!;
     const title = sec.querySelector('h2')!.textContent;
     let front = 0;
@@ -114,19 +115,20 @@ const sections = [
       price.textContent = formatNaira(o.price);
       vol.textContent = o.volume || 'Kids';
       stamp.textContent = o.label;
-      other.textContent = options[1 - i].label;
+      if (other) other.textContent = options[1 - i].label;
       add.setAttribute('aria-label', 'Add ' + title + ', ' + o.label);
     };
     const swap = () => show(1 - front);
-    sec.querySelector('[data-flip]')!.addEventListener('click', swap);
-    pics.forEach((p, j) => p.addEventListener('click', () => { if (j !== front) swap(); }));
+    sec.querySelector('[data-flip]')?.addEventListener('click', swap);
+    pics.forEach((p, j) => p.addEventListener('click', () => { if (j !== front && options.length > 1) swap(); }));
     show(0);
     let timer = 0;
     add.addEventListener('click', () => {
       const o = options[front];
       basketStore.set(addLine(basketStore.get(), o.productId, o.sizeId));
       said.textContent = 'Added ' + title + ', ' + o.label + ', to your basket';
-      add.textContent = 'Added';
+      add.textContent = '✓ Added';
+      fly(add, sec.querySelector<HTMLImageElement>('.pic.front')!.src);
       clearTimeout(timer);
       timer = window.setTimeout(() => (add.textContent = 'Add to basket'), 1200);
     });

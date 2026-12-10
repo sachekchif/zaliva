@@ -1,15 +1,19 @@
 // Saves a request on our server. It never blocks the WhatsApp message: if saving fails, the customer still reaches us.
-export async function saveRequest(payload: Record<string, unknown>): Promise<boolean> {
+export async function saveRequest(payload: Record<string, unknown>): Promise<{ code?: string; key?: string } | null> {
   try {
+    // An order carries the code of whoever's link brought this visitor.
+    let ref: string | null = null;
+    try { ref = localStorage.getItem('zaliva-ref'); } catch { /* storage blocked */ }
+    if (payload.kind === 'order' && ref) payload = { ...payload, ref };
     const res = await fetch('/api/submit', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(4000),
     });
-    return res.ok;
+    return res.ok ? await res.json() : null;
   } catch {
-    return false;
+    return null;
   }
 }
 

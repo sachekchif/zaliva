@@ -21,10 +21,22 @@ import '@fontsource/inter/latin-600.css';
 
       <section data-desk hidden>
         <ul class="stats" data-stats></ul>
-        <div class="bar">
-          <div class="tabs" role="tablist" data-tabs></div>
-          <button type="button" data-csv>Download CSV</button>
-          <button type="button" data-refresh>Refresh</button>
+        <div class="tools">
+          <input type="search" data-search placeholder="Search a name or number" aria-label="Search a name or number" />
+          <div class="bar">
+            <div class="tabs" role="tablist" data-tabs></div>
+            <button type="button" data-csv>Download CSV</button>
+            <button type="button" data-customers>Download customers</button>
+            <button type="button" data-refresh>Refresh</button>
+          </div>
+          <div class="pick" data-pickbar>
+            <label><input type="checkbox" data-all /> Select all</label>
+            <button type="button" data-done disabled>Mark done</button>
+          </div>
+        </div>
+        <div data-refs hidden>
+          <ul class="stats" data-ref-stats></ul>
+          <ul data-referrers></ul>
         </div>
         <ul class="rows" data-rows></ul>
         <p class="empty" data-empty hidden>Nothing here yet.</p>
@@ -48,6 +60,20 @@ import '@fontsource/inter/latin-600.css';
   .stats { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 16px; padding: 0; list-style: none; }
   .stats li { padding: 12px 18px; border-radius: 14px; background: #fff; }
   .stats strong { display: block; font-size: 1.6rem; line-height: 1.1; }
+  [data-referrers] { display: grid; gap: 10px; margin: 0 0 20px; padding: 0; list-style: none; }
+  [data-referrers] li { display: grid; gap: 6px; padding: 14px 16px; border-radius: 14px; background: #fff; }
+  [data-referrers] p { margin: 0; }
+  [data-referrers] button { min-height: 36px; margin-left: 8px; }
+  .owed { font-weight: 600; color: #1f8a55; }
+  .tools { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-bottom: 14px; padding: 10px 0; background: #f6f3ea; }
+  .tools input[type=search] { width: 100%; background: #fff; }
+  .tools .bar { margin: 0; }
+  .pick { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .pick label, .rows .top label { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; cursor: pointer; }
+  .pick input, .rows .top input { width: 22px; min-height: 22px; height: 22px; }
+  button:disabled { opacity: .4; cursor: default; }
+  .rows li.chosen { outline: 3px solid #1f8a55; }
+  @media (max-width: 600px) { .tools .tabs { flex-wrap: nowrap; overflow-x: auto; width: 100%; min-width: 0; } .tools .tabs button { flex: none; } }
   .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
   .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-right: auto; }
   .tabs button { background: #e7e1cf; color: #1b1b1b; }
@@ -65,6 +91,7 @@ import '@fontsource/inter/latin-600.css';
 
 <script>
   import { normaliseNumber } from '../lib/order';
+  import { REFERRAL_OFF, referralStats } from '../lib/referrals';
 
   type Row = { id: number; kind: string; name: string; phone: string; email: string; area: string; address: string; details: Record<string, unknown>; status: string; created_at: string };
   const form = document.querySelector<HTMLFormElement>('[data-key-form]')!;
@@ -77,20 +104,46 @@ import '@fontsource/inter/latin-600.css';
   let key = sessionStorage.getItem('zaliva-key') ?? '';
   let rows: Row[] = [];
   let tab = 'all';
-  const names: Record<string, string> = { all: 'All', order: 'Orders', crew: 'Crew', weekly: 'Weekly fridge', edition: 'Editions' };
+  const picked = new Set<number>();
+  const search = document.querySelector<HTMLInputElement>('[data-search]')!;
+  const all = document.querySelector<HTMLInputElement>('[data-all]')!;
+  const doneButton = document.querySelector<HTMLButtonElement>('[data-done]')!;
+  const digits = (v: string) => v.replace(/\D/g, '').replace(/^(234|0)/, '');
+  // Matches the name or the phone number, however the number is typed.
+  const found = (r: Row) => {
+    const text = search.value.trim().toLowerCase();
+    return !text || r.name.toLowerCase().includes(text) || (!!digits(text) && digits(r.phone).includes(digits(text)));
+  };
+  const visible = () => rows.filter((r) => (tab === 'all' || r.kind === tab) && found(r));
+  // Only what is on screen can be selected, so nothing hidden gets marked by accident.
+  const pickState = () => {
+    const open = visible().filter((r) => r.status === 'new');
+    const count = open.filter((r) => picked.has(r.id)).length;
+    all.checked = count > 0 && count === open.length;
+    all.indeterminate = count > 0 && count < open.length;
+    all.disabled = !open.length;
+    doneButton.disabled = !count;
+    doneButton.textContent = count ? `Mark ${count} done` : 'Mark done';
+  };
+  const names: Record<string, string> = { all: 'All', order: 'Orders', crew: 'Crew', weekly: 'Weekly fridge', edition: 'Editions', referrals: 'Referrals' };
 
   const call = (init: RequestInit = {}) => fetch('/api/admin', { ...init, headers: { 'x-admin-key': key, 'content-type': 'application/json' } });
 
   function summary(r: Row): string {
     const d = r.details as Record<string, any>;
-    if (r.kind === 'order') return (d.items ?? []).map((i: any) => `${i.qty} x ${i.name} (${i.sizeLabel})`).join(', ') + ` | Total N${Number(d.total).toLocaleString('en-NG')}`;
+    if (r.kind === 'order') return [(d.items ?? []).map((i: any) => `${i.qty} x ${i.name} (${i.sizeLabel})`).join(', '), `Total N${Number(d.total).toLocaleString('en-NG')}`,
+      d.crew && `Crew "${d.crew.name}" (${d.crew.purpose}), 10% off, meet ${d.crew.place}, ${d.crew.time}`, d.join && `Joined a crew, ${d.where === 'elsewhere' ? 'deliver separately' : 'with the crew'}`, d.ref && 'Referred'].filter(Boolean).join(' | ');
     if (r.kind === 'weekly') return `${d.bottles} bottles every ${d.day} for ${d.child === 'both' ? 'a girl and a boy' : 'a ' + d.child}`;
     if (r.kind === 'edition') return [d.event, d.date, d.bottles && d.bottles + ' bottles', d.notes].filter(Boolean).join(' | ');
-    return d.outside ? 'Outside our areas for now, waiting for us' : 'In our area';
+    return (d.outside ? 'Outside our areas for now, waiting for us' : 'In our area') + (d.time ? `, ${d.time}` : '');
   }
 
   function draw() {
-    const shown = rows.filter((r) => tab === 'all' || r.kind === tab);
+    const shown = visible();
+    const onRefs = tab === 'referrals';
+    document.querySelector<HTMLElement>('[data-refs]')!.hidden = !onRefs;
+    document.querySelector<HTMLElement>('[data-pickbar]')!.hidden = onRefs;
+    list.hidden = onRefs;
     stats.replaceChildren(...['order', 'crew', 'weekly', 'edition'].map((k) => {
       const li = document.createElement('li');
       const n = document.createElement('strong');
@@ -101,17 +154,68 @@ import '@fontsource/inter/latin-600.css';
     tabs.replaceChildren(...Object.keys(names).map((k) => {
       const b = document.createElement('button');
       b.type = 'button'; b.textContent = names[k]; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(k === tab));
-      b.addEventListener('click', () => { tab = k; draw(); });
+      b.addEventListener('click', () => { tab = k; picked.clear(); draw(); });
       return b;
     }));
-    empty.hidden = shown.length > 0;
+    const refs = referralStats(rows);
+    document.querySelector('[data-ref-stats]')!.replaceChildren(...([
+      [refs.shared, 'people tapped share'], [refs.viaLink, `of ${refs.orders} orders came from a link`], [refs.paid, 'of those approved'], [`N${refs.sales.toLocaleString('en-NG')}`, 'sales from links'],
+    ] as const).map(([value, label]) => {
+      const li = document.createElement('li');
+      const n = document.createElement('strong');
+      n.textContent = String(value);
+      li.append(n, label);
+      return li;
+    }));
+    const button = (label: string, run: () => Promise<unknown>) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      b.addEventListener('click', async () => { b.disabled = true; await run(); load(); });
+      return b;
+    };
+    const post = (body: unknown) => call({ method: 'POST', body: JSON.stringify(body) });
+    document.querySelector('[data-referrers]')!.replaceChildren(...refs.referrers.filter((x) => found(x as unknown as Row)).map((r) => {
+      const li = document.createElement('li');
+      const head = document.createElement('strong');
+      head.textContent = `${r.name} (${r.phone})`;
+      li.append(head, ...r.friends.map((f) => {
+        const line = document.createElement('p');
+        line.textContent = `${f.name}, N${Number(f.details.total).toLocaleString('en-NG')}: ${f.status === 'done' ? (f.details.rewarded ? 'approved, discount given' : 'approved') : 'waiting for you'} `;
+        if (f.status !== 'done') line.append(button('Approve', () => post({ id: f.id, status: 'done' })));
+        return line;
+      }));
+      if (r.due.length) {
+        const owed = document.createElement('p');
+        owed.className = 'owed';
+        owed.textContent = `Give ${r.name} ${REFERRAL_OFF}% off their next order `;
+        owed.append(button('Discount given', () => post({ rewarded: r.due })));
+        li.append(owed);
+      }
+      return li;
+    }));
+    empty.hidden = onRefs || shown.length > 0;
+    // A new order from someone who is owed a discount says so on the order itself.
+    const owedTo = new Set(refs.referrers.filter((x) => x.due.length).map((x) => normaliseNumber(x.phone)));
     list.replaceChildren(...shown.map((r) => {
       const li = document.createElement('li');
       if (r.status !== 'new') li.className = 'done';
       const top = document.createElement('div'); top.className = 'top';
+      let tick: HTMLElement | null = null;
+      if (r.status === 'new') {
+        tick = document.createElement('label');
+        const box = document.createElement('input');
+        box.type = 'checkbox';
+        box.checked = picked.has(r.id);
+        box.setAttribute('aria-label', `Select ${r.name}`);
+        li.classList.toggle('chosen', box.checked);
+        box.addEventListener('change', () => { if (box.checked) picked.add(r.id); else picked.delete(r.id); li.classList.toggle('chosen', box.checked); pickState(); });
+        tick.append(box);
+      }
       const kind = document.createElement('span'); kind.className = 'kind'; kind.textContent = r.kind;
       const who = document.createElement('strong'); who.textContent = r.name;
       const when = document.createElement('span'); when.className = 'when'; when.textContent = r.created_at + ' UTC';
+      if (tick) top.append(tick);
       top.append(kind, who, when);
       const lines = [summary(r), [r.phone, r.email].filter(Boolean).join(' | '), [r.area, r.address].filter(Boolean).join(', ')].filter(Boolean);
       const acts = document.createElement('div'); acts.className = 'acts';
@@ -122,9 +226,11 @@ import '@fontsource/inter/latin-600.css';
         return b;
       };
       acts.append(r.status === 'new' ? mark('done', 'Mark done') : mark('new', 'Mark new'), ...(r.status === 'spam' ? [] : [mark('spam', 'Spam')]));
+      if (r.kind === 'order' && r.status === 'new' && owedTo.has(normaliseNumber(r.phone))) lines.push(`Referral discount due: take ${REFERRAL_OFF}% off, then tap "Discount given" above.`);
       li.append(top, ...lines.map((t) => { const p = document.createElement('p'); p.textContent = t; return p; }), acts);
       return li;
     }));
+    pickState();
   }
 
   async function load() {
@@ -137,17 +243,40 @@ import '@fontsource/inter/latin-600.css';
     draw();
   }
 
+  search.addEventListener('input', () => { picked.clear(); draw(); });
+  all.addEventListener('change', () => {
+    for (const r of visible()) if (r.status === 'new') { if (all.checked) picked.add(r.id); else picked.delete(r.id); }
+    draw();
+  });
+  doneButton.addEventListener('click', async () => {
+    const ids = visible().filter((r) => r.status === 'new' && picked.has(r.id)).map((r) => r.id);
+    doneButton.disabled = true;
+    const results = await Promise.all(ids.map((id) => call({ method: 'POST', body: JSON.stringify({ id, status: 'done' }) }).then((res) => res.ok, () => false)));
+    picked.clear();
+    await load();
+    const failed = results.filter((ok) => !ok).length;
+    if (failed) alert(`${failed} could not be marked. Please try those again.`);
+  });
   form.addEventListener('submit', (e) => { e.preventDefault(); key = String(new FormData(form).get('key')); sessionStorage.setItem('zaliva-key', key); load(); });
   document.querySelector('[data-refresh]')!.addEventListener('click', load);
-  document.querySelector('[data-csv]')!.addEventListener('click', () => {
-    const cell = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const csv = ['id,kind,name,phone,email,area,address,details,status,created']
-      .concat(rows.map((r) => [r.id, r.kind, r.name, r.phone, r.email, r.area, r.address, summary(r), r.status, r.created_at].map(cell).join(',')))
-      .join(String.fromCharCode(10));
+  // A name that starts with = + - or @ would run as a formula in a spreadsheet.
+  const cell = (v: unknown) => `"${String(v ?? '').replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
+  const save = (lines: string[], name: string) => {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-    a.download = 'zaliva-requests.csv';
+    a.href = URL.createObjectURL(new Blob([lines.join(String.fromCharCode(10))], { type: 'text/csv' }));
+    a.download = name;
     a.click();
+  };
+  document.querySelector('[data-customers]')!.addEventListener('click', async () => {
+    const res = await fetch('/api/admin?customers=1', { headers: { 'x-admin-key': key } });
+    if (!res.ok) { alert('Could not download. Try again.'); return; }
+    const people: { name: string; phone: string; orders: number; last: string }[] = (await res.json()).customers;
+    if (!people.length) { alert('No completed orders from customers who asked for offers yet.'); return; }
+    save(['name,phone,orders,last order'].concat(people.map((c) => [c.name, c.phone, c.orders, c.last].map(cell).join(','))), 'zaliva-customers.csv');
+  });
+  document.querySelector('[data-csv]')!.addEventListener('click', () => {
+    save(['id,kind,name,phone,email,area,address,details,status,created']
+      .concat(rows.map((r) => [r.id, r.kind, r.name, r.phone, r.email, r.area, r.address, summary(r), r.status, r.created_at].map(cell).join(','))), 'zaliva-requests.csv');
   });
   if (key) load();
 </script>

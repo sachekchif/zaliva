@@ -10,6 +10,7 @@ export interface Db {
   };
 }
 
+import { products } from '../data/catalog';
 import { normaliseNumber } from './order';
 
 const json = (body: unknown, status = 200) =>
@@ -19,6 +20,13 @@ const bad = (error: string) => json({ ok: false, error }, 400);
 export const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 export const CHILD = ['girl', 'boy', 'both'];
 export const STATUSES = ['new', 'done', 'spam'];
+export const TIMES = ['Morning', 'Afternoon', 'Evening'];
+export const PURPOSES: Record<string, string> = { friends: '🥳', sport: '⚽', office: '💼', family: '🏡', wedding: '💍' };
+export const CREW_MIN = 3;
+export const CREW_OFF = 0.1;
+
+// Letters and digits only, so a code survives being typed or pasted.
+const randomCode = (length: number) => Array.from(crypto.getRandomValues(new Uint8Array(length)), (b) => (b % 36).toString(36)).join('');
 const KINDS = ['order', 'crew', 'weekly', 'edition'];
 
 const text = (value: unknown, max: number): string | null => {
@@ -48,7 +56,8 @@ function parse(raw: Record<string, unknown>): Parsed | string {
 
   if (kind === 'crew') {
     if (!email) return 'Please add your email';
-    return { ...base, details: { outside: raw.outside === true } };
+    const time = TIMES.includes(String(raw.time)) ? String(raw.time) : '';
+    return { ...base, details: { outside: raw.outside === true, time } };
   }
   if (kind === 'weekly') {
     const day = String(raw.day ?? '');
@@ -69,7 +78,34 @@ function parse(raw: Record<string, unknown>): Parsed | string {
     if (!clean.length || clean.some((i) => !i.name || !Number.isInteger(i.qty) || i.qty < 1 || i.qty > 200)) return 'Your basket is empty';
     if (!phoneOk(phone)) return 'Please add a phone number we can reach';
     const delivery = text(raw.delivery, 40) ?? '';
-    return { ...base, details: { items: clean, total: Number(raw.total) || 0, delivery } };
+    const details: Record<string, unknown> = { items: clean, total: Number(raw.total) || 0, delivery };
+    const count = clean.reduce((sum, i) => sum + i.qty, 0);
+    if (raw.crew) {
+      const c = raw.crew as Record<string, unknown>;
+      const crewName = text(c.name, 40);
+      const place = text(c.place, 200);
+      const purpose = String(c.purpose);
+      const time = String(c.time);
+      if (count < CREW_MIN) return `A crew starts at ${CREW_MIN} bottles`;
+      if (!crewName || !place || !Object.hasOwn(PURPOSES, purpose) || !TIMES.includes(time)) return 'Please finish your crew details';
+      // The discount comes from our own prices, never from what the browser sent.
+      let full = 0;
+      for (const i of clean) {
+        const price = products.find((p) => p.name === i.name)?.sizes.find((z) => z.label === i.sizeLabel)?.price;
+        if (!price) return 'One of those drinks is no longer available';
+        full += price * i.qty;
+      }
+      const discount = Math.round(full * CREW_OFF);
+      Object.assign(details, { crew: { name: crewName, purpose, place, time }, discount, total: full - discount, delivery: '' });
+    } else if (raw.join) {
+      const where = raw.where === 'elsewhere' ? 'elsewhere' : 'crew';
+      if (where === 'elsewhere' && !address) return 'Please add your delivery address';
+      Object.assign(details, { join: String(raw.join), where });
+    }
+    if (typeof raw.ref === 'string') details.ref = raw.ref;
+    // Promotions only go to people who asked for them.
+    if (raw.offers === true) details.offers = 1;
+    return { ...base, details };
   }
   if (!phoneOk(phone)) return 'Please add a phone number we can reach';
   const event = text(raw.event, 120);
@@ -87,9 +123,15 @@ function ownerText(p: Parsed): string {
   const d = p.details as Record<string, any>;
   const who = [`Name: ${p.name}`, p.phone && `Phone: ${p.phone}`, p.email && `Email: ${p.email}`, p.area && `Area: ${p.area}`, p.address && `Address: ${p.address}`].filter(Boolean);
   const lines: string[] = [];
-  if (p.kind === 'order') lines.push('New order for this Sunday', ...d.items.map((i: any) => `${i.qty} x ${i.name} (${i.sizeLabel})`), `Total: ${naira(d.total)}`, ...(d.delivery ? [`Delivery: ${d.delivery}`] : []));
+  if (p.kind === 'order') {
+    lines.push(d.crew ? 'New crew order' : d.join ? 'A friend joined a crew' : 'New order for this Sunday', ...d.items.map((i: any) => `${i.qty} x ${i.name} (${i.sizeLabel})`), `Total: ${naira(d.total)}`);
+    if (d.crew) lines.push(`Crew: ${d.crew.name} (10% off: ${naira(d.discount)})`, `Meet: ${d.crew.place}, ${d.crew.time}`, 'Delivery cost applies');
+    if (d.join) lines.push(d.where === 'elsewhere' ? 'Deliver separately. Delivery cost applies' : 'With the crew');
+    if (d.delivery) lines.push(`Delivery: ${d.delivery}`);
+    if (d.ref) lines.push('Came from a referral link');
+  }
   else if (p.kind === 'weekly') lines.push('New weekly fridge request', `${d.bottles} bottles every ${d.day}`, `For: ${d.child === 'both' ? 'a girl and a boy' : 'a ' + d.child}`);
-  else if (p.kind === 'crew') lines.push('New crew request', d.outside ? 'Outside our areas for now' : 'In our area');
+  else if (p.kind === 'crew') lines.push('New crew request', d.outside ? 'Outside our areas for now' : 'In our area', ...(d.time ? [`Available: ${d.time}`] : []));
   else lines.push('New event request', [d.event, d.date, d.bottles && d.bottles + ' bottles', d.notes].filter(Boolean).join(' | '));
   return [...lines, ...who].join(String.fromCharCode(10));
 }
@@ -101,10 +143,37 @@ export async function handleSubmit(req: Request, db: Db, notify?: (text: string)
   if (typeof raw.website === 'string' && raw.website.trim()) return json({ ok: true }); // hidden field: only bots fill it
   const parsed = parse(raw);
   if (typeof parsed === 'string') return bad(parsed);
+  const d = parsed.details;
+  const extra: { code?: string; key?: string } = {};
+  if (parsed.kind === 'order') {
+    if (d.join && !(await findCrew(db, 'code', String(d.join)))) return bad('That crew link is not valid any more');
+    if (d.ref && !(await db.prepare("SELECT id FROM submissions WHERE json_extract(details, '$.code') = ?").bind(d.ref).first())) delete d.ref;
+    d.code = extra.code = randomCode(8);
+    if (d.crew) d.key = extra.key = randomCode(16);
+  }
   await db.prepare('INSERT INTO submissions (kind, name, phone, email, area, address, details) VALUES (?, ?, ?, ?, ?, ?, ?)')
     .bind(parsed.kind, parsed.name, parsed.phone, parsed.email, parsed.area, parsed.address, JSON.stringify(parsed.details)).run();
   try { await notify?.(ownerText(parsed)); } catch { /* the request is saved; the desk still shows it */ }
-  return json({ ok: true });
+  return json({ ok: true, ...extra });
+}
+
+const findCrew = (db: Db, by: 'code' | 'key', value: string) =>
+  db.prepare(`SELECT details FROM submissions WHERE kind = 'order' AND status != 'spam' AND json_extract(details, '$.crew.name') IS NOT NULL AND json_extract(details, '$.${by}') = ?`)
+    .bind(value).first<{ details: string }>();
+
+// A friend with the share code sees the crew's name and time. The creator's private key also lists who joined:
+// first names and bottle counts only, never numbers or addresses.
+export async function handleCrew(db: Db, url: URL): Promise<Response> {
+  const key = url.searchParams.get('k');
+  const row = await findCrew(db, key ? 'key' : 'code', key ?? url.searchParams.get('c') ?? '');
+  if (!row) return json({ ok: false, error: 'That crew link is not valid any more' }, 404);
+  const { crew, code } = JSON.parse(row.details);
+  const info = { ok: true, name: crew.name, purpose: crew.purpose, time: crew.time };
+  if (!key) return json(info);
+  const found = await db.prepare("SELECT name, details FROM submissions WHERE kind = 'order' AND status != 'spam' AND json_extract(details, '$.join') = ? ORDER BY id")
+    .bind(code).all<{ name: string; details: string }>();
+  const joined = found.results.map((r) => ({ name: r.name.split(' ')[0], bottles: (JSON.parse(r.details).items as { qty: number }[]).reduce((n, i) => n + i.qty, 0) }));
+  return json({ ...info, code, joined });
 }
 
 // Public numbers only: how many have joined each area, how many bottles are spoken for.
@@ -123,16 +192,45 @@ function sameKey(a: string, b: string) {
   return diff === 0;
 }
 
+// One tap of "share referral link", counted on the order the link belongs to.
+export async function handleShare(req: Request, db: Db): Promise<Response> {
+  const code = (await req.text()).slice(0, 8);
+  if (/^[a-z0-9]{8}$/.test(code)) {
+    await db.prepare("UPDATE submissions SET details = json_set(details, '$.shares', COALESCE(json_extract(details, '$.shares'), 0) + 1) WHERE kind = 'order' AND json_extract(details, '$.code') = ?").bind(code).run();
+  }
+  return json({ ok: true });
+}
+
+// Everyone with a completed order who asked for offers, one line a number, oldest first so the latest name wins.
+async function customers(db: Db) {
+  const people = new Map<string, { name: string; phone: string; orders: number; last: string }>();
+  const asked = await db.prepare("SELECT phone FROM submissions WHERE kind = 'order' AND status != 'spam' AND json_extract(details, '$.offers') = 1").bind().all<{ phone: string }>();
+  const yes = new Set(asked.results.map((r) => normaliseNumber(r.phone)));
+  const done = await db.prepare("SELECT name, phone, created_at FROM submissions WHERE kind = 'order' AND status = 'done' ORDER BY id").bind().all<{ name: string; phone: string; created_at: string }>();
+  for (const r of done.results) {
+    const phone = normaliseNumber(r.phone);
+    if (yes.has(phone)) people.set(phone, { name: r.name, phone, orders: (people.get(phone)?.orders ?? 0) + 1, last: r.created_at });
+  }
+  return [...people.values()];
+}
+
 export async function handleAdmin(req: Request, db: Db, key: string | undefined): Promise<Response> {
   const given = req.headers.get('x-admin-key') ?? '';
   if (!key || !given || !sameKey(given, key)) return json({ ok: false, error: 'Wrong key' }, 401);
   if (req.method === 'POST') {
-    let body: { id?: unknown; status?: unknown };
+    let body: { id?: unknown; status?: unknown; rewarded?: unknown };
     try { body = await req.json(); } catch { return bad('That did not arrive properly'); }
+    if (Array.isArray(body.rewarded)) {
+      for (const id of body.rewarded.slice(0, 100).map(Number).filter(Number.isInteger)) {
+        await db.prepare("UPDATE submissions SET details = json_set(details, '$.rewarded', 1) WHERE id = ?").bind(id).run();
+      }
+      return json({ ok: true });
+    }
     if (!STATUSES.includes(String(body.status)) || !Number.isInteger(Number(body.id))) return bad('Unknown status');
     await db.prepare('UPDATE submissions SET status = ? WHERE id = ?').bind(String(body.status), Number(body.id)).run();
     return json({ ok: true });
   }
+  if (new URL(req.url).searchParams.has('customers')) return json({ ok: true, customers: await customers(db) });
   const rows = await db.prepare('SELECT id, kind, name, phone, email, area, address, details, status, created_at FROM submissions ORDER BY id DESC LIMIT 500').bind().all();
   return json({ ok: true, rows: rows.results.map((r) => ({ ...r, details: JSON.parse(String(r.details || '{}')) })) });
 }

@@ -1,9 +1,12 @@
 ---
 import { areas } from '../data/catalog';
+import { PURPOSES } from '../lib/api';
 import { bottlesText, placesText } from '../lib/crew';
 
 // Where we are right now, where we go next, and the rest of the map.
-const label = { live: 'Taking orders now', next: 'Next stop', soon: 'Coming soon' } as const;
+const label = { live: 'Taking orders now' } as const;
+const live = areas.filter((a) => a.status === 'live');
+const others = areas.filter((a) => a.status !== 'live');
 ---
 <section id="menu" class="menu" data-menu>
   <div class="streets" aria-hidden="true"></div>
@@ -17,33 +20,50 @@ const label = { live: 'Taking orders now', next: 'Next stop', soon: 'Coming soon
     <h2>Pull up a bottle.</h2>
     <p class="lead">We pull up one area at a time, with a set number of bottles. Join the crew and we will tell you the moment we are in yours.</p>
     <p class="belong">A crew for people who value themselves, their families and their routines. You do not have to be there. Give us your address and we bring it to your door.</p>
+    <div class="cluster">
+    <div class="own">
+      <div>
+        <h3>Start your own crew</h3>
+        <ol>
+          <li>Order 3 bottles or more, with 10% off</li>
+          <li>Send your friends the link</li>
+          <li>We bring it to where you meet</li>
+        </ol>
+        <button type="button" data-order-tab="own">Start my crew</button>
+        <p class="fee">Delivery cost applies.</p>
+      </div>
+      <p class="icons" aria-hidden="true">{Object.values(PURPOSES).map((icon, i) => <span style={`--i:${i}`}>{icon}</span>)}</p>
+    </div>
     <ul class="stops" role="list">
-      {areas.map((area) => (
-        <li class={`stop ${area.status}`}>
-          {area.status === 'live' && <img class="bgpic" src="/photos/crew-family.webp" alt="" width="1400" height="788" loading="lazy" />}
+      {live.map((area) => (
+        <li class="stop live">
+          <img class="bgpic" src="/photos/crew-family.webp" alt="" width="1400" height="788" loading="lazy" />
           <span class="mark" aria-hidden="true"><i></i></span>
-          <p class="state">{label[area.status]}</p>
+          <p class="state">{label.live}</p>
           <h3>{area.name}</h3>
-          {area.status === 'live' && (
-            <>
-              <p class="say">We are taking orders here now. Join the crew to be one of the first in {area.name}.</p>
-              <div class="meter"><span data-meter={area.name} style="width:0%"></span></div>
-              <p class="count" data-places={area.name} data-total={area.places!.total}>{placesText(0, area.places!.total)}</p>
-              <p class="count" data-bottles data-total={area.bottles!.total}>{bottlesText(0, area.bottles!.total)}</p>
-            </>
-          )}
-          {area.status === 'next' && (
-            <>
-              <p class="say">Early places are open. Book yours now and get your own cold bottle when we arrive.</p>
-              <div class="meter"><span data-meter={area.name} style="width:0%"></span></div>
-              <p class="count" data-places={area.name} data-total={area.places!.total}>{placesText(0, area.places!.total)}</p>
-            </>
-          )}
-          {area.status === 'soon' && <p class="say">Tell us you are here and we will let you know.</p>}
-          <button type="button" class="join" data-order-tab="crew" data-area={area.name}>{area.status === 'next' ? 'Book an early place' : area.status === 'live' ? 'Join the crew' : 'Tell me when you arrive'}</button>
+          <p class="say">Join the crew to be one of the first in {area.name}.</p>
+          <div class="meter"><span data-meter={area.name} style="width:0%"></span></div>
+          <p class="count" data-places={area.name} data-total={area.places!.total}>{placesText(0, area.places!.total)}</p>
+          <p class="count" data-bottles data-total={area.bottles!.total}>{bottlesText(0, area.bottles!.total)}</p>
+          <button type="button" class="join" data-order-tab="crew" data-area={area.name}>Join the crew</button>
         </li>
       ))}
+      <li class="stop others">
+        <span class="mark" aria-hidden="true"><i></i></span>
+        <h3>Other locations</h3>
+        <ul class="places">
+          {others.map((area) => (
+            <li>
+              <button type="button" data-order-tab="crew" data-area={area.name}>
+                <strong>{area.name}</strong>
+                <small>{area.status === 'next' ? 'Book an early place' : 'Tell me when you arrive'}</small>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </li>
     </ul>
+    </div>
     <p class="more"><a href="/shop">Ready to order now? Open the shop</a></p>
   </div>
 
@@ -95,6 +115,15 @@ const label = { live: 'Taking orders now', next: 'Next stop', soon: 'Coming soon
   .more { margin: 36px 0 0; text-align: center; }
   .more a { font-weight: 600; text-decoration: underline; text-underline-offset: 5px; }
 
+  .own { display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; gap: 24px; margin-bottom: 52px; padding: clamp(24px, 4vw, 44px); border-radius: 32px; background: linear-gradient(135deg, #ffd54a, #ff9fc4); color: #2b0a1a; }
+  .own h3 { margin: 0 0 12px; font-size: clamp(2rem, 4vw, 3.2rem); }
+  .own ol { margin: 0 0 18px; padding-left: 20px; display: grid; gap: 6px; font-weight: 600; }
+  .own button { min-height: 52px; padding: 0 28px; border: 0; border-radius: 999px; background: #0a3a22; color: #fff; font: 600 1rem var(--font-body); cursor: pointer; }
+  .own .fee { margin: 10px 0 0; font-size: .85rem; }
+  .icons { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin: 0; }
+  .icons span { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 26px; background: #fff; font-size: 2.6rem; box-shadow: 0 14px 24px rgb(43 10 26 / .2); animation: bob 3s ease-in-out infinite; animation-delay: calc(var(--i) * -.6s); }
+  @keyframes bob { 50% { translate: 0 -10px; } }
+  @media (prefers-reduced-motion: reduce) { .icons span { animation: none; } }
   .belong { margin: -36px 0 clamp(36px, 5vw, 56px); max-width: 56ch; color: #0a3a22; font-weight: 600; }
   .check { min-height: 46px; border: 2px solid #0a3a22; border-radius: 999px; background: #fff; color: #0a3a22; font: 600 .95rem var(--font-body); cursor: pointer; }
   .verdict { margin: 0; min-height: 1.2em; font-weight: 600; }
@@ -114,8 +143,40 @@ const label = { live: 'Taking orders now', next: 'Next stop', soon: 'Coming soon
   .crew-form input:focus-visible { outline: 3px solid #7be0a8; outline-offset: 1px; }
   .go { min-height: 52px; border: 0; border-radius: 999px; background: linear-gradient(135deg, #1f8a55, #0a3a22); color: #fff; font: 600 1rem var(--font-body); cursor: pointer; }
   .close { min-height: 44px; border: 0; background: none; color: #555; font: 500 .95rem var(--font-body); cursor: pointer; }
-  @media (max-width: 900px) { .stops { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 600px) { .stops { grid-template-columns: 1fr; } .stop.live { grid-column: auto; padding-left: 26px; } }
+  /* Everything sits together: your own crew, the live area and the other locations. */
+  .menu { padding-block: clamp(72px, 7vw, 96px) 40px; }
+  h2 { font-size: clamp(2.8rem, 5vw, 4.4rem); }
+  .lead { margin-bottom: 36px; }
+  .belong { display: none; }
+  .cluster { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px; align-items: stretch; }
+  .own { grid-template-columns: 1fr; align-content: start; gap: 0; margin: 0; padding: 26px; }
+  .own h3 { font-size: 1.9rem; }
+  .own ol { font-size: .92rem; }
+  .own .fee { display: block; margin: 10px 0 0; }
+  .icons { display: none; }
+  .stops { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .stop.live { grid-column: auto; padding: 36px 24px 24px; }
+  .stop.others { padding: 36px 20px 20px; }
+  .stop h3 { font-size: 2rem; }
+  .others .mark { background: #f0a21a; }
+  .places { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .places button { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 10px; width: 100%; min-height: 46px; padding: 6px 14px; border: 0; border-radius: 14px; background: #fff; color: var(--leaf-deep); font: 500 .95rem var(--font-body); text-align: left; cursor: pointer; }
+  .places li:first-child button { background: #fff4d6; }
+  .places button:hover { outline: 2px solid var(--leaf-deep); }
+  .places small { font-size: .78rem; opacity: .75; }
+  .more { margin-top: 24px; }
+  @media (max-width: 1000px) { .cluster { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) {
+    .lead { font-size: 1rem; margin-bottom: 20px; }
+    .own { padding: 20px; }
+    .own ol { display: none; }
+    .own h3 { margin-bottom: 10px; font-size: 1.6rem; }
+    .stops { grid-template-columns: 1fr; gap: 32px; margin-top: 12px; }
+    .stop.live .say { display: none; }
+    .places { grid-template-columns: 1fr 1fr; }
+    .places button { display: grid; align-content: center; justify-content: start; height: 100%; padding: 8px 10px; }
+    .places small { font-size: .7rem; }
+  }
 </style>
 
 <script>

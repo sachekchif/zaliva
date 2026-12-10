@@ -12,6 +12,7 @@ import Footer from '../components/Footer.astro';
 import BasketDrawer from '../components/BasketDrawer.astro';
 import EventModal from '../components/EventModal.astro';
 import OrderChooser from '../components/OrderChooser.astro';
+import ShareModal from '../components/ShareModal.astro';
 
 interface Props { title: string; mood?: 'main' | 'kids'; overPicture?: boolean }
 const { title, mood = 'main', overPicture = false } = Astro.props;
@@ -36,5 +37,10 @@ const { title, mood = 'main', overPicture = false } = Astro.props;
     <BasketDrawer />
     <EventModal />
     <OrderChooser />
+    <ShareModal />
+    <script>
+      const ref = new URLSearchParams(location.search).get('ref');
+      if (ref && /^[a-z0-9]{8}$/.test(ref)) try { localStorage.setItem('zaliva-ref', ref); } catch { /* storage blocked */ }
+    </script>
   </body>
 </html>
