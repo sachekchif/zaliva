@@ -13,11 +13,13 @@ export interface Product {
 
 export const site: {
   whatsapp: string;
+  pickup: string;
   instagram: string;
   samplePrices: boolean;
   sampleArt: boolean;
   maker: null | { name: string; story: string; photo: string };
 } = {
+  pickup: '10 Bode Joseph', // where Sunday pickup orders are handed over
   whatsapp: '08136824203',      // the number that receives orders, e.g. '0801 234 5678'
   instagram: '',     // account name without the @
   samplePrices: true, // set to false once the prices below are real

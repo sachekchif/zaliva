@@ -32,7 +32,7 @@ const sections = [
 ] as const;
 ---
 <Base title="Shop Zaliva">
-  <p class="steps" data-steps>Ordering for this Sunday. Add your bottles, then open your basket. We meet you, no address needed.</p>
+  <p class="steps" data-steps>Add your bottles, then open your basket and choose delivery to you or Sunday pickup.</p>
   <nav class="tabs" aria-label="Drinks">
     {sections.map((s) => <a href={`#${s.id}`}>{s.tab}</a>)}
   </nav>

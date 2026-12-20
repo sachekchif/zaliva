@@ -1,5 +1,5 @@
 ---
-import { areas, products } from '../data/catalog';
+import { areas, products, site } from '../data/catalog';
 import { DAYS, PURPOSES, TIMES } from '../lib/api';
 
 const stateLabel = { live: 'Taking orders now', next: 'Early places open', soon: 'Coming soon' } as const;
@@ -13,7 +13,7 @@ const stateLabel = { live: 'Taking orders now', next: 'Early places open', soon:
   </div>
 
   <div class="tabs" role="tablist" aria-label="What are you ordering?">
-    <button type="button" role="tab" data-tab="sunday" aria-selected="true">This Sunday <span class="n" data-basket-count>0</span></button>
+    <button type="button" role="tab" data-tab="sunday" aria-selected="true">My order <span class="n" data-basket-count>0</span></button>
     <button type="button" role="tab" data-tab="kids" aria-selected="false">My kids</button>
     <button type="button" role="tab" data-tab="own" aria-selected="false">Start a crew</button>
     <button type="button" role="tab" data-tab="crew" aria-selected="false">Area crew</button>
@@ -24,7 +24,7 @@ const stateLabel = { live: 'Taking orders now', next: 'Early places open', soon:
     <div class="drawer-body">
       <div class="empty" data-empty>
         <img src="/art/doodle-10.webp" alt="" width="120" height="120" loading="lazy" />
-        <p>Nothing in your Sunday order yet.</p>
+        <p>Nothing in your order yet.</p>
         <a class="btn" href="/shop" data-basket-close>Choose a drink</a>
         <button type="button" class="again" data-again hidden>Same as last time</button>
       </div>
@@ -33,15 +33,20 @@ const stateLabel = { live: 'Taking orders now', next: 'Early places open', soon:
     </div>
     <form class="drawer-foot" data-order-form>
       <p class="total">Total <strong data-total>₦0</strong></p>
+      <fieldset class="mode">
+        <label><input type="radio" name="mode" value="deliver" checked /><span>Deliver to me</span></label>
+        <label><input type="radio" name="mode" value="pickup" /><span>Sunday pickup at {site.pickup}</span></label>
+      </fieldset>
       <div class="fields">
         <label>Your name<input name="name" autocomplete="name" required maxlength="80" pattern=".*\S.*" title="Type your name" /></label>
         <label>Phone number<input name="phone" type="tel" required maxlength="30" autocomplete="tel" inputmode="tel" /></label>
       </div>
+      <label data-addr>Delivery address in Lagos<input name="address" required maxlength="200" autocomplete="street-address" placeholder="House number, street, area" /></label>
       <label class="offers"><input type="checkbox" name="offers" /> Send me offers on WhatsApp</label>
       <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
       <p class="err" data-err role="alert"></p>
       <button type="submit" class="btn" data-order disabled>Place my order</button>
-      <p class="note"><span data-sunday-note>We meet you on Sunday.</span> No delivery address needed. We message you on WhatsApp to confirm payment.</p>
+      <p class="note" data-note></p>
     </form>
   </section>
 
@@ -144,6 +149,7 @@ const stateLabel = { live: 'Taking orders now', next: 'Early places open', soon:
       <a class="more" data-who hidden>See who joined (keep this link private)</a>
       <button type="button" class="btn" data-share-ref hidden>Copy and share referral link</button>
       <p class="perk" data-perk hidden>Tell a friend, get 10% off your next order.</p>
+      <a class="btn" href="/track" data-track hidden>Track my order</a>
       <a class="btn" href="/shop" data-basket-close>Keep shopping</a>
       <button type="button" class="more" data-order-tab="kids">Set up a weekly fridge for the kids</button>
     </div>
@@ -210,6 +216,11 @@ const stateLabel = { live: 'Taking orders now', next: 'Early places open', soon:
   .drawer .err.dark { color: #b3261e; }
   .drawer .err.dark a { color: var(--green-deep); }
   .drawer .trap { position: absolute; left: -9999px; }
+  .mode { display: grid; gap: 6px; margin: 0; padding: 0; border: 0; }
+  .drawer-foot .mode label { display: flex; gap: 10px; align-items: center; min-height: 42px; padding: 0 12px; border-radius: 14px; background: rgb(255 255 255 / .12); font-size: .9rem; opacity: 1; cursor: pointer; }
+  .mode input { width: 20px; min-height: 20px; height: 20px; accent-color: #f7b6bf; }
+  .drawer-foot .mode label:has(input:checked) { background: var(--blush); color: var(--green-deep); }
+  .drawer-foot label[hidden] { display: none; }
   .drawer .offers { display: flex; gap: 10px; align-items: center; min-height: 32px; font-size: .85rem; }
   .drawer .offers input { width: 20px; min-height: 20px; height: 20px; }
 
@@ -311,15 +322,14 @@ const stateLabel = { live: 'Taking orders now', next: 'Early places open', soon:
   const tabs = [...drawer.querySelectorAll<HTMLButtonElement>('[data-tab]')];
   const panels = [...drawer.querySelectorAll<HTMLElement>('[data-panel]')];
   const delivery = sundayLabel(new Date());
-  q('[data-sunday-note]').textContent = `We meet you on ${delivery}.`;
 
   const hints: Record<string, string> = {
-    sunday: `You are ordering for ${delivery}. Add your bottles, then your name and phone.`,
+    sunday: 'Add your bottles, choose delivery or Sunday pickup, then your details.',
     kids: 'You are setting up a weekly fridge refill for your child. We deliver, so we need your address.',
     crew: 'You are joining the area crew. Pick your area and check your address.',
     own: 'Start your own crew: order 3 or more, get 10% off and a link for friends.',
   };
-  const titles: Record<string, string> = { sunday: 'This Sunday', kids: 'For my kids', crew: 'Area crew', own: 'Your own crew' };
+  const titles: Record<string, string> = { sunday: 'Your order', kids: 'For my kids', crew: 'Area crew', own: 'Your own crew' };
 
   // Shows one kind of order at a time, so the customer always knows which one they are making.
   function show(tab: string) {
@@ -352,13 +362,39 @@ const stateLabel = { live: 'Taking orders now', next: 'Early places open', soon:
       return li;
     }));
     q<HTMLElement>('.after').style.setProperty('--n', String(steps.length));
-    ['[data-share-crew]', '[data-who]', '[data-share-ref]', '[data-perk]'].forEach((sel) => (q<HTMLElement>(sel).hidden = true));
+    ['[data-share-crew]', '[data-who]', '[data-share-ref]', '[data-perk]', '[data-track]'].forEach((sel) => (q<HTMLElement>(sel).hidden = true));
     thanks.hidden = false;
   };
   tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.tab!)));
 
-  function openOrder(tab: string, areaName?: string) {
+  // Delivery is the main way to order; Sunday pickup is for people who will be at the pickup place.
+  const addr = q<HTMLElement>('[data-addr]');
+  const note = q<HTMLElement>('[data-note]');
+  const setMode = (mode: string) => {
+    form.querySelectorAll<HTMLInputElement>('input[name=mode]').forEach((r) => (r.checked = r.value === mode));
+    const deliver = mode === 'deliver';
+    addr.hidden = !deliver;
+    addr.querySelector('input')!.required = deliver;
+    note.textContent = deliver
+      ? 'Delivery cost is added. We message you on WhatsApp with your total and how to pay. Your order is confirmed once you pay.'
+      : `We meet you at ${site.pickup} on ${delivery}. We message you on WhatsApp to confirm payment.`;
+  };
+  form.querySelectorAll('input[name=mode]').forEach((r) => r.addEventListener('change', () => setMode((r as HTMLInputElement).value)));
+  setMode('deliver');
+
+  // Checks the address is in Lagos. If the map service cannot tell, the order goes through and she checks it herself.
+  async function inLagos(text: string): Promise<boolean | null> {
+    try {
+      const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ng&addressdetails=1&q=' + encodeURIComponent(text + ', Lagos, Nigeria');
+      const found: { address?: { state?: string } }[] = await (await fetch(url, { signal: AbortSignal.timeout(4000) })).json();
+      const state = found[0]?.address?.state;
+      return state ? /lagos/i.test(state) : null;
+    } catch { return null; }
+  }
+
+  function openOrder(tab: string, areaName?: string, mode?: string) {
     show(tab);
+    if (mode) setMode(mode);
     if (areaName) {
       const radio = crewForm.querySelector<HTMLInputElement>(`input[name=area][value="${areaName}"]`);
       if (radio) { radio.checked = true; resetCheck(); }
@@ -370,7 +406,7 @@ const stateLabel = { live: 'Taking orders now', next: 'Early places open', soon:
     const trigger = (e.target as Element).closest<HTMLElement>('[data-order-tab]');
     if (!trigger) return;
     e.preventDefault();
-    openOrder(trigger.dataset.orderTab!, trigger.dataset.area);
+    openOrder(trigger.dataset.orderTab!, trigger.dataset.area, trigger.dataset.mode);
   });
   drawer.querySelectorAll('[data-basket-close]').forEach((b) => b.addEventListener('click', () => closeDialog(drawer)));
   closeOnBackdrop(drawer);
@@ -444,8 +480,17 @@ const stateLabel = { live: 'Taking orders now', next: 'Early places open', soon:
     button.textContent = 'Placing your order';
     ready();
     err.textContent = '';
+    const mode = data.get('mode') === 'pickup' ? 'pickup' : 'deliver';
+    const where = String(data.get('address') ?? '').trim();
+    if (mode === 'deliver' && (await inLagos(where)) === false) {
+      err.textContent = 'We deliver within Lagos only. Check the address, or choose Sunday pickup.';
+      button.classList.remove('busy');
+      button.disabled = false;
+      button.textContent = 'Place my order';
+      return;
+    }
     const saved = await saveRequest({
-      kind: 'order', name, phone, website: data.get('website'), delivery, offers: data.has('offers'),
+      kind: 'order', name, phone, website: data.get('website'), mode, address: mode === 'deliver' ? where : '', delivery: mode === 'pickup' ? delivery : '', offers: data.has('offers'),
       items: priced.items.map((i) => ({ name: i.name, sizeLabel: i.sizeLabel, qty: i.qty, subtotal: i.subtotal })), total: priced.total,
     });
     button.classList.remove('busy');
@@ -459,9 +504,10 @@ const stateLabel = { live: 'Taking orders now', next: 'Early places open', soon:
     basketStore.set([]);
     done('Order received',
       ['Your order is in.'],
-      ['We will message ', [phone], ' on WhatsApp to process payment.'],
-      [`Thank you, ${name}. We meet you with your drinks fresh on ${delivery}.`]);
+      ['We will message ', [phone], mode === 'deliver' ? ' on WhatsApp with your total, delivery included.' : ' on WhatsApp to confirm payment.'],
+      [mode === 'deliver' ? 'It is confirmed once you pay. Follow it on the tracking page.' : `Thank you, ${name}. We meet you at ${site.pickup} on ${delivery}.`]);
     referral(saved.code);
+    q<HTMLElement>('[data-track]').hidden = false;
   });
 
   const referral = (code?: string) => {
@@ -534,6 +580,7 @@ const stateLabel = { live: 'Taking orders now', next: 'Early places open', soon:
       ['We will message ', [phone], ' on WhatsApp to process payment.'],
       [`Thank you, ${name}. We will bring your crew its drinks fresh. Delivery cost applies.`]);
     referral(saved.code);
+    q<HTMLElement>('[data-track]').hidden = false;
     if (saved.code && saved.key) {
       share('[data-share-crew]', `${location.origin}/join?c=${saved.code}`, 'Invite your crew', `Join my Zaliva crew, ${crew.name}.`);
       const who = q<HTMLAnchorElement>('[data-who]');

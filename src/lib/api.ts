@@ -12,6 +12,7 @@ export interface Db {
 
 import { products } from '../data/catalog';
 import { normaliseNumber } from './order';
+import { PAID } from './referrals';
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -19,7 +20,10 @@ const bad = (error: string) => json({ ok: false, error }, 400);
 
 export const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 export const CHILD = ['girl', 'boy', 'both'];
-export const STATUSES = ['new', 'done', 'spam'];
+export const STATUSES = ['new', 'paid', 'out', 'delivered', 'done', 'spam'];
+const HOUR_LIMITS = { phone: 5, visitor: 12, textsToOwner: 40 };
+// An unpaid delivery order is called expired after this long.
+const EXPIRES_HOURS = 24;
 export const TIMES = ['Morning', 'Afternoon', 'Evening'];
 export const PURPOSES: Record<string, string> = { friends: '🥳', sport: '⚽', office: '💼', family: '🏡', wedding: '💍' };
 export const CREW_MIN = 3;
@@ -79,6 +83,10 @@ function parse(raw: Record<string, unknown>): Parsed | string {
     if (!phoneOk(phone)) return 'Please add a phone number we can reach';
     const delivery = text(raw.delivery, 40) ?? '';
     const details: Record<string, unknown> = { items: clean, total: Number(raw.total) || 0, delivery };
+    if (raw.mode === 'deliver' && !raw.crew && !raw.join) {
+      if (address.length < 8) return 'Please add your delivery address';
+      details.mode = 'deliver';
+    }
     const count = clean.reduce((sum, i) => sum + i.qty, 0);
     if (raw.crew) {
       const c = raw.crew as Record<string, unknown>;
@@ -124,7 +132,7 @@ function ownerText(p: Parsed): string {
   const who = [`Name: ${p.name}`, p.phone && `Phone: ${p.phone}`, p.email && `Email: ${p.email}`, p.area && `Area: ${p.area}`, p.address && `Address: ${p.address}`].filter(Boolean);
   const lines: string[] = [];
   if (p.kind === 'order') {
-    lines.push(d.crew ? 'New crew order' : d.join ? 'A friend joined a crew' : 'New order for this Sunday', ...d.items.map((i: any) => `${i.qty} x ${i.name} (${i.sizeLabel})`), `Total: ${naira(d.total)}`);
+    lines.push(d.crew ? 'New crew order' : d.join ? 'A friend joined a crew' : d.mode === 'deliver' ? 'New delivery order (delivery cost applies)' : 'New order for Sunday pickup', ...d.items.map((i: any) => `${i.qty} x ${i.name} (${i.sizeLabel})`), `Total: ${naira(d.total)}`);
     if (d.crew) lines.push(`Crew: ${d.crew.name} (10% off: ${naira(d.discount)})`, `Meet: ${d.crew.place}, ${d.crew.time}`, 'Delivery cost applies');
     if (d.join) lines.push(d.where === 'elsewhere' ? 'Deliver separately. Delivery cost applies' : 'With the crew');
     if (d.delivery) lines.push(`Delivery: ${d.delivery}`);
@@ -144,6 +152,14 @@ export async function handleSubmit(req: Request, db: Db, notify?: (text: string)
   const parsed = parse(raw);
   if (typeof parsed === 'string') return bad(parsed);
   const d = parsed.details;
+  // Limits: one phone, and one visitor, can only send so much in an hour.
+  const visitor = await who(req);
+  const pn = normaliseNumber(parsed.phone);
+  const recent = (field: string, value: string) => db.prepare(`SELECT COUNT(*) AS n FROM submissions WHERE created_at > datetime('now', '-1 hour') AND json_extract(details, '$.${field}') = ?`).bind(value).first<{ n: number }>();
+  if (pn && ((await recent('pn', pn))?.n ?? 0) >= HOUR_LIMITS.phone) return json({ ok: false, error: 'That is a lot of requests from one number. Please try again later.' }, 429);
+  if (((await recent('iph', visitor))?.n ?? 0) >= HOUR_LIMITS.visitor) return json({ ok: false, error: 'Too many requests from here. Please try again later.' }, 429);
+  d.iph = visitor;
+  if (pn) d.pn = pn;
   const extra: { code?: string; key?: string } = {};
   if (parsed.kind === 'order') {
     if (d.join && !(await findCrew(db, 'code', String(d.join)))) return bad('That crew link is not valid any more');
@@ -153,8 +169,18 @@ export async function handleSubmit(req: Request, db: Db, notify?: (text: string)
   }
   await db.prepare('INSERT INTO submissions (kind, name, phone, email, area, address, details) VALUES (?, ?, ?, ?, ?, ?, ?)')
     .bind(parsed.kind, parsed.name, parsed.phone, parsed.email, parsed.area, parsed.address, JSON.stringify(parsed.details)).run();
+  // During a flood everything is still saved, but her phone is left alone.
+  const total = await db.prepare("SELECT COUNT(*) AS n FROM submissions WHERE created_at > datetime('now', '-1 hour')").bind().first<{ n: number }>();
+  if ((total?.n ?? 0) > HOUR_LIMITS.textsToOwner) return json({ ok: true, ...extra });
   try { await notify?.(ownerText(parsed)); } catch { /* the request is saved; the desk still shows it */ }
   return json({ ok: true, ...extra });
+}
+
+// A short fingerprint of the visitor's address, so nothing identifying is stored.
+async function who(req: Request) {
+  const ip = req.headers.get('cf-connecting-ip') ?? 'unknown';
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ip + 'zaliva'));
+  return [...new Uint8Array(hash).slice(0, 8)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 const findCrew = (db: Db, by: 'code' | 'key', value: string) =>
@@ -206,7 +232,7 @@ async function customers(db: Db) {
   const people = new Map<string, { name: string; phone: string; orders: number; last: string }>();
   const asked = await db.prepare("SELECT phone FROM submissions WHERE kind = 'order' AND status != 'spam' AND json_extract(details, '$.offers') = 1").bind().all<{ phone: string }>();
   const yes = new Set(asked.results.map((r) => normaliseNumber(r.phone)));
-  const done = await db.prepare("SELECT name, phone, created_at FROM submissions WHERE kind = 'order' AND status = 'done' ORDER BY id").bind().all<{ name: string; phone: string; created_at: string }>();
+  const done = await db.prepare("SELECT name, phone, created_at FROM submissions WHERE kind = 'order' AND status IN ('paid', 'out', 'delivered', 'done') ORDER BY id").bind().all<{ name: string; phone: string; created_at: string }>();
   for (const r of done.results) {
     const phone = normaliseNumber(r.phone);
     if (yes.has(phone)) people.set(phone, { name: r.name, phone, orders: (people.get(phone)?.orders ?? 0) + 1, last: r.created_at });
@@ -214,11 +240,35 @@ async function customers(db: Db) {
   return [...people.values()];
 }
 
+// What a customer sees for their own orders: a first name, the items and where it has got to. Nothing else.
+export async function handleTrack(db: Db, url: URL): Promise<Response> {
+  const codes = (url.searchParams.get('c') ?? '').split(',').filter((c) => /^[a-z0-9]{8}$/.test(c)).slice(0, 10);
+  if (!codes.length) return json({ ok: true, orders: [] });
+  const found = await db.prepare(`SELECT name, status, details, created_at FROM submissions WHERE kind = 'order' AND status != 'spam' AND json_extract(details, '$.code') IN (${codes.map(() => '?').join(',')}) ORDER BY id DESC`)
+    .bind(...codes).all<{ name: string; status: string; details: string; created_at: string }>();
+  const orders = found.results.map((r) => {
+    const d = JSON.parse(r.details);
+    const mode = d.crew ? 'crew' : d.join ? 'join' : d.mode ?? 'pickup';
+    const age = (Date.now() - Date.parse(r.created_at.replace(' ', 'T') + 'Z')) / 3_600_000;
+    const status = r.status === 'new' && mode === 'deliver' && age > EXPIRES_HOURS ? 'expired' : r.status;
+    return { code: d.code, name: r.name.split(' ')[0], mode, status, total: d.total, items: d.items, when: r.created_at, ...(status === 'out' && d.track ? { link: d.track } : {}) };
+  });
+  return json({ ok: true, orders });
+}
+
 export async function handleAdmin(req: Request, db: Db, key: string | undefined): Promise<Response> {
   const given = req.headers.get('x-admin-key') ?? '';
-  if (!key || !given || !sameKey(given, key)) return json({ ok: false, error: 'Wrong key' }, 401);
+  // Too many wrong guesses from one place locks that place out for a while, even with the right key.
+  const visitor = await who(req);
+  const failures = await db.prepare("SELECT COUNT(*) AS n FROM admin_failures WHERE visitor = ? AND at > datetime('now', '-15 minutes')").bind(visitor).first<{ n: number }>().catch(() => null);
+  if ((failures?.n ?? 0) >= 8) return json({ ok: false, error: 'Too many wrong keys. Try again in a few minutes.' }, 429);
+  if (!key || !given || !sameKey(given, key)) {
+    await db.prepare('CREATE TABLE IF NOT EXISTS admin_failures (visitor TEXT, at TEXT DEFAULT (datetime(\'now\')))').bind().run();
+    await db.prepare('INSERT INTO admin_failures (visitor) VALUES (?)').bind(visitor).run();
+    return json({ ok: false, error: 'Wrong key' }, 401);
+  }
   if (req.method === 'POST') {
-    let body: { id?: unknown; status?: unknown; rewarded?: unknown };
+    let body: { id?: unknown; status?: unknown; rewarded?: unknown; link?: unknown };
     try { body = await req.json(); } catch { return bad('That did not arrive properly'); }
     if (Array.isArray(body.rewarded)) {
       for (const id of body.rewarded.slice(0, 100).map(Number).filter(Number.isInteger)) {
@@ -227,10 +277,15 @@ export async function handleAdmin(req: Request, db: Db, key: string | undefined)
       return json({ ok: true });
     }
     if (!STATUSES.includes(String(body.status)) || !Number.isInteger(Number(body.id))) return bad('Unknown status');
+    // The rider's share link has to be a plain web address, so nobody can plant a script in a link.
+    if (body.link !== undefined && body.link !== '') {
+      if (!/^https?:\/\/[^\s]{4,290}$/i.test(String(body.link))) return bad('That link does not look right');
+      await db.prepare("UPDATE submissions SET details = json_set(details, '$.track', ?) WHERE id = ?").bind(String(body.link), Number(body.id)).run();
+    }
     await db.prepare('UPDATE submissions SET status = ? WHERE id = ?').bind(String(body.status), Number(body.id)).run();
     return json({ ok: true });
   }
   if (new URL(req.url).searchParams.has('customers')) return json({ ok: true, customers: await customers(db) });
   const rows = await db.prepare('SELECT id, kind, name, phone, email, area, address, details, status, created_at FROM submissions ORDER BY id DESC LIMIT 500').bind().all();
-  return json({ ok: true, rows: rows.results.map((r) => ({ ...r, details: JSON.parse(String(r.details || '{}')) })) });
+  return json({ ok: true, rows: rows.results.map((r) => { const { iph, pn, ...details } = JSON.parse(String(r.details || '{}')); return { ...r, details }; }) });
 }

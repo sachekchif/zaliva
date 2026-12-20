@@ -31,7 +31,7 @@ import '@fontsource/inter/latin-600.css';
           </div>
           <div class="pick" data-pickbar>
             <label><input type="checkbox" data-all /> Select all</label>
-            <button type="button" data-done disabled>Mark done</button>
+            <button type="button" data-done disabled>Mark processed</button>
           </div>
         </div>
         <div data-refs hidden>
@@ -91,7 +91,7 @@ import '@fontsource/inter/latin-600.css';
 
 <script>
   import { normaliseNumber } from '../lib/order';
-  import { REFERRAL_OFF, referralStats } from '../lib/referrals';
+  import { PAID, REFERRAL_OFF, referralStats } from '../lib/referrals';
 
   type Row = { id: number; kind: string; name: string; phone: string; email: string; area: string; address: string; details: Record<string, unknown>; status: string; created_at: string };
   const form = document.querySelector<HTMLFormElement>('[data-key-form]')!;
@@ -123,7 +123,7 @@ import '@fontsource/inter/latin-600.css';
     all.indeterminate = count > 0 && count < open.length;
     all.disabled = !open.length;
     doneButton.disabled = !count;
-    doneButton.textContent = count ? `Mark ${count} done` : 'Mark done';
+    doneButton.textContent = count ? `Mark ${count} processed` : 'Mark processed';
   };
   const names: Record<string, string> = { all: 'All', order: 'Orders', crew: 'Crew', weekly: 'Weekly fridge', edition: 'Editions', referrals: 'Referrals' };
 
@@ -181,8 +181,8 @@ import '@fontsource/inter/latin-600.css';
       head.textContent = `${r.name} (${r.phone})`;
       li.append(head, ...r.friends.map((f) => {
         const line = document.createElement('p');
-        line.textContent = `${f.name}, N${Number(f.details.total).toLocaleString('en-NG')}: ${f.status === 'done' ? (f.details.rewarded ? 'approved, discount given' : 'approved') : 'waiting for you'} `;
-        if (f.status !== 'done') line.append(button('Approve', () => post({ id: f.id, status: 'done' })));
+        line.textContent = `${f.name}, N${Number(f.details.total).toLocaleString('en-NG')}: ${PAID.includes(f.status) ? (f.details.rewarded ? 'approved, discount given' : 'approved') : 'waiting for you'} `;
+        if (!PAID.includes(f.status)) line.append(button('Mark paid', () => post({ id: f.id, status: 'paid' })));
         return line;
       }));
       if (r.due.length) {
@@ -196,10 +196,15 @@ import '@fontsource/inter/latin-600.css';
     }));
     empty.hidden = onRefs || shown.length > 0;
     // A new order from someone who is owed a discount says so on the order itself.
+    // Numbers that ordered for delivery and never paid.
+    const ghosts = new Map<string, number>();
+    for (const x of rows) if (x.kind === 'order' && x.details.mode === 'deliver' && x.status === 'new' && Date.now() - Date.parse(x.created_at.replace(' ', 'T') + 'Z') > 24 * 3_600_000) ghosts.set(normaliseNumber(x.phone), (ghosts.get(normaliseNumber(x.phone)) ?? 0) + 1);
     const owedTo = new Set(refs.referrers.filter((x) => x.due.length).map((x) => normaliseNumber(x.phone)));
     list.replaceChildren(...shown.map((r) => {
       const li = document.createElement('li');
       if (r.status !== 'new') li.className = 'done';
+      const stale = r.kind === 'order' && r.details.mode === 'deliver' && r.status === 'new' && Date.now() - Date.parse(r.created_at.replace(' ', 'T') + 'Z') > 24 * 3_600_000;
+      if (stale) li.className = 'done';
       const top = document.createElement('div'); top.className = 'top';
       let tick: HTMLElement | null = null;
       if (r.status === 'new') {
@@ -225,7 +230,29 @@ import '@fontsource/inter/latin-600.css';
         b.addEventListener('click', async () => { await call({ method: 'POST', body: JSON.stringify({ id: r.id, status }) }); load(); });
         return b;
       };
-      acts.append(r.status === 'new' ? mark('done', 'Mark done') : mark('new', 'Mark new'), ...(r.status === 'spam' ? [] : [mark('spam', 'Spam')]));
+      // An order moves along: paid, out for delivery (with the rider's share link, if she has one), delivered.
+      const deliver = r.kind === 'order' && r.details.mode === 'deliver';
+      const step = (status: string, label: string, ask = false) => {
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+        b.addEventListener('click', async () => {
+          const link = ask ? (prompt("Paste the rider's tracking link (inDrive share link), or leave empty:") ?? null) : '';
+          if (link === null) return;
+          b.disabled = true;
+          const res = await post({ id: r.id, status, ...(link ? { link: link.trim() } : {}) });
+          if (!res.ok) alert('That link does not look right. Use a web address that starts with http.');
+          load();
+        });
+        return b;
+      };
+      const next = r.kind !== 'order' ? [r.status === 'new' ? mark('done', 'Mark done') : mark('new', 'Mark new')]
+        : r.status === 'new' ? [step('paid', 'Mark paid')]
+        : r.status === 'paid' ? [deliver ? step('out', 'Out for delivery', true) : step('done', 'Mark done')]
+        : r.status === 'out' ? [step('delivered', 'Delivered')]
+        : [mark('new', 'Mark new')];
+      acts.append(...next, ...(r.status === 'spam' ? [] : [mark('spam', 'Spam')]));
+      if (r.kind === 'order') lines.unshift(r.details.mode === 'deliver' ? 'Delivery order' : r.details.crew || r.details.join ? 'Crew order' : 'Sunday pickup');
+      if (stale) lines.push('Not paid after 24 hours: expired.');
+      if (r.kind === 'order' && r.status === 'new' && (ghosts.get(normaliseNumber(r.phone)) ?? 0) > (stale ? 1 : 0)) lines.push(`This number left ${ghosts.get(normaliseNumber(r.phone))! - (stale ? 1 : 0)} earlier order(s) unpaid. Ask for payment first.`);
       if (r.kind === 'order' && r.status === 'new' && owedTo.has(normaliseNumber(r.phone))) lines.push(`Referral discount due: take ${REFERRAL_OFF}% off, then tap "Discount given" above.`);
       li.append(top, ...lines.map((t) => { const p = document.createElement('p'); p.textContent = t; return p; }), acts);
       return li;
@@ -251,7 +278,7 @@ import '@fontsource/inter/latin-600.css';
   doneButton.addEventListener('click', async () => {
     const ids = visible().filter((r) => r.status === 'new' && picked.has(r.id)).map((r) => r.id);
     doneButton.disabled = true;
-    const results = await Promise.all(ids.map((id) => call({ method: 'POST', body: JSON.stringify({ id, status: 'done' }) }).then((res) => res.ok, () => false)));
+    const results = await Promise.all(ids.map((id) => call({ method: 'POST', body: JSON.stringify({ id, status: rows.find((x) => x.id === id)?.kind === 'order' ? 'paid' : 'done' }) }).then((res) => res.ok, () => false)));
     picked.clear();
     await load();
     const failed = results.filter((ok) => !ok).length;

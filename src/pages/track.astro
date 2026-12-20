@@ -1,0 +1,71 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="My Zaliva orders">
+  <section class="track">
+    <h1>My orders</h1>
+    <p class="lead" data-lead>Looking for your orders…</p>
+    <ul class="orders" data-orders></ul>
+    <a class="btn" href="/shop">Order a bottle</a>
+  </section>
+</Base>
+
+<style is:global>
+  .track { max-width: 640px; margin: 0 auto; padding: 24px var(--edge) 96px; }
+  .track h1 { font-size: clamp(3rem, 9vw, 5rem); }
+  .track .lead { margin: 0 0 24px; }
+  .track .orders { display: grid; gap: 16px; margin: 0 0 28px; padding: 0; list-style: none; }
+  .track .orders > li { display: grid; gap: 10px; padding: 20px; border-radius: 24px; background: #fff; box-shadow: 0 8px 24px rgb(11 51 32 / .1); }
+  .track .orders h2 { margin: 0; font-size: 1.4rem; }
+  .track .orders p { margin: 0; }
+  .track .line { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin: 6px 0; padding: 0; list-style: none; }
+  .track .line li { padding: 8px 0 0; border-top: 6px solid #e1e8e3; border-radius: 0; background: none; box-shadow: none; font-size: .78rem; text-align: left; }
+  .track .line li.on { border-top-color: var(--leaf); font-weight: 700; }
+  .track .expired { color: #b3261e; font-weight: 600; }
+  .track .rider { justify-self: start; }
+</style>
+
+<script>
+  const labels: Record<string, string[]> = {
+    deliver: ['Received', 'Paid', 'Out for delivery', 'Delivered'],
+    other: ['Received', 'Paid', 'Done'],
+  };
+  type Order = { code: string; name: string; mode: string; status: string; total: number; items: { qty: number; name: string; sizeLabel: string }[]; when: string; link?: string };
+  const list = document.querySelector<HTMLElement>('[data-orders]')!;
+  const lead = document.querySelector<HTMLElement>('[data-lead]')!;
+  const fromLink = new URLSearchParams(location.search).get('c');
+  const mine = (): string[] => { try { return JSON.parse(localStorage.getItem('zaliva-orders') ?? '[]'); } catch { return []; } };
+  const el = (tag: string, text = '', cls = '') => { const n = document.createElement(tag); n.textContent = text; n.className = cls; return n; };
+  // Where an order has got to: how many steps are done.
+  const reached = (o: Order, steps: string[]) => ({ new: 0, paid: 1, out: 2, delivered: 3, done: steps.length - 1 } as Record<string, number>)[o.status] ?? 0;
+
+  async function load() {
+    const codes = [...new Set([...(fromLink ? [fromLink] : []), ...mine()])];
+    if (!codes.length) { lead.textContent = 'No orders from this device yet.'; list.replaceChildren(); return; }
+    try {
+      const { orders }: { orders: Order[] } = await (await fetch('/api/track?c=' + codes.join(','))).json();
+      lead.textContent = orders.length ? 'Orders placed from this device. This page updates by itself.' : 'No orders from this device yet.';
+      list.replaceChildren(...orders.map((o) => {
+        const steps = labels[o.mode === 'deliver' ? 'deliver' : 'other'];
+        const li = el('li');
+        li.append(el('h2', `${o.name}'s order`), el('p', o.items.map((i) => `${i.qty} x ${i.name} (${i.sizeLabel})`).join(', ')));
+        if (o.status === 'expired') {
+          li.append(el('p', 'Not paid within 24 hours, so this order has expired. You are welcome to order again.', 'expired'));
+        } else {
+          const line = el('ol', '', 'line');
+          line.append(...steps.map((s, i) => el('li', s, i <= reached(o, steps) ? 'on' : '')));
+          li.append(line);
+          if (o.mode === 'deliver' && o.status === 'new') li.append(el('p', 'We will message you the total with delivery. It is confirmed once you pay.'));
+        }
+        if (o.link && /^https?:\/\//i.test(o.link)) {
+          const a = el('a', 'Track your rider', 'btn rider') as HTMLAnchorElement;
+          a.href = o.link; a.target = '_blank'; a.rel = 'noopener noreferrer';
+          li.append(a);
+        }
+        return li;
+      }));
+    } catch { lead.textContent = 'We could not load your orders just now.'; }
+  }
+  load();
+  setInterval(() => { if (!document.hidden) load(); }, 30000);
+</script>

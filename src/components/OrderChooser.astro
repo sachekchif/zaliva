@@ -1,13 +1,15 @@
 ---
+import { site } from '../data/catalog';
 ---
 <dialog class="chooser" data-chooser aria-labelledby="chooser-title">
   <div class="chooser-box">
     <h2 id="chooser-title">What are you ordering?</h2>
     <ul role="list">
-      <li><a class="opt sunday" href="/shop"><strong>This Sunday</strong><span>Pick your bottles. We deliver <b data-sunday>on Sunday</b>.</span></a></li>
+      <li><a class="opt sunday" href="/shop"><strong>Deliver to me</strong><span>Pick your bottles and your address in Lagos. We message you the total with delivery.</span></a></li>
       <li><button type="button" class="opt kids" data-order-tab="kids" data-chooser-close><strong>For my kids</strong><span>A weekly fridge refill, same day every week.</span></button></li>
       <li><button type="button" class="opt crew" data-order-tab="crew" data-chooser-close><strong>Join the crew</strong><span>Pick your area and be first when we reach it.</span></button></li>
       <li><button type="button" class="opt event" data-event-open data-chooser-close><strong>For my event</strong><span>A personalised edition. Tell us about it and we will call you.</span></button></li>
+      <li><button type="button" class="opt pickup" data-order-tab="sunday" data-mode="pickup" data-chooser-close><strong>Sunday pickup</strong><span>Only if you will be at {site.pickup} on Sunday.</span></button></li>
     </ul>
     <button type="button" class="x" data-chooser-close aria-label="Close">Close</button>
   </div>
@@ -28,16 +30,15 @@
   .chooser .kids { background: #ffe58a; }
   .chooser .crew { background: #fff0c9; }
   .chooser .event { background: #f7d6dc; }
+  .chooser .pickup { background: #eef1ee; }
   .chooser .x { justify-self: center; min-height: 44px; padding: 0 16px; border: 0; background: none; color: #555; font: 500 .95rem var(--font-body); cursor: pointer; }
 </style>
 
 <script>
   import { closeDialog, closeOnBackdrop, openDialog } from '../lib/dialog';
-  import { sundayLabel } from '../lib/sunday';
 
   const dialog = document.querySelector<HTMLDialogElement>('[data-chooser]')!;
   closeOnBackdrop(dialog);
-  dialog.querySelector('[data-sunday]')!.textContent = sundayLabel(new Date());
   document.querySelectorAll('[data-order-open]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); openDialog(dialog); }));
   dialog.querySelectorAll('[data-chooser-close]').forEach((b) => b.addEventListener('click', () => closeDialog(dialog)));
 </script>

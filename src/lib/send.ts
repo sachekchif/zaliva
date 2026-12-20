@@ -11,7 +11,15 @@ export async function saveRequest(payload: Record<string, unknown>): Promise<{ c
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(4000),
     });
-    return res.ok ? await res.json() : null;
+    if (!res.ok) return null;
+    const saved = await res.json();
+    if (payload.kind === 'order' && saved.code) {
+      try {
+        const mine: string[] = JSON.parse(localStorage.getItem('zaliva-orders') ?? '[]');
+        localStorage.setItem('zaliva-orders', JSON.stringify([saved.code, ...mine].slice(0, 20)));
+      } catch { /* storage blocked: the order is still saved */ }
+    }
+    return saved;
   } catch {
     return null;
   }

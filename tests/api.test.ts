@@ -73,11 +73,11 @@ describe('owner notification', () => {
     expect(sent).toHaveLength(1);
     for (const part of ['New order', 'Tolu', '0801 234 5678', 'Ikeja', '3 x Tiger nut', '7,500']) expect(sent[0]).toContain(part);
   });
-  it('tells the owner an order is for this Sunday and needs no address, and an event needs a call back', async () => {
+  it('tells the owner an order is for Sunday pickup and needs no address, and an event needs a call back', async () => {
     const sent: string[] = [];
     await handleSubmit(post(order), db, async (text) => { sent.push(text); });
     await handleSubmit(post(edition), db, async (text) => { sent.push(text); });
-    expect(sent[0]).toContain('New order for this Sunday');
+    expect(sent[0]).toContain('New order for Sunday pickup');
     expect(sent[1]).toContain('New event request');
     expect(sent[1]).toContain('Wedding');
     expect(sent[1]).toContain('0803 111 2222');
